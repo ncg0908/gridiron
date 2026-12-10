@@ -2054,6 +2054,9 @@ to{opacity:1;transform:none}}
 .ac b{font-family:var(--display);font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
 .ac i,.tc i{display:block;grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--w),var(--surface2) var(--w))}
 .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tg.tg5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tg.tg5 .tc{container-type:inline-size;padding-left:6px;padding-right:6px}
+.tg.tg5 .tc span{letter-spacing:.02em;font-size:min(10.5px,calc(100cqw * 1.95 / var(--n,8)))}
 .tc{background:var(--surface2);border-radius:9px;padding:6px 8px 7px;min-width:0}
 .tc span{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc b{display:block;font-family:var(--display);font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -2523,7 +2526,9 @@ html,button,[data-act]{touch-action:manipulation}
 #lvMo .lv-card .mo-t b{font-size:19px;letter-spacing:.04em;font-style:italic;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 /* ---- round 8 ---- */
 .toast{background:#141A22;color:#FFB4B4;border:1px solid rgba(255,107,107,.55);box-shadow:0 10px 24px -10px #000}
-.cs-wrap{gap:10px}.cs-grid{gap:14px 8px}.cs-div{gap:5px}.cs-row{min-height:56px}
+.cs-wrap{gap:10px}.cs-grid{gap:14px 8px}.cs-div{gap:5px}.cs-row{min-height:0;height:var(--csRow,56px);padding-block:0}
+.cs-div .cs-lg .badge.sm{width:min(40px,calc(var(--csRow,56px) - 12px));height:min(40px,calc(var(--csRow,56px) - 12px))}
+.cs-note{margin-top:0}
 .ld-seg button{padding-left:2px;padding-right:2px;font-size:13px;letter-spacing:.02em}
 .row[aria-disabled="true"]{cursor:default}
 button,.row,.btn{touch-action:manipulation}
@@ -4229,6 +4234,9 @@ function rel(p,k){if(!p||p.id<0)return av(p,k);const raw=AT(p)[k];if(raw==null)r
 const ATTR_S={thp:'Arm',sac:'Short acc',mac:'Mid acc',dac:'Deep acc',tor:'On the run',pkt:'Pocket',awr:'Awareness',car:'Carrying',bcv:'Vision',btk:'Break tkl',elu:'Elusive',cth:'Catching',rte:'Routes',rls:'Release',cit:'Traffic',spc:'Spectacular',rbk:'Run block',pbk:'Pass block',ibk:'Impact blk',pmv:'Power',fmv:'Finesse',bsh:'Shed',pur:'Pursuit',tak:'Tackling',prc:'Play rec',zcv:'Zone',hpw:'Hit power',mcv:'Man',prs:'Press',kpw:'Kick power',kac:'Accuracy'};
 const TRAIT_S={spd:'Speed',acc:'Accel',agi:'Agility',str:'Strength',tgh:'Tough',dsc:'Discipline',ret:'Returns',pbk:'Pass pro'};
 const toughness=p=>{const a=attrs(p);const t=a.phys.find(x=>x.k==='tgh');return t?t.v:75;};
+/* rating tiles: four to a row, but exactly five sit on one row (no single tile left hanging), with labels shrunk to fit */
+const tgrid=(L,fill)=>{const f=L.length===5,lab=x=>f&&x[2]&&x[2].length<x[0].length&&x[0].toLowerCase().startsWith(x[2].toLowerCase().slice(0,4))?x[2]:x[0];
+  return `<div class="tg${f?' tg5':''}"${f?` style="--n:${Math.max(...L.map(x=>lab(x).length))}"`:''}>${L.map(x=>`<div class="tc" style="${fill(x[1])}"><span>${lab(x)}</span><b>${x[1]}</b><i></i></div>`).join('')}</div>`;};
 function ratingsPanel(p){
   const prospect=prosNow().includes(p),ovr=prospect?Math.round((p.lo+p.hi)/2):p.ovr,a=attrs(p,ovr);
   /* compact: position ratings two to a row (most important first), physical traits and other skills as small tiles, one legend line */
@@ -4236,9 +4244,9 @@ function ratingsPanel(p){
   const traits=[...PHYS.map(([k])=>a.list.find(x=>x.k===k)||a.phys.find(x=>x.k===k)).filter(Boolean),...(a.ext||[])];
   const legend=[traits.some(x=>x.k==='tgh')&&'Tough: injuries',traits.some(x=>x.k==='dsc')&&'Discipline: flags',traits.some(x=>x.k==='ret')&&'Returns: kicks',traits.some(x=>x.k==='pbk')&&'Pass pro: blitzes'].filter(Boolean);
   return `<div><div class="ahd"><span class="eyebrow">${p.pos} ratings${prospect?' (scouted)':''}</span></div>
-    <div class="tg">${a.list.filter(x=>!PHYS_K.has(x.k)).sort((x,y)=>y.w-x.w).map(x=>`<div class="tc" style="${fill(x.v)}"><span>${x.l.length<=11?x.l:(ATTR_S[x.k]||x.l)}</span><b>${x.v}</b><i></i></div>`).join('')}</div></div>
+    ${tgrid(a.list.filter(x=>!PHYS_K.has(x.k)).sort((x,y)=>y.w-x.w).map(x=>[x.l.length<=11?x.l:(ATTR_S[x.k]||x.l),x.v,ATTR_S[x.k]]),fill)}</div>
     <div><div class="eyebrow" style="margin-bottom:6px">Traits</div>
-    <div class="tg">${traits.map(x=>`<div class="tc" style="${fill(x.v)}"><span>${TRAIT_S[x.k]||x.l}</span><b>${x.v}</b><i></i></div>`).join('')}</div>
+    ${tgrid(traits.map(x=>[TRAIT_S[x.k]||x.l,x.v]),fill)}
     ${legend.length?oneLine(legend.join(' · '),'tlg','11.5',2.05):''}</div>`;
 }
 
@@ -9500,6 +9508,12 @@ const morMeter=(m,lg)=>{const s=morScore(m),t=morTier(m);return `<span class="mo
 const morFactor=x=>`<span class="mo2-f ${x[1]>0?'mo2-u':'mo2-d'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MOR_ICON[x[2]]||MOR_ICON.event}"/></svg><span>${x[0]}</span><b>${x[1]>0?'+':''}${x[1]}</b></span>`;
 const morHelp=()=>'';
 /* one line of text that shrinks to fit its row instead of wrapping (k: width-to-font ratio of the face used) */
+/* standings: size the rows so both division columns and the note fit between the header and the tab bar, with no scrolling */
+function fitStandings(){const g=document.querySelector('#main .cs-grid'),w=document.querySelector('#main > .wrap'),mn=$('main');if(!g||!w||!mn)return;
+  if(!fitStandings.on){fitStandings.on=1;const re=()=>{if(UI.tab==='league'&&UI.league==='standings')requestAnimationFrame(fitStandings);};addEventListener('resize',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);addEventListener('orientationchange',()=>setTimeout(re,250));}
+  const cur=parseFloat(getComputedStyle(g).getPropertyValue('--csRow'))||56;
+  const lim=innerHeight-parseFloat(getComputedStyle(mn).paddingBottom||0),slack=lim-w.getBoundingClientRect().bottom;
+  const nx=Math.max(34,Math.min(60,Math.floor(cur+slack/8)));if(nx!==cur)g.style.setProperty('--csRow',nx+'px');}
 const oneLine=(html,cls,fx,k,style)=>`<div class="one-w ${cls||''}"${style?` style="${style}"`:''}><span class="one" style="--n:${html.replace(/<[^>]+>/g,'').length};--fx:${fx}px;--k:${k}">${html}</span></div>`;
 function relRowHTML({p,m}){const parts=moraleParts(p).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])),t=morTier(m);
   return `<button class="lr-mr" data-act="player" data-v="${p.id}"><span class="lr-av">${faceSVG(p)}</span><span class="lr-mi"><span class="lr-mt"><b>${fname(p)}</b><small>${p.pos} • ${p.ovr} OVR • ${p.yrs>0?`${p.yrs} yr left`:'expiring'}</small></span>
@@ -9925,6 +9939,7 @@ function renderInner2(){
     addEventListener('resize',sync);addEventListener('orientationchange',()=>setTimeout(sync,250));if(window.visualViewport)visualViewport.addEventListener('resize',sync);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(sync);});UI.topSync=sync;}
   if(UI.topSync)requestAnimationFrame(UI.topSync);
+  if(UI.tab==='league'&&UI.league==='standings')requestAnimationFrame(fitStandings);
   renderSheet();updateNeg();renderLive();renderAwards();renderCover();renderWelcome();renderChamp();renderLottery();bgSync();orbTick();
   if((UI.poAnim!=null||UI.poFresh)&&UI.tab==='home'&&!UI.live&&(G.phase==='playoffs'||G.phase==='done')){
     setTimeout(()=>{UI.poAnim=null;UI.poFresh=false;},60);
@@ -12843,7 +12858,7 @@ function renderLeague(){
     b=`<div class="seg cs-cf">${[0,1].map(k=>`<button class="${c===k?'on':''}" data-act="stConf" data-v="${k}"><i class="cs-cl">${confLogo(k)}</i>${CONF_S[k]}</button>`).join('')}</div>
       <div class="cs-wrap">
       <div class="cs-grid">${[3,1,2,0].map(box).join('')}</div>
-      <p class="cs-note">Division winners are seeds 1–4, then three wild cards. No. 1 gets a bye.${post?'':` Playoff odds come from simulating the rest of the season.`}</p></div>`;
+      ${oneLine('Division winners are seeds 1–4 · three wild cards · No. 1 gets a bye','cs-note','11.5',2.05,'')}</div>`;
   }else if(UI.league==='inactive'){
     const iv=UI.inact||'inj',list=G.players.filter(p=>p.tid!=null&&(iv==='inj'?p.inj&&p.inj.wks>0:p.sus&&p.sus.g>0)).sort((a,b)=>b.ovr-a.ovr);
     const mine=list.filter(p=>p.tid===G.user),rest=list.filter(p=>p.tid!==G.user);
@@ -13211,9 +13226,7 @@ function gameSheet(s){
     if(g.fv!=null&&!g.asg){const hv=g.fv;body+=`<button class="gx-fvb" data-act="book" data-v="${g.id}"><div class="gx-fvh"><span class="apk-ttl"><span class="gx-sec">Fan vote</span>${FV_SPON}</span><b class="gx-fvgo">Bets settled ›</b></div><div class="gx-fv"><span>${A.abbr} ${100-hv}%</span><div><i style="width:${100-hv}%;background:${A.color}"></i><i style="width:${hv}%;background:${H.color}"></i></div><span>${hv}% ${H.abbr}</span></div></button>`;}
   }
   else if(gt==='team'){const tt=g.tt;if(!tt)body='<div class="empty">Team stats are not available for this game.</div>';else{
-    const rows=[['Total yards',t=>t.pY+t.rY],['Passing',t=>t.pY],['Rushing',t=>t.rY],...(tt[0].fd!=null?[['First downs',t=>t.fd]]:[]),['Plays',t=>t.plays],['Sacks allowed',t=>t.sk,1],['Turnovers',t=>t.to,1],...(tt[0].pen!=null?[['Penalties',t=>t.pen,1],['Penalty yards',t=>t.penY,1]]:[]),...(tt[0].top!=null?[['Possession',t=>t.top,0,1]]:[])];
-    body=`<div class="gx-ts"><div class="gx-tsh"><span>${badge(A,'xs')}${A.abbr}</span><span>${H.abbr}${badge(H,'xs')}</span></div>${rows.map(([l,f,low,clk])=>{const a=f(tt[0]),h=f(tt[1]),tot=Math.max(1,a+h),aw=low?a<h:a>h,hw=low?h<a:h>a;
-      return `<div class="gx-tr"><div class="gx-tl"><b class="${aw?'w':''}">${clk?fmtTop(a):a}</b><span>${l}</span><b class="${hw?'w':''}">${clk?fmtTop(h):h}</b></div><div class="gx-tb"><i style="width:${a/tot*100}%;background:${A.color}"></i><i style="width:${h/tot*100}%;background:${H.color}"></i></div></div>`;}).join('')}</div>`;}}
+    body=teamStatsHTML(A,H,tt);}}
   else if(g.box){const pm=new Map(G.players.map(p=>[p.id,p]));
     const list=g.box.filter(x=>x[1]===s.team).map(([id,,o])=>({p:pm.get(id),o})).filter(x=>x.p);
     body=`<div class="seg tseg">${[A,H].map((t,i)=>`<button class="${s.team===i?'on':''}" data-act="boxTeam" data-v="${i}" style="--tc:${t.color}">${badge(t,'xs')} ${cn(t)}</button>`).join('')}</div>${statTables(list)}`;}
@@ -18045,6 +18058,22 @@ function liveState(g,n){
   if(next)return {q:next.q,clk:next.clk,pos:next.pos,yl:next.yl,down:next.down,togo:next.togo,note:next.type==='note'};
   return {q:last.q,clk:0,pos:last.post[0],yl:last.post[1],down:last.post[2],togo:last.post[3],final:true};
 }
+/* the Teams tab: the same rows, bars and order for a finished game and a game in progress */
+function teamStatsHTML(A,H,tt){
+  const rows=[['Total yards',t=>t.pY+t.rY],['Passing',t=>t.pY],['Rushing',t=>t.rY],...(tt[0].fd!=null?[['First downs',t=>t.fd]]:[]),['Plays',t=>t.plays],['Sacks allowed',t=>t.sk,1],['Turnovers',t=>t.to,1],...(tt[0].pen!=null?[['Penalties',t=>t.pen,1],['Penalty yards',t=>t.penY,1]]:[]),...(tt[0].top!=null?[['Possession',t=>t.top,0,1]]:[])];
+  return `<div class="gx-ts"><div class="gx-tsh"><span>${badge(A,'xs')}${A.abbr}</span><span>${H.abbr}${badge(H,'xs')}</span></div>${rows.map(([l,f,low,clk])=>{const a=f(tt[0])||0,h=f(tt[1])||0,tot=Math.max(1,a+h),aw=low?a<h:a>h,hw=low?h<a:h>a;
+    return `<div class="gx-tr"><div class="gx-tl"><b class="${aw?'w':''}">${clk?fmtTop(a):a}</b><span>${l}</span><b class="${hw?'w':''}">${clk?fmtTop(h):h}</b></div><div class="gx-tb"><i style="width:${a/tot*100}%;background:${A.color}"></i><i style="width:${h/tot*100}%;background:${H.color}"></i></div></div>`;}).join('')}</div>`;}
+/* team totals through the first n plays, counted the way the final box score counts them */
+function liveTT(g,n){const P=g.plays,tt=[0,1].map(()=>({pY:0,rY:0,plays:0,to:0,sk:0,fd:0,top:0,pen:0,penY:0}));
+  for(let i=0;i<n;i++){const p=P[i];
+    if(p.pen&&p.pt!=null){tt[p.pt].pen++;tt[p.pt].penY+=p.py||0;}
+    if(p.type!=='note'&&p.pos!=null){const nx=P[i+1];if(i+1<n||n>=P.length)tt[p.pos].top+=nx&&nx.q===p.q?Math.max(0,p.clk-nx.clk):Math.max(0,p.clk);}
+    if(p.nul||p.pos==null)continue;
+    if(!['note','punt','fg','miss'].includes(p.type))tt[p.pos].plays++;
+    if(p.type==='fum'||p.type==='int')tt[p.pos].to++;
+    if(p.type==='sack'||(p.type==='fum'&&p.m&&p.m.sf))tt[p.pos].sk++;
+    if((p.type==='run'||p.type==='pass')&&p.post&&p.post[0]===p.pos&&p.post[2]===1)tt[p.pos].fd++;}
+  const {tot}=liveAgg(g,n);tt.forEach((t,k)=>{t.pY=tot[k].pY;t.rY=tot[k].rY;});return tt;}
 function liveAgg(g,n){
   const agg=[{},{}],tot=[{pY:0,rY:0,to:0,sk:0,plays:0,pen:0,penY:0},{pY:0,rY:0,to:0,sk:0,plays:0,pen:0,penY:0}];
   for(let i=0;i<n;i++){const p=g.plays[i];
@@ -18252,9 +18281,7 @@ function renderLive(isNew){
         rows.push(`<div class="pl2${p.big?' big':''}${ty==='int'||ty==='fum'?' to':''}${cls}" ${p.big?`style="--tc:${sides[p.sc[0]>(g.plays[i-1]?g.plays[i-1].sc[0]:0)?0:1].color}"`:''}><span class="pt pt-${ty}">${PT_LBL[ty]||ty}</span><div class="pl2-b"><div class="pl2-w">${p.q<4?'Q'+(p.q+1):'OT'} ${fmtClk(p.clk)} · ${ORD[p.down]} & ${p.togo>=100-p.yl?'Goal':p.togo}</div><div class="pl2-t">${patStrip(p.txt)}${p.nul?' <em class="pl2-np">No play</em>':''}</div>${(()=>{const lb=pbLabel(p);return lb?`<div class="pl2-c">${lb.o}${lb.ck?' (audible)':''}<i>vs</i>${lb.d}</div>`:'';})()}${p.big&&!(isDTD&&i===n-1)?`<div class="pl2-s">${A.abbr} ${(pend&&pend.i===i?scD:p.sc)[0]} – ${H.abbr} ${(pend&&pend.i===i?scD:p.sc)[1]}</div>`:''}</div>${gn!=null&&ty!=='td'&&!p.nul?`<span class="pg ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</span>`:''}</div>`);});});
     b+=rows.join('')||'<div class="empty">Waiting for kickoff…</div>';
   }else if(L.tab==='teams'){
-    const {tot}=liveAgg(g,n);
-    const tr=(l,f)=>`<div class="ts-r"><b>${f(tot[0])}</b><span>${l}</span><b>${f(tot[1])}</b></div>`;
-    b+=`<div class="ts"><div class="ts-h"><span>${badge(A,'sm')}${A.abbr}</span><span>${H.abbr}${badge(H,'sm')}</span></div>${tr('Total yards',t=>t.pY+t.rY)}${tr('Passing',t=>t.pY)}${tr('Rushing',t=>t.rY)}${tr('Plays',t=>t.plays)}${tr('Sacks allowed',t=>t.sk)}${tr('Turnovers',t=>t.to)}${tr('Penalties',t=>`${t.pen}–${t.penY}`)}</div>`;
+    b+=teamStatsHTML(A,H,liveTT(g,n));
   }else{
     const {agg}=liveAgg(g,n);
     b+=`<div class="lv-sec" style="margin-top:0"><div class="seg tseg">${[0,1].map(i=>`<button class="${L.team===i?'on':''}" data-act="liveTeam" data-v="${i}" style="--tc:${sides[i].color}">${badge(sides[i],'xs')} ${cn(sides[i])}</button>`).join('')}</div></div>`;
