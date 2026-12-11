@@ -21,15 +21,15 @@ function fvCastMap(S){const c={};S.act.forEach(a=>{c[a.key]=fvActPl(S,a)||null;}
 function fvCast(g,i,ko,rt){const lc0=FV.lc;FV.lc={g,i};try{return fvCast0(g,i,ko,rt);}finally{FV.lc=lc0;}}
 function fvCast0(g,i,ko,rt){
   FV.swapSeen=new Set();
-  const S0=fvRunOne(g,i,ko,rt,null);if(!S0||S0.bad||!S0.act||!S0.act.length)return S0;
+  const S0=fvRunOne(g,i,ko,rt,null,false),done=S=>(S&&S.tl&&fvTail(S,g,i,ko),S);if(!S0||S0.bad||!S0.act||!S0.act.length)return done(S0);
   try{fvCastFill(S0,g,i);}catch(e){console.warn(e);}
   let cast=fvCastMap(S0),last=null;
   for(let n=1;n<=FV_CASTN;n++){
-    const S1=fvRunOne(g,i,ko,rt,cast);if(!S1||S1.bad||!S1.act||S1.act.length!==S0.act.length||S1.act.some(a=>!(a.key in cast))){S0.castFail=1;return S0;}
+    const S1=fvRunOne(g,i,ko,rt,cast,false);if(!S1||S1.bad||!S1.act||S1.act.length!==S0.act.length||S1.act.some(a=>!(a.key in cast))){S0.castFail=1;return done(S0);}
     last=S1;const nx=last.cn;
-    if(!nx||S1.act.every(a=>(nx[a.key]||null)===(cast[a.key]||null))){last.castOpen=0;return last;}
+    if(!nx||S1.act.every(a=>(nx[a.key]||null)===(cast[a.key]||null))){last.castOpen=0;return done(last);}
     last.castOpen=S1.act.filter(a=>(nx[a.key]||null)!==(cast[a.key]||null)).length;cast=nx;}
-  return last;}
+  return done(last);}
 /* a body with nobody on it after the rules above (the lineup is today's: a quarterback, back or end hurt after the game leaves his slot
    empty): the game's own man of that position on that team (the passer for the quarterback body) if he is not on the field already,
    otherwise the best man of the position on the roster who is not on the field, hurt or not (S.fillHurt counts it) */

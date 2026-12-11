@@ -11,7 +11,8 @@ const fvEase=s=>s<=0?0:s>=1?1:s*s*(3-2*s);
 /* position along a keyframed path: Hermite between keys, at rest wherever a key is marked as a stop */
 function fvAt(k,t){
   const n=k.length;if(t<=k[0].t)return [k[0].x,k[0].y];if(t>=k[n-1].t)return [k[n-1].x,k[n-1].y];
-  let i=0;while(k[i+1].t<t)i++;
+  /* (the key before t, by halving: the field asks this tens of thousands of times a play) */
+  let lo=0,hi=n-2;while(lo<hi){const m=(lo+hi)>>1;if(k[m+1].t<t)lo=m+1;else hi=m;}const i=lo;
   const a=k[i],b=k[i+1],dt=b.t-a.t,s=(t-a.t)/dt;
   const tan=j=>{const c=k[j];if(c.s||j===0||j===n-1)return [0,0];const p=k[j-1],q=k[j+1],d=q.t-p.t;return [(q.x-p.x)/d*dt,(q.y-p.y)/d*dt];};
   const m0=tan(i),m1=tan(i+1),s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
@@ -83,7 +84,14 @@ function fvActPl(S,a){if(!a)return null;if(a.pl!==undefined)return a.pl;let pl=n
    0.75 s for an average skill player, quicker with acceleration; big men are slower off the mark */
 const FV_V70={RB:9.7,WR:9.8,CB:9.8,S:9.5,LB:9.1,TE:8.9,DL:8.3,OL:7.4,QB:8.7,K:7.6,P:7.6};
 const fvDev=(pl,k)=>{const v=av(pl,k),listed=!!(CORE_TRAIT[pl.pos]&&CORE_TRAIT[pl.pos].has(k));if(pl.pos==='QB')return v-72;if(listed)return v-70;return rel(pl,k)-pl.ovr;};
-const fvTop=pl=>pl?clamp((FV_V70[pl.pos]||9)+fvDev(pl,'spd')*.06,6,11.6):9;
+/* one human speed limit for every body on the field: the very fastest men run about 10.3 yards a second flat out, and nobody, at any
+   moment, goes faster than FV_VCAP. Above 9.9 a man's rating still makes him faster, but by less and less */
+const FV_VCAP=10.9;
+/* two men in contact (a tackle, two going up for the same ball): their centres stay at least this far apart, bodies touching */
+const FV_TOUCH=.42;
+/* two men on the ground side by side */
+const FV_DOWN2=.58;
+const fvTop=pl=>{if(!pl)return 9;const v=clamp((FV_V70[pl.pos]||9)+fvDev(pl,'spd')*.06,6,11.6);return v>9.9?9.9+(v-9.9)*.25:v;};
 const fvTau=pl=>{if(!pl)return .8;const big=pl.pos==='OL'||pl.pos==='DL'?.18:pl.pos==='TE'||pl.pos==='QB'||pl.pos==='LB'?.06:0;return clamp(.75+big-fvDev(pl,'acc')*.009,.5,1.15);};
 /* the acceleration he can put down (yards a second, every second): about 12 for an average skill player out of a stop */
 const fvAcc=pl=>fvTop(pl)/fvTau(pl);
@@ -100,11 +108,9 @@ function fvScript(g,i,ko,rt=fvRT()){
     try{fvNoOverrun(S);}catch(e){softErr('fvNoOverrun',e);}
     try{fvTkClose(S,g,i,ko);}catch(e){softErr('fvTkClose',e);}
     try{fvHitTouch(S);}catch(e){softErr('fvHitTouch',e);}
-    try{fvNoJump(S);}catch(e){softErr('fvNoJump',e);}
-    try{fvStartEase(S);}catch(e){softErr('fvStartEase',e);}
     try{fvImpact(S);}catch(e){console.warn(e);}
     try{fvRushThrough(S);}catch(e){console.warn(e);}
-    try{for(let r=0;r<3;r++){S.deOv=0;fvDeOverlap(S,g,i,ko);if(!S.deOv)break;}}catch(e){console.warn(e);}
+    try{fvSpeedCap(S);}catch(e){softErr('fvSpeedCap',e);}try{S.deOv=0;fvDeOverlap(S,g,i,ko);}catch(e){console.warn(e);}
     FV.sc.set(ck,S);
   }
   return S;
@@ -262,24 +268,6 @@ function fvRushThrough(S){
     try{fvSplice(a,tb,end.t,t=>{let j=1;while(j<out.length-1&&out[j].t<t)j++;const p=out[j-1],q=out[j],f=clamp((t-p.t)/((q.t-p.t)||1),0,1);return [p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f];},rs(clamp(offN*500,500,1100)));}catch(x){a.k=old;continue;}
     n++;}
   S.rushThru=n;return S;}
-function fvNoJump(S){if(!S||!S.act||!(S.dur>0))return S;const st=20,n=Math.ceil(S.dur/st)+1,R=t=>S.fwd?S.fwd(t):t*FV_RTK;if(n<8)return S;
-  const qx=new Float64Array(n),qy=new Float64Array(n),mk=new Uint8Array(n),ax=new Float64Array(n),ay=new Float64Array(n);let fixed=0;
-  for(const a of S.act){const pl=fvActPl(S,a);if(!pl||!a.k||a.k.length<2)continue;const top=fvTop(pl);fvGrid(a.k,st,n,qx,qy);fvAnchors(S,a,st,n,mk,ax,ay,qx,qy);
-    const L=j=>Math.hypot(qx[j]-qx[j-1],qy[j]-qy[j-1]),vAt=j=>L(j)/((R(j*st)-R((j-1)*st))/1000);
-    for(let j=1;j<n;j++){const v=vAt(j);if(v<=top*1.08)continue;const vp=j>1?vAt(j-1):0,vn=j<n-1?vAt(j+1):0;if(v<1.35*Math.max(vp,vn,1))continue;
-      /* the window: up to 10 steps each side, never across a fixed moment (the start of the window may be one) */
-      let j0=j-1,j1=j;while(j0>0&&j-j0<10&&!mk[j0])j0--;while(j1<n-1&&j1-j<10&&!mk[j1])j1++;if(j1-j0<4)continue;
-      const cum=[0];for(let k=j0+1;k<=j1;k++)cum.push(cum[cum.length-1]+L(k));const Lt=cum[cum.length-1],W=j1-j0;if(Lt<1e-3)continue;
-      const v0=j0>0?L(j0):0,v1=j1<n-1?L(j1+1):0;
-      /* arc length through the window: a cubic from (0, speed v0) to (Lt, speed v1), kept monotone */
-      let m0=v0*W,m1=v1*W;const lim=3*Lt;if(m0>lim)m0=lim;if(m1>lim)m1=lim;
-      const sAt=u=>{const u2=u*u,u3=u2*u;return (u3-2*u2+u)*m0+(-2*u3+3*u2)*Lt+(u3-u2)*m1;};
-      const px=[],py=[];for(let k=0;k<=W;k++){px.push(qx[j0+k]);py.push(qy[j0+k]);}
-      const posAt=sv=>{sv=Math.max(0,Math.min(Lt,sv));let k=0;while(k<W-1&&cum[k+1]<sv)k++;const seg=cum[k+1]-cum[k]||1e-9,f=(sv-cum[k])/seg;return [px[k]+(px[k+1]-px[k])*f,py[k]+(py[k+1]-py[k])*f];};
-      const t0=j0*st,t1=j1*st,keep=a.k.filter(k=>k.t<t0-1e-6||k.t>t1+1e-6),ins=[];let prevS=-1;
-      for(let k=0;k<=W;k++){let sv=sAt(k/W);if(sv<prevS)sv=prevS;prevS=sv;const q=posAt(sv);ins.push({t:t0+k*st,x:q[0],y:q[1],s:0});}
-      a.k=keep.concat(ins).sort((x,y)=>x.t-y.t);fixed++;fvGrid(a.k,st,n,qx,qy);j=j1;}}
-  if(fixed)S.noJump=fixed;return S;}
 /* A TACKLER WHO RUNS PAST THE MAN HE THEN TACKLES. A defender who comes up on a runner from behind or from the side brings him down from
    there: he does not go by him at arm's length and turn to make the hit from in front. Where a hitter's path closes on the runner and goes by
    him before his hit, the last stretch of his approach is drawn again around the runner: he keeps the side he was coming from and closes
@@ -362,7 +350,7 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
       pya[k]=h00*p0.y+h10*m0y+h01*p1.y+h11*m1y;
     }
     PX[x]=pxa;PY[x]=pya;OX[x]=new Float64Array(N);OY[x]=new Float64Array(N);
-    TM[x]=a.tm;VMX[x]=Math.min(fvTop(fvActPl(S,a))*1.06,12.0);
+    TM[x]=a.tm;VMX[x]=Math.min(fvTop(fvActPl(S,a))*1.06,FV_VCAP);
   }
   const ix=new Map(A.map((a,x)=>[a,x])),I=a=>a&&ix.has(a)?ix.get(a):-1,fr=t=>Math.max(0,Math.min(N-1,Math.round(t/DT)));
   const held=B.filter(b=>b.k==='h'&&b.a),dn=B.find(b=>b.down&&b.a),liveEnd=dn?dn.t0:(B.length?Math.max(...B.map(b=>b.t1)):S.dur);
@@ -375,9 +363,9 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
   if(dn){const x=I(dn.a);if(x>=0)for(let k=Math.max(0,Math.ceil(dn.t0/DT));k<N;k++){DOWN[x][k]=1;DOWN_ANY[k]=1;}}
   /* pairs allowed to touch: a handoff or a pitch, a pass and its catcher, a tackler and his runner */
   const EX_ARR=new Array(n*n).fill(null);
-  const exAdd=(a,b,t0,t1)=>{const x=I(a),y=I(b);if(x<0||y<0||x===y)return;const k0=Math.max(0,Math.floor(t0/DT)-1),k1=Math.min(N-1,Math.ceil(t1/DT)+1);
+  const exAdd=(a,b,t0,t1,v=1)=>{const x=I(a),y=I(b);if(x<0||y<0||x===y)return;const k0=Math.max(0,Math.floor(t0/DT)-1),k1=Math.min(N-1,Math.ceil(t1/DT)+1);
     let m=EX_ARR[x*n+y];if(!m){m=new Uint8Array(N);EX_ARR[x*n+y]=m;EX_ARR[y*n+x]=m;}
-    for(let k=k0;k<=k1;k++)if(T[k]>=t0&&T[k]<=t1)m[k]=1;};
+    for(let k=k0;k<=k1;k++)if(T[k]>=t0&&T[k]<=t1&&m[k]!==1)m[k]=v;};   /* (1: hand to hand or ball to hands, no limit; 2: contact, bodies touch but never sit inside each other) */
   for(let j=1;j<B.length;j++){const p=B[j-1],q=B[j];if(p.k==='h'&&q.k==='h'&&p.a&&q.a&&p.a!==q.a)exAdd(p.a,q.a,p.a.tm===q.a.tm?0:p.t1-600,q.t0+450);}   /* (a handoff hand to hand: a ball that was loose or in the air in between is no handoff) */
   const rcv=b=>b.to||(held.find(h=>Math.abs(h.t0-b.t1)<5)||{}).a;
   B.forEach(b=>{if(b.k==='a'&&b.from){const to=rcv(b);if(to)exAdd(b.from,to,b.t0-200,b.t1+300);}});
@@ -385,17 +373,17 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
     let tDn=Infinity;
     for(const m of (S.mv||[]))if(m.kind==='down'&&m.a===c&&m.t0>=f.t-1e-6&&m.t0<=f.t+800&&m.t0<tDn)tDn=m.t0;
     for(const b of held)if(b.down&&b.a===c&&b.t0>=f.t-1e-6&&b.t0<=f.t+800&&b.t0<tDn)tDn=b.t0;
-    exAdd(f.a,c,f.t-150,tDn<Infinity?tDn+300:f.t+600);});
+    exAdd(f.a,c,f.t-150,tDn<Infinity?tDn+300:f.t+600,2);});
   (S.mv||[]).forEach(m=>{if(m.kind!=='lift'||!m.a)return;B.forEach(b=>{if(b.k!=='a'||b.sp==='snap'||b.sp==='g')return;const r=rcv(b);
       if(!r||r===m.a||r.tm===m.a.tm||m.t1<b.t1-300||m.t0>b.t1+150)return;let e1=Math.max(m.t1,b.t1+150)+150;
-      (S.mv||[]).forEach(q=>{if(q.kind==='down'&&(q.a===m.a||q.a===r)&&q.t0>=b.t1-300&&q.t0-60<=e1+250)e1=Math.max(e1,q.t0);});exAdd(r,m.a,Math.min(m.t0,b.t1-250),e1);});});   /* (a jump ball: two men going up together for it) */
+      (S.mv||[]).forEach(q=>{if(q.kind==='down'&&(q.a===m.a||q.a===r)&&q.t0>=b.t1-300&&q.t0-60<=e1+250)e1=Math.max(e1,q.t0);});exAdd(r,m.a,Math.min(m.t0,b.t1-250),e1,2);});});   /* (a jump ball: two men going up together for it) */
   /* how freely each man may be moved, frame by frame: 0 never (the runner, the catch, the throw, the snap and the kick), a little (a tackler at
      his hit, a passer in his pocket), or fully; smoothly ramped away from zero-pinned frames so there are never abrupt velocity cliffs */
   const W=A.map(()=>new Float32Array(N).fill(1));const setW=(a,t0,t1,v)=>{const x=I(a);if(x<0)return;for(let k=Math.max(0,fr(t0));k<=Math.min(N-1,fr(t1));k++)W[x][k]=Math.min(W[x][k],v);};
   for(let k=0;k<N;k++)if(CAR[k]>=0)W[CAR[k]][k]=0;if(dn)setW(dn.a,dn.t0-300,1e9,0);
   B.forEach(b=>{if(b.k!=='a')return;if(b.from){setW(b.from,b.t0-110,b.t0+(b.sp?110:45),0);if(b.sp==='thr')setW(b.from,0,b.t0-150,.35);}const to=rcv(b);if(to)setW(to,b.t1-140,b.t1+140,0);});
   hits.forEach(f=>{setW(f.a,f.t-400,dn&&f.t>=dn.t0-300?1e9:f.t+300,.18);setW(f.a,f.t-60,f.t+80,0);});
-  const p=ko?null:g.plays[i];if(p&&dn){const ids=new Set((p.d||[]).filter(e=>e[1]==='tk'||e[1]==='sk').map(e=>e[0]));A.forEach(a=>{const q=fvActPl(S,a);if(q&&ids.has(q.id)){setW(a,dn.t0-300,1e9,.18);setW(a,dn.t0-80,dn.t0+120,0);}});}
+  const p=ko?null:g.plays[i];if(p&&dn){const ids=new Set((p.d||[]).filter(e=>e[1]==='tk'||e[1]==='sk').map(e=>e[0]));A.forEach(a=>{const q=fvActPl(S,a);if(q&&ids.has(q.id)){setW(a,dn.t0-300,1e9,.18);setW(a,dn.t0-80,dn.t0+120,.1);}});}
   for(let x=0;x<n;x++){const wx=W[x];let lastZ=-99;for(let k=0;k<N;k++){if(wx[k]===0)lastZ=k;else if(k-lastZ<=8){const u=(k-lastZ)/9,e=u*u*(3-2*u);if(e<wx[k])wx[k]=e;}}
     lastZ=N+99;for(let k=N-1;k>=0;k--){if(wx[k]===0)lastZ=k;else if(lastZ-k<=8){const u=(lastZ-k)/9,e=u*u*(3-2*u);if(e<wx[k])wx[k]=e;}}}
   const HIT_SOON=A.map(()=>new Uint8Array(N));
@@ -425,11 +413,11 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
     for(let x=0;x<n;x++){const ax=PX[x][k]+OX[x][k],ay=PY[x][k]+OY[x][k],tmx=TM[x],gx=da?DOWN[x][k]:0,hsx=HIT_SOON[x][k],exRow=x*n;
       for(let y=x+1;y<n;y++){const dx=ax-(PX[y][k]+OX[y][k]);if(dx>1.5||dx<-1.5)continue;
         const dy=ay-(PY[y][k]+OY[y][k]);if(dy>1.5||dy<-1.5)continue;
-        let gd=0;if(da){const gy=DOWN[y][k];if(gx&&gy)continue;if(gx){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[x][k]>2.5)continue;gd=1;}}
+        let gd=0;if(da){const gy=DOWN[y][k];if(gx&&gy)gd=2;else if(gx){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[x][k]>2.5)continue;gd=1;}}
         const liveD=tmx===TM[y]?1.15:((fc===x&&!HIT_SOON[y][k])||(fc===y&&!hsx))?1.5:1.05;
-        const D=gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
-        const d2=dx*dx+dy*dy;if(d2>=D*D)continue;const ex=EX_ARR[exRow+y];if(ex&&ex[k])continue;
-        const d=Math.sqrt(d2),h=gd?.5:.8;s+=(D-d)*.3+(d<h?(h-d)*(post?3:12):0);}}}return s;};
+        const D=gd===2?FV_DOWN2:gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
+        const d2=dx*dx+dy*dy;if(d2>=D*D)continue;const ex=EX_ARR[exRow+y],xv=ex?ex[k]:0;if(xv===1)continue;
+        const d=Math.sqrt(d2);if(xv===2){if(d<FV_TOUCH)s+=(FV_TOUCH-d)*12;continue;}const h=gd===2?.45:gd?.5:.8;s+=(D-d)*.3+(d<h?(h-d)*(post?3:12):0);}}}return s;};
   const s0=score();
   let moved=0;
   const hasOff=new Uint8Array(n),need=new Float64Array(N),smBuf=new Float64Array(N);
@@ -499,13 +487,13 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
         const dy=QY[x]-QY[y];if(dy>D0||dy<-D0)continue;
         near=1;
         let gd=0;
-        if(da){const gx=DOWN[x][k],gy=DOWN[y][k];if(gx&&gy)continue;if(gx){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[x][k]>2.5)continue;gd=1;}}
+        if(da){const gx=DOWN[x][k],gy=DOWN[y][k];if(gx&&gy)gd=2;else if(gx){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[x][k]>2.5)continue;gd=1;}}
         const liveD=TM[x]===TM[y]?1.15:((fc===x&&!HIT_SOON[y][k])||(fc===y&&!HIT_SOON[x][k]))?1.5:1.05;
-        const D=gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
+        const ex=EX_ARR[x*n+y],xv=ex?ex[k]:0;if(xv===1)continue;
+        const D=xv===2?FV_TOUCH:gd===2?FV_DOWN2:gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
         const d2=dx*dx+dy*dy,d=Math.sqrt(d2),key=(x*n+y)*2;
         if(d>=D){if(d>.05){SD[key]=dx/d;SD[key+1]=dy/d;}continue;}
-        const ex=EX_ARR[x*n+y];if(ex&&ex[k])continue;
-        const wa=WHR_UP[x][k],wb=WHR_UP[y][k],ws=wa+wb;if(!ws)continue;
+        const wa=(gd===2?WHR:WHR_UP)[x][k],wb=(gd===2?WHR:WHR_UP)[y][k],ws=wa+wb;if(!ws)continue;
         let ux,uy;if(d>.05){ux=dx/d;uy=dy/d;}else if(SD[key]||SD[key+1]){ux=SD[key];uy=SD[key+1];}else{ux=0;uy=(x+y)%2?1:-1;}
         const cr=Math.min(post?.18:.32,D-d+.01),fa=cr*wa/ws,fb=cr*wb/ws;
         OX[x][k]+=ux*fa;OY[x][k]+=uy*fa;OX[y][k]-=ux*fb;OY[y][k]-=uy*fb;
@@ -531,7 +519,7 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
       const fit=(j,i)=>{if(!w[j])return;let dx=ox[j]-ox[i],dy=oy[j]-oy[i];if(dx===0&&dy===0)return;
         const ki=i>j?i:j,dt=DR[ki],lim=(POST[ki]?2.0:3.8)*dt,vm=vmx*dt;
         const dl2=dx*dx+dy*dy;if(dl2>lim*lim){const f=lim/Math.sqrt(dl2);dx*=f;dy*=f;}
-        const bx=pxa[j]-pxa[i],by=pya[j]-pya[i],cap=Math.max(bs[ki],Math.min(vm,12.0*dt)),cap2=cap*cap;
+        const bx=pxa[j]-pxa[i],by=pya[j]-pya[i],cap=Math.max(bs[ki],Math.min(vm,FV_VCAP*dt)),cap2=cap*cap;
         const cx=bx+dx,cy=by+dy;
         if(cx*cx+cy*cy>cap2){let lo=0,hi=1;for(let it=0;it<14;it++){const m=(lo+hi)/2,tx=bx+dx*m,ty=by+dy*m;(tx*tx+ty*ty>cap2)?hi=m:lo=m;}dx*=lo;dy*=lo;}
         ox[j]=ox[i]+dx;oy[j]=oy[i]+dy;};
@@ -564,11 +552,11 @@ function fvDeOverlap(S,g,i,ko){if(!S||!S.act||!S.ball||!(S.dur>0)||S.bad)return 
       for(let y=0;y<n;y++){if(y===m||y===skip)continue;
         const dx=mx-(PX[y][k]+OX[y][k]);if(dx>1.6||dx<-1.6)continue;
         const dy=my-(PY[y][k]+OY[y][k]);if(dy>1.6||dy<-1.6)continue;
-        let gd=0;if(da){const gy=DOWN[y][k];if(gm&&gy)continue;if(gm){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[m][k]>2.5)continue;gd=1;}}
+        let gd=0;if(da){const gy=DOWN[y][k];if(gm&&gy)gd=2;else if(gm){if(SPD[y][k]>2.5)continue;gd=1;}else if(gy){if(SPD[m][k]>2.5)continue;gd=1;}}
         const liveD=tmm===TM[y]?1.15:((fc===m&&!HIT_SOON[y][k])||(fc===y&&!hm))?1.5:1.05;
-        const D=gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
-        const d2=dx*dx+dy*dy;if(d2>=D*D)continue;const ex=EX_ARR[exRow+y];if(ex&&ex[k])continue;
-        const d=Math.sqrt(d2),h=gd?.5:.8;s+=(D-d)*.3+(d<h?(h-d)*(post?3:12):0);}}return s;};
+        const D=gd===2?FV_DOWN2:gd?.72:(pf?liveD+(0.85-liveD)*pf:liveD);
+        const d2=dx*dx+dy*dy;if(d2>=D*D)continue;const ex=EX_ARR[exRow+y],xv=ex?ex[k]:0;if(xv===1)continue;
+        const d=Math.sqrt(d2);if(xv===2){if(d<FV_TOUCH)s+=(FV_TOUCH-d)*12;continue;}const h=gd===2?.45:gd?.5:.8;s+=(D-d)*.3+(d<h?(h-d)*(post?3:12):0);}}return s;};
   for(let rep=0;rep<3;rep++){let fixed=0;for(let x=0;x<n;x++){const pxa=PX[x],pya=PY[x],oxa=OX[x],oya=OY[x],exRow=x*n;
       for(let y=x+1;y<n;y++){const pxb=PX[y],pyb=PY[y],oxb=OX[y],oyb=OY[y],ex=EX_ARR[exRow+y];let ka=-1,kb=-1;
         for(let k=1;k<N;k++){if(POST[k])break;const dx=(pxa[k]+oxa[k])-(pxb[k]+oxb[k]);if(dx>=.78||dx<=-.78)continue;const dy=(pya[k]+oya[k])-(pyb[k]+oyb[k]);if(dy>=.78||dy<=-.78)continue;
@@ -635,38 +623,20 @@ function fvHitTouch(S){if(!S||!S.ball||!S.act||!S.fx||S.bad)return;const B=S.bal
     S.hitTouchMiss=(S.hitTouchMiss||0)+1;});}
 function fvBallSane(S){const B=S&&S.ball;if(!B||!B.length)return;for(let j=0;j<B.length;j++){const s=B[j];if(j&&s.t0<B[j-1].t1-.5&&s.k==='h'&&!s.down)s.t0=B[j-1].t1;if(!(s.t1>=s.t0+(s.down?0:15))){s.t1=s.t0+(s.down?Math.max(0,s.t1-s.t0):15);S.ballSane=(S.ballSane||0)+1;}
     if(j+1<B.length&&B[j+1].t0<s.t1-.5&&B[j+1].k==='h'&&!B[j+1].down){const d=s.t1-B[j+1].t0;B[j+1].t0=s.t1;if(B[j+1].t1<B[j+1].t0+15)B[j+1].t1=B[j+1].t0+Math.max(15,d);}}}
-/* smooth out an abrupt start out of a stance: if a player's opening steps exceed his top speed, re-pace the opening window with bounded acceleration */
-function fvStartEase(S){if(!S||!S.act||!(S.dur>0))return S;const R=t=>S.fwd?S.fwd(t):t*FV_RTK,st=20,aM=12;
-  const B=S.ball||[],fixT=a=>{const ts=[];B.forEach(b=>{if(b.k==='h'&&b.a===a){ts.push(b.t0,b.t1);}else{if(b.from===a)ts.push(b.t0);if(b.to===a)ts.push(b.t1);}});(S.fx||[]).forEach(f=>{if(f.a===a)ts.push(f.t);});return ts;};
-  S.act.forEach(a=>{const pl=fvActPl(S,a),cap=Math.min(fvTop(pl)*1.06,12.2);const sp=t=>{const p=fvAt(a.k,t-st),q=fvAt(a.k,t);return Math.hypot(q[0]-p[0],q[1]-p[1])/((R(t)-R(t-st))/1000);};
-    let bad=0;for(let t=st;t<=400;t+=st)if(sp(t)>cap){bad=t;break;}if(!bad)return;
-    const fx=fixT(a).filter(t=>t>0);
-    for(let Tw=Math.max(200,bad+100);Tw<=1400;Tw+=40){if(fx.some(t=>t<Tw+40))break;
-      const M=Math.round(Tw/5),cum=[0],pts=[fvAt(a.k,0)];for(let m=1;m<=M;m++){const q=fvAt(a.k,m*5);cum.push(cum[m-1]+Math.hypot(q[0]-pts[m-1][0],q[1]-pts[m-1][1]));pts.push(q);}
-      const L=cum[M];if(L<.05)return;const ve=Math.min(sp(Tw+st),12.2),TR=(R(Tw)-R(0))/1000,VL=Math.min(12.2,Math.max(cap,ve)+1.2);
-      /* from rest: up to a cruising speed at his burst, hold it, then settle to the speed his path has where the window ends */
-      const D=v=>{const t1=v/aM,t3=Math.abs(v-ve)/aM;if(t1+t3>TR)return null;return v*t1/2+v*(TR-t1-t3)+(v+ve)/2*t3;};
-      let sOf=null;
-      const dE=D(ve);if(dE!=null&&dE>L){const td=TR-(L+ve*ve/(2*aM))/Math.max(ve,1e-6);if(td<0)continue;   /* a beat in his stance, then away */
-        sOf=tau=>tau<=td?0:tau<=td+ve/aM?.5*aM*(tau-td)*(tau-td):.5*ve*ve/aM+ve*(tau-td-ve/aM);}
-      else{const dV=D(VL);if(dV==null||dV<L)continue;let lo=ve,hi=VL;for(let it=0;it<30;it++){const m=(lo+hi)/2,d=D(m);(d==null||d>L)?hi=m:lo=m;}const v=lo,t1=v/aM,t3=Math.abs(v-ve)/aM,t2=TR-t1-t3;
-        sOf=tau=>tau<=t1?.5*aM*tau*tau:tau<=t1+t2?.5*v*t1+v*(tau-t1):.5*v*t1+v*t2+v*(tau-t1-t2)+.5*(ve>v?aM:-aM)*(tau-t1-t2)*(tau-t1-t2);}
-      const at=s=>{s=Math.max(0,Math.min(L,s));let lo=0,hi=M;while(hi-lo>1){const m=(lo+hi)>>1;cum[m]<s?lo=m:hi=m;}const f=cum[hi]>cum[lo]?(s-cum[lo])/(cum[hi]-cum[lo]):0;return [pts[lo][0]+(pts[hi][0]-pts[lo][0])*f,pts[lo][1]+(pts[hi][1]-pts[lo][1])*f];};
-      const add=[];for(let t=0;t<Tw;t+=st){const q=at(sOf((R(t)-R(0))/1000));add.push({t,x:q[0],y:q[1],s:t===0?1:0});}
-      const rest=a.k.filter(k=>k.t>=Tw-.5);if(!rest.length||rest[0].t>Tw+.5){const q=fvAt(a.k,Tw);rest.unshift({t:Tw,x:q[0],y:q[1],s:0});}
-      a.k=add.concat(rest);S.startEase=(S.startEase||0)+1;return;}});
-  return S;}
 /* one full script of a play. With a cast (every actor's player, fixed before any movement is written) each body is that player from
    the moment it is made; without one (the casting run) it is the depth chart's, and the casting rules below settle who is who */
-function fvRunOne(g,i,ko,rt,cast){
+function fvRunOne(g,i,ko,rt,cast,full=true){
   let S=null;FV.cast=cast||null;const lc0=FV.lc;FV.lc={g,i};try{
-    if(rt){let B0=null;FV.rtB=true;try{B0=fvBuild(g,i,ko);if(B0){fvThrows(B0,g,i,ko);fvReceivers(B0,g,i,ko);fvRush(B0,g,i,ko);fvManCover(B0,g,i,ko);try{fvHelp(B0,g,i,ko);}catch(e){console.warn(e);}fvCover(B0,g,i,ko);fvFlow(B0,g,i,ko);fvLine(B0,g,i,ko);fvRunBlocks(B0,g,i,ko);fvSpecial(B0,g,i,ko);fvPursue(B0,g,i,ko);fvMoves(B0,g,i,ko);}}catch(e){console.warn(e);B0=null;}FV.rtB=false;S=B0||fvRunOne(g,i,ko,false,cast);try{S=fvWarp(S,g,i,ko);if(B0)fvSmooth(S);if(B0)try{fvContinue(S,g,i,ko);fvSeparate(S);}catch(e){console.warn(e);}fvGuard(S,g,i);if(B0)try{fvLeash(S);fvAlignHits(S);}catch(e){console.warn(e);}if(B0)try{fvPace(S);}catch(e){console.warn(e);}if(B0)try{fvLife(S,g,i,ko);fvEscape(S,g,i,ko);}catch(e){console.warn(e);}if(B0)try{fvRunOn(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvPursuitFix(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvReach(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvTackle(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvBallAware(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvExchange(S);}catch(e){console.warn(e);}if(B0)try{fvNoFlee(S);}catch(e){console.warn(e);}if(B0)try{fvHitClose(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);}catch(e){console.warn(e);}if(B0)try{fvSpeedCap(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);fvSpeedCap(S);}catch(e){console.warn(e);}   /* (the speed solver evens out the linemen's fighting, which can close the gap the first pass made: once more, then the solver again so the small shifts are still a path a man can run) */if(ko!==2)try{fvFlag(S,g,i,ko);}catch(e){console.warn(e);}}catch(e){console.warn(e);}}
+    if(rt){let B0=null;FV.rtB=true;try{B0=fvBuild(g,i,ko);if(B0){fvThrows(B0,g,i,ko);fvReceivers(B0,g,i,ko);fvRush(B0,g,i,ko);fvManCover(B0,g,i,ko);try{fvHelp(B0,g,i,ko);}catch(e){console.warn(e);}fvCover(B0,g,i,ko);fvFlow(B0,g,i,ko);fvLine(B0,g,i,ko);fvRunBlocks(B0,g,i,ko);fvSpecial(B0,g,i,ko);fvPursue(B0,g,i,ko);fvMoves(B0,g,i,ko);}}catch(e){console.warn(e);B0=null;}FV.rtB=false;S=B0||fvRunOne(g,i,ko,false,cast);try{S=fvWarp(S,g,i,ko);if(B0)fvSmooth(S);if(B0)try{fvContinue(S,g,i,ko);}catch(e){console.warn(e);}fvGuard(S,g,i);if(B0)try{fvLeash(S);fvAlignHits(S);}catch(e){console.warn(e);}if(B0)try{fvPace(S);}catch(e){console.warn(e);}if(B0)try{fvLife(S,g,i,ko);fvEscape(S,g,i,ko);}catch(e){console.warn(e);}if(B0)try{fvRunOn(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvPursuitFix(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvReach(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvTackle(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvBallAware(S,g,i);}catch(e){console.warn(e);}if(B0){S.tl=1;if(full)fvTail(S,g,i,ko);}}catch(e){console.warn(e);}}
     else{try{S=fvBuild(g,i,ko);}catch(e){S=null;softErr('fvBuild (play '+i+')',e);}if(!S)S={dur:600,act:[],ball:[],fx:[],P0:50,dir:1,by:26.67,ot:0,z0:1,lead:0,bad:1};}
     if(!ko)try{fvKickFoulPose(S,g,i);}catch(e){softErr('fvKickFoulPose',e);}   /* (a kickoff or a try is staged from the play that follows it: that play's principals are not on this field) */
     if(!cast)try{fvDedupe(S,g,i,ko);if(!ko){fvCvIdentity(S,g,i);fvTkIdentity(S,g,i);fvDedupe(S,g,i);}}catch(e){softErr('fvDedupe',e);}
   }finally{FV.cast=null;FV.lc=lc0;}
   return S;
 }
+/* the last touches of a real-time play (hand-offs, nobody running from the ball, hits that touch, spacing and speed, the flag). They move
+   no one onto another body, so they are only run on the version of the play that is finally shown (casting can build it up to four times) */
+function fvTail(S,g,i,ko){if(!S||!S.tl)return S;S.tl=0;try{fvExchange(S);}catch(e){console.warn(e);}try{fvNoFlee(S);}catch(e){console.warn(e);}try{fvHitClose(S);}catch(e){console.warn(e);}if(ko!==2)try{fvFlag(S,g,i,ko);}catch(e){console.warn(e);}return S;}
 /* ---- real time ----
    A play's script is authored on a compressed clock (about 2.2x real). The live view plays it on one fixed real clock, the
    same for every player for the whole play, so nobody is ever slowed down because of what someone else is doing.
@@ -1389,9 +1359,9 @@ function fvSmooth(S){const K=FV_RTK,sig=72/K,step=25,ext=Math.ceil(3*sig/step)*s
       /* after his last fixed moment: an ordinary speed limit (he can fall a step behind; nothing depends on it) */
       {const jl=J.length?Math.min(out.length-1,J[J.length-1]):0,mx=vTop*K*step/1000;for(let j=jl+1;j<out.length;j++){const dx=out[j].x-out[j-1].x,dy=out[j].y-out[j-1].y,d=Math.hypot(dx,dy);if(d>mx){out[j].x=out[j-1].x+dx/d*mx;out[j].y=out[j-1].y+dy/d*mx;}}}}
     /* nobody leaves the field: inside the end lines and the sidelines (a man chasing a ball out of the back of the end zone pulls up at the line) */
-    for(const o of out){o.x=clamp(o.x,-10.3,110.3);o.y=clamp(o.y,.3,FV_FW-.3);}
+    {const yHi=FV_FW-.3;for(const o of out){o.x=o.x<-10.3?-10.3:o.x>110.3?110.3:o.x;o.y=o.y<.3?.3:o.y>yHi?yHi:o.y;}}
     /* then the smoothing: each point is a weighted average of its neighbours in time (a tenth of a second or so) */
-    const W2=tied.has(a)?w:wF,sm=[],n=out.length,hw=(W2.length-1)/2;for(let j=0;j<n;j++){let x=0,y=0,ss=0;for(let d=-hw;d<=hw;d++){const q=out[clamp(j+d,0,n-1)],ww=W2[d+hw][1];x+=q.x*ww;y+=q.y*ww;ss+=ww;}sm.push({t:out[j].t,x:x/ss,y:y/ss,s:0});}
+    const W2=tied.has(a)?w:wF,sm=[],n=out.length,hw=(W2.length-1)/2;for(let j=0;j<n;j++){let x=0,y=0,ss=0;for(let d=-hw;d<=hw;d++){const jj=j+d,q=out[jj<0?0:jj>n-1?n-1:jj],ww=W2[d+hw][1];x+=q.x*ww;y+=q.y*ww;ss+=ww;}sm.push({t:out[j].t,x:x/ss,y:y/ss,s:0});}
     sm[n-1].s=1;a.k=sm;}
   return S;}
 function fvResample(a,t0,t1,fn){const out=a.k.filter(k=>k.t<t0-1);for(let t=t0;t<=t1;t+=20){const q=fn(t);out.push({t,x:q[0],y:q[1],s:0});}
@@ -1984,7 +1954,7 @@ function fvLife(S,g,i,ko){
      at each fixed moment is kept apart (O0) and pinned at the end) */
   const spOf=P=>{const v=new Float32Array(n);for(let j=0;j<n;j++){const p=P[at(j-3)],q=P[at(j+3)];v[j]=Math.hypot(q[0]-p[0],q[1]-p[1])/((at(j+3)-at(j-3)||1)*dtR);}return v;};
   const O0=new Map(),O=new Map(),SP=new Map(),sg=FV_PAR.sig/dtR,ext=Math.ceil(3*sg),WK=[];for(let d=-ext;d<=ext;d++)WK.push(Math.exp(-d*d/(2*sg*sg)));
-  for(const a of A){const r=new Array(n);for(let j=0;j<n;j++)r[j]=fvAt(a.k,j*st);O0.set(a,r);
+  const GX=new Float64Array(n),GY=new Float64Array(n);for(const a of A){const r=new Array(n);fvGrid(a.k,st,n,GX,GY);for(let j=0;j<n;j++)r[j]=[GX[j],GY[j]];O0.set(a,r);
     const sm2=fvGaussPath(r,WK,ext);
     O.set(a,sm2);
     SP.set(a,spOf(sm2));}
@@ -2163,7 +2133,10 @@ function fvLife(S,g,i,ko){
     const nearAnc=(a,j)=>anchorJ.get(a).some(q=>Math.abs(q-j)<=4),contact=(a,b2,j)=>hs.some(([x,t])=>(x===a||x===b2)&&Math.abs(t/st-j)<Math.round(.34/dtR));
     const D=new Map(),any=fvCrowd(A,A.map(a=>out.get(a)),A.map(a=>{const f=new Float32Array(n*2);D.set(a,f);return f;}),n,(ax,ay,j)=>ax.tm!==ay.tm&&(contact(ax,ay,j)||isDownAt[j]&&(HO[j]===ax||HO[j]===ay))||dn2.some(e=>(e.a===ax||e.a===ay)&&j*st>=e.t0-60&&j*st<=e.t1+60));
     if(any)for(const a of A){const Dm=D.get(a);let m=false;for(let q=0;q<n*2&&!m;q++)if(Dm[q])m=true;if(!m)continue;const X=out.get(a),hw=14;
-      for(let j=0;j<n;j++){if(nearAnc(a,j))continue;let sx=0,sy=0,wt=0;for(let q=Math.max(0,j-hw);q<=Math.min(n-1,j+hw);q++){const w=1-Math.abs(q-j)/(hw+1);sx+=Dm[q*2]*w;sy+=Dm[q*2+1]*w;wt+=w;}
+      /* (only frames within reach of a push need the weighted sum: elsewhere it is zero) */
+      const nzc=new Int32Array(n+1);for(let q=0;q<n;q++)nzc[q+1]=nzc[q]+(Dm[q*2]||Dm[q*2+1]?1:0);
+      const na=new Uint8Array(n);for(const q of anchorJ.get(a))for(let j=Math.max(0,q-4);j<=Math.min(n-1,q+4);j++)na[j]=1;
+      for(let j=0;j<n;j++){if(na[j])continue;const q0=j-hw>0?j-hw:0,q1=j+hw<n-1?j+hw:n-1;if(nzc[q1+1]===nzc[q0])continue;let sx=0,sy=0,wt=0;for(let q=q0;q<=q1;q++){const w=1-Math.abs(q-j)/(hw+1);sx+=Dm[q*2]*w;sy+=Dm[q*2+1]*w;wt+=w;}
         let ox=sx/wt,oy=sy/wt;const ol=Math.hypot(ox,oy);if(ol>.55){ox*=.55/ol;oy*=.55/ol;}X[j]=[X[j][0]+ox,clamp(X[j][1]+oy,.3,FV_FW-.3)];}}}
   /* ---- 6. last word on speed: whatever the steps above added, no man is ever moved faster than a human can be (except in the
      few steps around a fixed moment, which are held to their place) ---- */
@@ -2308,33 +2281,6 @@ function fvBlockedPunt(S,c){
   return S;
 }
 
-/* the last word on bodies: where two men are still closer than their bodies allow, they are eased apart over a stretch of time,
-   only where it is needed, and the rest of each path is left as it was. (Tackles, men on the ground, the snap and the exchange are contact) */
-function fvSeparateLocal(S){
-  const K=FV_RTK,st=40,n=Math.ceil(S.dur/st)+1,A=S.act;if(A.length<2||n<6)return S;
-  const hit=(S.fx||[]).filter(f=>f.a).map(f=>[f.a,f.t]),downs=(S.mv||[]).filter(e=>e.kind==='down'&&e.a);
-  const holds=(S.ball||[]).filter(b=>b.k==='h'&&b.a&&b.down).map(b=>[b.a,b.t0]);
-  const P=A.map(a=>{const q=[];for(let k=0;k<n;k++)q.push(fvAt(a.k,k*st));return q;}),D=A.map(()=>new Array(n).fill(0).map(()=>[0,0])),role=a=>a.key.slice(1).replace(/\d+$/,'');
-  const pin=[];(S.ball||[]).forEach((b,j,BB)=>{if(b.k!=='a'||b.sp==='g')return;const to=b.to||(BB[j+1]&&BB[j+1].k==='h'?BB[j+1].a:null);if(to)pin.push([to,b.t1-140,b.t1+60]);if(b.from)pin.push([b.from,b.t0-60,b.t0+60]);});(S.fx||[]).forEach(f=>{if(!f.a)return;pin.push([f.a,f.t-60,f.t+60]);const c=(S.ball||[]).find(b=>b.k==='h'&&b.a&&f.t>=b.t0-1&&f.t<=b.t1+1);if(c&&c.a!==f.a)pin.push([c.a,f.t-60,f.t+60]);});   /* (and a hit: the two men in it stay in it) */
-  const pinF=(a,t)=>{let f=1;for(const q of pin){if(q[0]!==a)continue;const d=t<q[1]?q[1]-t:t>q[2]?t-q[2]:0,u=Math.min(1,d/90);f=Math.min(f,u*u*(3-2*u));}return f;};
-  const free=(a,t)=>!downs.some(e=>e.a===a&&t>=e.t0-60&&t<=e.t1+60)&&!holds.some(h=>h[0]===a&&t>=h[1]-60)&&pinF(a,t)>0;
-  const inHit=(a,b,t)=>hit.some(h=>(h[0]===a||h[0]===b)&&Math.abs(h[1]-t)<420/K);
-  const snB=(S.ball||[]).find(b=>b.sp==='snap'),tSn=snB?snB.t1:0,thB=(S.ball||[]).find(b=>b.sp==='thr'),hitD=(S.fx||[]).filter(f=>f.a&&f.a.tm!==S.ot).map(f=>f.t).sort((a,b)=>a-b)[0],pw0=tSn+500/K,pw1=thB?thB.t0:(S.sackQ&&hitD!=null?hitD-250/K:-1),isQB=a=>role(a)==='oQB',pocketMan=(x,y)=>(isQB(x)&&/^(oL|oRB|oTE)$/.test(role(y)))||(isQB(y)&&/^(oL|oRB|oTE)$/.test(role(x))),
-    exch=(S.ball||[]).filter(b=>b.a&&role(b.a)==='oRB').map(b=>b.t0),
-    touch=(x,y,t)=>{const r=[role(x),role(y)].sort().join('~');return (r==='oL~oQB'&&t<tSn+500/K)||(r==='oQB~oRB'&&(t<tSn+1100/K||exch.some(e=>Math.abs(e-t)<500/K)))||r==='oRB~oRB';};   /* (a lineman is on the passer only at the snap, not once he has dropped back) */
-  let any=false;
-  for(let k=0;k<n;k++){const t=k*st;
-    for(let x=0;x<A.length;x++)for(let y=x+1;y<A.length;y++){
-      const dx=P[x][k][0]-P[y][k][0],dy=P[x][k][1]-P[y][k][1];if(Math.abs(dx)>1.5||Math.abs(dy)>1.5)continue;const d=Math.hypot(dx,dy);
-      const same=A[x].tm===A[y].tm,pm=same&&t>=pw0&&t<=pw1&&pocketMan(A[x],A[y]),floor=pm?.95:same?(touch(A[x],A[y],t)?.3:(A[x].tm!==S.ot&&holds.some(h=>t>=h[1]-700/K&&t<=h[1]+1200/K)?.8:.72)):.7;   /* (keep OL from overlapping the QB without pushing them sideways out of a pass rusher's lane) */
-      if(d>=floor)continue;if(!same&&inHit(A[x],A[y],t))continue;const fx=free(A[x],t)&&!(pm&&isQB(A[x])),fy=free(A[y],t)&&!(pm&&isQB(A[y]));if(!fx&&!fy)continue;if(!same&&!(fx&&fy))continue;   /* (a teammate on the ground or holding the runner stays; the other man gives way the whole of it) */
-      const ux=d>1e-3?dx/d:0,uy=d>1e-3?dy/d:1,o=(floor-d)/(fx&&fy?2:1);if(fx){D[x][k][0]+=ux*o;D[x][k][1]+=uy*o;}if(fy){D[y][k][0]-=ux*o;D[y][k][1]-=uy*o;}any=true;}}
-  if(!any)return S;
-  const W=10;A.forEach((a,m)=>{let k0=-1,k1=-1;for(let k=0;k<n;k++)if(D[m][k][0]||D[m][k][1]){if(k0<0)k0=k;k1=k;}if(k0<0)return;
-    const a0=Math.max(0,k0-W),a1=Math.min(n-1,k1+W),smC=new Array(n),sm=k=>smC[k]||(smC[k]=sm0(k)),sm0=k=>{let bx=0,by=0,bm=0;for(let j=Math.max(0,k-W);j<=Math.min(n-1,k+W);j++){const w=1-Math.abs(j-k)/(W+1),x=D[m][j][0]*w,y=D[m][j][1]*w,mm=Math.hypot(x,y);if(mm>bm){bm=mm;bx=x;by=y;}}return [bx,by];};
-    const old=a.k.slice(),fn=t=>{const f=t/st,k=Math.floor(f),u=f-k,o0=sm(clamp(k,0,n-1)),o1=sm(clamp(k+1,0,n-1)),q=fvAt(old,t),pf=pinF(a,t);return [q[0]+(o0[0]+(o1[0]-o0[0])*u)*pf,clamp(q[1]+(o0[1]+(o1[1]-o0[1])*u)*pf,.8,FV_FW-.8)];};
-    try{fvSplice(a,a0*st,Math.min(S.dur,a1*st),fn,60,false);}catch(e){softErr('fvSplice',e);}});
-  return S;}
 
 /* PURSUIT AS FOOTBALL. The game says where the run ends and who is credited with the stop; the field has to make that believable.
    The old reconstruction sent "the man who makes the stop" to the END of the run, from wherever he started: a safety 20 yards
@@ -2546,7 +2492,10 @@ function fvHitClose(S){
   for(const f of S.fx||[]){if(!f.a)continue;const sg=hs.filter(s=>s.a.tm!==f.a.tm&&s.t0<=f.t+rs(300)&&f.t<=s.t1+rs(300)).pop();if(!sg)continue;const c0=sg.a;
     const q=fvAt(f.a.k,f.t),c=fvAt(c0.k,f.t),d=Math.hypot(q[0]-c[0],q[1]-c[1]);if(d<=1.3)continue;
     const top=fvTop(fvActPl(S,f.a)),win=Math.max(rs(700),(d-.75)/(top*.35*K/1000)),t0=Math.max(0,f.t-win),old=f.a.k.slice(),cold=c0.k.slice();
-    try{fvSplice(f.a,t0,f.t,t=>{const o=fvAt(old,t),cc=fvAt(cold,t),w=sm(clamp((t-t0)/(f.t-t0),0,1)),dx=o[0]-cc[0],dy=o[1]-cc[1],dd=Math.hypot(dx,dy)||1,tg=[cc[0]+dx/dd*.75,cc[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},rs(300),false);}catch(e){softErr('fvSplice',e);}}
+    /* (another man in on the same stop already holds that side of the runner: this one comes in at an angle beside him, a body's width away) */
+    const mates=(S.fx||[]).filter(h=>h!==f&&h.a&&h.a!==f.a&&h.a.tm===f.a.tm&&Math.abs(h.t-f.t)<rs(250)).map(h=>fvAt(h.a.k,f.t));
+    const side=(cc,ux,uy)=>{let a=Math.atan2(uy,ux);for(const m of mates){const mx=m[0]-cc[0],my=m[1]-cc[1];if(Math.hypot(cc[0]+Math.cos(a)*.75-m[0],cc[1]+Math.sin(a)*.75-m[1])<1.05){const am=Math.atan2(my,mx),dA=Math.atan2(Math.sin(a-am),Math.cos(a-am));a=am+(dA>=0?1:-1)*1.6;}}return [Math.cos(a),Math.sin(a)];};
+    try{fvSplice(f.a,t0,f.t,t=>{const o=fvAt(old,t),cc=fvAt(cold,t),w=sm(clamp((t-t0)/(f.t-t0),0,1)),dx=o[0]-cc[0],dy=o[1]-cc[1],dd=Math.hypot(dx,dy)||1,u=mates.length?side(cc,dx/dd,dy/dd):[dx/dd,dy/dd],tg=[cc[0]+u[0]*.75,cc[1]+u[1]*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},rs(300),false);}catch(e){softErr('fvSplice',e);}}
   return S;}
 
 /* A ball in the air is a thing a defender can get a hand on. The play engine decides who makes the play (an interception, a
