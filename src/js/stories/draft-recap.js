@@ -18,7 +18,7 @@ function draftGradesStory(){
     if(!b)return null;
     const l=R0.log.find(z=>z.n===b.n&&z.tid===b.tid),p=l&&pm.get(l.pid);if(!p)return null;
     const gave=b.tid===x.a?x.ga:x.gb,fr=((gave&&gave.pk)||[]).filter(q=>q.y===R0.y&&q.n).sort((a,c)=>a.n-c.n)[0],from=fr&&fr.n>b.n?fr.n:null,U=T(b.tid),Dn=T(b.tid===x.a?x.b:x.a);
-    return {pid:p.id,n:b.n,mv:from?`${from} → ${b.n}`:'',t:from?`${cn(U)} moved up from No. ${from} to No. ${b.n} in a deal with ${cn(Dn)}, then took ${p.pos} ${fname(p)}${p.col?` out of ${p.col}`:''}.`:`${cn(U)} got pick No. ${b.n} from ${cn(Dn)} and used it on ${p.pos} ${fname(p)}${p.col?` out of ${p.col}`:''}.`};};
+    return {pid:p.id,n:b.n,mv:from?`${from} → ${b.n}`:'',t:from?`${cn(U)} moved up from No. ${from} to No. ${b.n} in a deal with ${cn(Dn)}, then took ${posW(p.pos)} ${fname(p)}${p.col?` out of ${p.col}`:''}.`:`${cn(U)} got pick No. ${b.n} from ${cn(Dn)} and used it on ${posW(p.pos)} ${fname(p)}${p.col?` out of ${p.col}`:''}.`};};
   const trades=[...dts.map(x=>({tx:x.tx,h:x.h,t:(x.body||[])[0]||'',pid:x.pid,mv:mvOf(x),n:parseInt(String(mvOf(x)).split('→')[1],10)||999})),...(G.tx||[]).filter(x=>x.k==='trade'&&x.y===G.year&&x.ph==='draft'&&!seen.has(x.id)).map(x=>{const u=moveUp(x);return {tx:x.id,h:`${cn(T(x.a))} and ${cn(T(x.b))} make a draft-night deal`,t:u?u.t:'',pid:u?u.pid:null,mv:u?u.mv:'',n:u?u.n:999};})].sort((a,b)=>a.n-b.n);
   const mine=R0.log.filter(l=>l.tid===me).map(l=>{const p=pm.get(l.pid);return p?[l.n,l.tid,p.id,gradeOf(sc(l)),note(l,p)]:null;}).filter(Boolean),myG=tg.find(x=>x.t===me);
   const pc={};r1.forEach(x=>{const p=pm.get(x[2]);pc[p.pos]=(pc[p.pos]||0)+1;});const posL=Object.entries(pc).sort((a,b)=>b[1]-a[1]),qbs=r1.filter(x=>pm.get(x[2]).pos==='QB');
@@ -32,7 +32,7 @@ function draftGradesStory(){
   if(myG&&myG.v>.6)H.push(`a big night for ${cn(meT)}`);
   if(p1)H.push(`${fname(p1)} goes No. 1 to ${cn(t1)}`,`${cn(T(tg[0].t))} ${vb(T(tg[0].t),'wins','win')} the night`);
   const h=`Draft night recap: ${Pk(H)}`;
-  L.p(`${Pk([`The ${R0.y} draft is in the books.`,`All ${R0.log.length} picks are in.`,`Draft night is over, and ${R0.log.length} players have new homes.`])} ${p1?`${cn(t1)} opened it by taking ${p1.pos} ${fname(p1)} out of ${p1.col||'college'} first overall.`:''} ${trades.length?`${trades.length>10?`In all, ${trades.length} trades`:`${cap1(nWord(trades.length))} trade${trades.length===1?'':'s'}`} moved the order around.`:`Nobody traded a pick all night.`} Here are the grades for all ${NT} teams, every first-round pick, and the stories of the night.`);
+  L.p(`${Pk([`The ${R0.y} draft is in the books.`,`All ${R0.log.length} picks are in.`,`Draft night is over, and ${R0.log.length} players have new homes.`])} ${p1?`${cn(t1)} opened it by taking ${posW(p1.pos)} ${fname(p1)} out of ${p1.col||'college'} first overall.`:''} ${trades.length?`${trades.length>10?`In all, ${trades.length} trades`:`${cap1(nWord(trades.length))} trade${trades.length===1?'':'s'}`} moved the order around.`:`Nobody traded a pick all night.`} Here are the grades for all ${NT} teams, every first-round pick, and the stories of the night.`);
   if(p1)L.b(fall[0]?'q1':'q0');
   L.b('dnmine');
   if(myG)L.p(`${Pk([`Start with ${cn(meT)}.`,`Your class first.`])} We give it ${/^[AF]/.test(gradeOf(myG.v))?'an':'a'} ${gradeOf(myG.v)}. ${myG.v>.6?Pk(['A strong night. The front office got value and filled holes.','Value early, needs filled late. Hard to ask for more.']):myG.v>-.2?Pk(['Solid, if unspectacular.','Nothing to frame, nothing to regret.']):Pk(['Some head-scratchers in there. Time will tell.','We would have done several of these differently.'])}`);
@@ -41,14 +41,14 @@ function draftGradesStory(){
   L.b('dngrid');
   const secs=[];
   secs.push(()=>{L.h(Pk([`The slides`,`Who fell, and who reached`,`Steals and reaches`]));
-    if(fall.length)fall.slice(0,2).forEach((x,i)=>L.p(`${i?'Another slide':Pk(['The biggest story of the night','The fall nobody saw coming'])}: ${fname(x.p)}. The ${x.p.pos} out of ${x.p.col||'college'} was ${ordn(x.brk)} on our board and lasted until pick ${x.l.n}, when ${cn(T(x.l.tid))} finally took him. Teams cited ${x.p.rf||why()}. ${x.l.n-x.brk>=25?(i?`Another candidate for steal of the class.`:`He might be the steal of the class.`):(i?`That could look smart in a year.`:`It could be a bargain.`)}`));
+    if(fall.length)fall.slice(0,2).forEach((x,i)=>L.p(`${i?'Another slide':Pk(['The biggest story of the night','The fall nobody saw coming'])}: ${fname(x.p)}. The ${posW(x.p.pos)} out of ${x.p.col||'college'} was ${ordW(x.brk)} on our board and lasted until pick ${x.l.n}, when ${cn(T(x.l.tid))} finally took him. Teams cited ${x.p.rf||why()}. ${x.l.n-x.brk>=25?(i?`Another candidate for steal of the class.`:`He might be the steal of the class.`):(i?`That could look smart in a year.`:`It could be a bargain.`)}`));
     else L.p(`It was a chalky night. No top prospect slid more than a dozen spots, a sign the league's scouts mostly agreed on this class.`);
-    if(reach[0])L.p(`${Pk(['The reach of the night:','Going the other way:'])} ${cn(T(reach[0].l.tid))} took ${fname(reach[0].p)} at No. ${reach[0].l.n}. We had the ${reach[0].p.pos} ${ordn(reach[0].brk)}.`);
+    if(reach[0])L.p(`${Pk(['The reach of the night:','Going the other way:'])} ${cn(T(reach[0].l.tid))} took ${fname(reach[0].p)} at No. ${reach[0].l.n}. We had the ${posW(reach[0].p.pos)} ${ordW(reach[0].brk)}.`);
     L.b('dnsteal');if(fall[0])L.b('q0');});
   if(trades.length)secs.push(()=>{L.h(Pk([`The trades`,`Deals of the night`,`Moving up, moving back`]));
     trades.slice(0,3).forEach((t,i)=>{if(t.t)L.p(t.t);L.b('dntr:'+i);});if(trades.length>3){L.p(`${Pk(['That was not all.','The phones kept ringing.','And there were more.'])} ${cap1(nWord(trades.length-3))} other deal${trades.length-3===1?' was':'s were'} made before the night ended.`);L.b('dntrx');}});
   secs.push(()=>{L.h(Pk([`Round one, pick by pick`,`The first round, graded`,`All ${NT} first-round picks`]));
-    L.p(`${posL[0]?`${cap1(nWord(posL[0][1]))} ${posPl(posL[0][0])} went in the first round, more than any other position.`:''} ${qbs.length?`${qbs.length===1?`One quarterback was taken, ${fname(pm.get(qbs[0][2]))} at No. ${qbs[0][0]}.`:`${cap1(nWord(qbs.length))} quarterbacks were taken, the first at No. ${qbs[0][0]}.`}`:`No quarterback went in round one.`}${qbNote}`);
+    L.p(`${posL[0]?`${cap1(nWord(posL[0][1]))} ${posWs(posL[0][0])} went in the first round, more than any other position.`:''} ${qbs.length?`${qbs.length===1?`One quarterback was taken, ${fname(pm.get(qbs[0][2]))} at No. ${qbs[0][0]}.`:`${cap1(nWord(qbs.length))} quarterbacks were taken, the first at No. ${qbs[0][0]}.`}`:`No quarterback went in round one.`}${qbNote}`);
     L.b('dnpos');L.b('dnr1');});
   if(late.length)secs.push(()=>{L.h(Pk([`Late-round names`,`Day three sleepers`,`Do not forget about`]));L.p(`${late.map(x=>`${fname(x.p)} (${x.p.pos}, pick ${x.l.n}, ${cn(T(x.l.tid))})`).join('; ')}. Scouts like ${late.length===1?'him more than his draft slot suggests':late.length===2?'both more than their draft slots suggest':'all three more than their draft slots suggest'}.`);L.b('dnlate');});
   {const first=secs.shift(),restS=secs.map(f=>({f,z:r()})).sort((a,b)=>a.z-b.z);(r()<.6?[first,...restS.map(o=>o.f)]:[...restS.slice(0,1).map(o=>o.f),first,...restS.slice(1).map(o=>o.f)]).forEach(f=>f());}
@@ -123,7 +123,7 @@ function featArt2(x,big){
     /* the big signing: the top deal is written up as a contract, the dollars count up, he signs his name and the club stamps it; the next two deals wait below */
     const t3=F.top.slice(0,3).map(([pid,tid,from,amt,yrs])=>[anyP(pid),G.teams[tid]?T(tid):null,from!=null&&G.teams[from]?T(from):null,amt,yrs]).filter(r=>r[0]&&r[1]);
     if(!t3.length)return '';
-    const [[P0,T0,F0,A0,Y0]]=t3,amt0=A0||P0.salary,yrs0=Y0||P0.yrs,mny=amt0?money(amt0):'',mm=mny.match(/^\$(\d+)(\.\d+)?([A-Z]?)$/);
+    const [[P0,T0,F0,A0,Y0]]=t3,amt0=A0||P0.salary,yrs0=Y0||P0.yrs,mny=amt0?moneyW(amt0):'',mm=mny.match(/^\$(\d+)(\.\d+)?([A-Z]?)$/);
     const amt=mm?`$<span class="ct-num" style="--to:${+mm[1]}"></span>${mm[2]||''}${mm[3]}`:mny;
     return `<span class="sx fa ox ox-ctr" style="--tc:${T0.color};--tp:${teamPop(T0)}"><span class="ctr-bg"></span>
       <span class="ox-hd l"><small>${y} free agency</small><b>THE BIG <em>SIGNING</em></b></span>
@@ -145,9 +145,9 @@ function featArt2(x,big){
     if(!big)return `<span class="sx sx-th fa-th" style="--c0:#0B3B2E;--c1:#0A0D12"><span class="fa-ths">$</span></span>`;
     /* the market: a live board of the three biggest names and their asks, with the rest of the pool on the ticker tape */
     const pool=G.players.filter(p=>p.tid==null&&!p.ret&&!F.top3.some(([id])=>id===p.id)).sort((a,b)=>b.ovr-a.ovr).slice(0,10);
-    const tape=(pool.length?pool:F.top3.map(([id])=>anyP(id)).filter(Boolean)).map(p=>`<span>${oxEsc(p.l).toUpperCase()} <i>${p.pos}</i> ${p.ovr} <b>${money(p.ask||askSalary(p))} ▲</b></span>`).join('');
+    const tape=(pool.length?pool:F.top3.map(([id])=>anyP(id)).filter(Boolean)).map(p=>`<span>${oxEsc(p.l).toUpperCase()} <i>${p.pos}</i> ${p.ovr} <b>${moneyW(p.ask||askSalary(p))} ▲</b></span>`).join('');
     return `<span class="sx fa ox ox-mkt"><span class="ox-hd l"><small>${y} free agency</small><b>THE <em>MARKET</em></b></span><span class="mt-live"><i></i>LIVE</span>
-      <span class="mt-bd">${F.top3.map(([pid,ovr],i)=>{const p=anyP(pid);return p?`<span class="mt-r" style="--d:${(.2+i*.18).toFixed(2)}s"><em>${i+1}</em><i>${oxFace(p)}</i><b>${oxEsc(p.l).toUpperCase()}</b><small>${p.pos}</small><small class="o">${ovr}</small><u>${money(p.ask||askSalary(p))}<s>▲</s></u></span>`:'';}).join('')}</span>
+      <span class="mt-bd">${F.top3.map(([pid,ovr],i)=>{const p=anyP(pid);return p?`<span class="mt-r" style="--d:${(.2+i*.18).toFixed(2)}s"><em>${i+1}</em><i>${oxFace(p)}</i><b>${oxEsc(p.l).toUpperCase()}</b><small>${p.pos}</small><small class="o">${ovr}</small><u>${moneyW(p.ask||askSalary(p))}<s>▲</s></u></span>`:'';}).join('')}</span>
       <span class="mt-tape"><span class="mt-run">${tape}${tape}</span></span></span>`;}
   if(x.k==='draftgrades'&&F.top3){
     const t0=G.teams[F.top3[0][1]]?T(F.top3[0][1]):null;

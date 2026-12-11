@@ -16,6 +16,13 @@ function prod(pos,s){const z=k=>s[k]||0;
   if(pos==='DL'||pos==='LB')return z('sk')*5+z('tk')*.6+z('dI')*6;
   if(pos==='CB'||pos==='S')return z('dI')*7+z('tk')*.6+z('sk')*4;
   if(pos==='K')return z('fg')*2;return 0;}
+/* the same season line written as a sentence reads it: words, not box-score abbreviations */
+function statProse(p,s){s=s||p.s;const z=k=>s[k]||0,n=k=>z(k).toLocaleString();
+  if(p.pos==='QB')return `${n('pY')} yards, ${plz(z('pT'),'touchdown')}, ${plz(z('pI'),'interception')}`;
+  if(p.pos==='RB')return `${n('rY')} rushing yards, ${plz(z('rT')+z('cT'),'touchdown')}`;
+  if(p.pos==='WR'||p.pos==='TE')return `${plz(z('c'),'catch','catches')} for ${n('cY')} yards, ${plz(z('cT'),'touchdown')}`;
+  if(DEF_POS.includes(p.pos))return `${plz(z('tk'),'tackle')}, ${plz(z('sk'),'sack')}, ${plz(z('dI'),'interception')}`;
+  return awardLine(p,s).replace(/ · /g,', ');}
 function awardLine(p,s){s=s||p.s;const z=k=>s[k]||0;
   if(p.pos==='QB')return `${z('pY').toLocaleString()} yds · ${z('pT')} TD · ${z('pI')} INT`;
   if(p.pos==='RB')return `${z('rY').toLocaleString()} rush yds · ${z('rT')+z('cT')} TD`;
@@ -33,7 +40,7 @@ function computeAwards(){
   /* how far clear of the next man at his position the leader is: nothing for a normal lead, up to +3 for a season nobody else is near */
   const domOf=p=>{const a=top2[p.pos]||[],v=prod(p.pos,p.s);return a.length>1&&a[1]>0&&v>=a[0]?clamp(((v-a[1])/a[1]-.08)*6,0,3):0;};
   const zOf=p=>{const z=zs[p.pos],v=prod(p.pos,p.s);return z&&v>0?(v-z.m)/z.sd+domOf(p):NaN;};
-  const top3=(arr,score,why)=>arr.map(p=>({p,v:score(p)+(R()-.5)*.3})).filter(x=>isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>({pid:x.p.id,n:fname(x.p),pos:x.p.pos,tid:x.p.tid,ovr:x.p.ovr,line:awardLine(x.p),why:why?why(x.p):`${T(x.p.tid).abbr} · ${T(x.p.tid).w}–${T(x.p.tid).l}`}));
+  const top3=(arr,score,why)=>arr.map(p=>({p,v:score(p)+(R()-.5)*.3})).filter(x=>isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>({pid:x.p.id,n:fname(x.p),pos:x.p.pos,tid:x.p.tid,ovr:x.p.ovr,line:awardLine(x.p),prose:statProse(x.p),why:why?why(x.p):`${T(x.p.tid).abbr} · ${T(x.p.tid).w}–${T(x.p.tid).l}`}));
   const list=[];
   const mvp=top3(pool.filter(p=>p.pos!=='K'&&p.pos!=='P'),p=>zOf(p)+AW_B.mvp[p.pos]+2.5*(pct(T(p.tid))-.5));
   list.push({k:'mvp',c:mvp});
@@ -104,7 +111,7 @@ function recordStory(L,games){
       ['mean',`${p.age<=24?`He is just ${p.age}, which is the scary part for the rest of the league.`:p.age>=31?`At ${p.age}, he has nothing left to prove, and he proved it anyway.`:`He is ${p.age} and right in his prime.`} ${won?'':'The only thing missing was the win.'}`]],
     quotes:[[fname(p),`${p.pos}, ${cn(tm)}`,qpick(r,[`Somebody told me on the sideline against ${cn(op)}, and I didn't believe them.`,`Records are cool, but I'll remember the guys who made it possible${won?' — and walking out with the win':''}.`,...QB.recP]),'game'],
       /* the GM speaks to the result too: after a loss there is no 'it didn't matter' */
-      [coachN(tm),`${cn(tm)} general manager`,qpick(r,won?[`You don't see a performance like ${p.l}'s very often. ${cn(op)} threw every look at him and it didn't matter.`,`He was in a different zone today. That line is going to sit at the top of the book for a long time.`,...QB.recGM]:[`The record will stand for a long time. I just wish it had come in a win.`,`What ${p.l} did today was historic. The rest of us have to be good enough to win a game like that.`,`You don't see a day like ${p.l}'s very often. It hurts that it came in a loss to ${cn(op)}.`,`That line is going to sit at the top of the book for years. The loss is what we'll be watching on film.`]),'mean']],
+      [coachN(tm),`${cn(tm)} general manager`,qpick(r,won?[`You don't see a performance like ${possN(p.l)} very often. ${cn(op)} threw every look at him and it didn't matter.`,`He was in a different zone today. That line is going to sit at the top of the book for a long time.`,...QB.recGM]:[`The record will stand for a long time. I just wish it had come in a win.`,`What ${p.l} did today was historic. The rest of us have to be good enough to win a game like that.`,`You don't see a day like ${possN(p.l)} very often. It hurts that it came in a loss to ${cn(op)}.`,`That line is going to sit at the top of the book for years. The loss is what we'll be watching on film.`]),'mean']],
 
     facts:L.map(x=>[x.h.replace(/^.* sets single-game /,'').replace(/ record$/,''),(x.b.match(/^(\d+)/)||[])[1]||'']),gid:g.id,pid:p.id,act:'player',v:p.id});
 }

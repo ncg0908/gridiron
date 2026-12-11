@@ -22,10 +22,18 @@ const RULES=[
   ['grammar','sentence starts lowercase',/[a-z]{2,}[.!?]\s+[a-z]/],
   ['grammar','double space',/\S {2,}\S/],
 ];
-function check(strings,where){
+/* House style in a story's own words (headline, standfirst, paragraphs, quotes). The story templates are written to
+   follow it directly; these catch a template that slips. */
+const PROSE_RULES=[
+  ['grammar','possessive of a name ending in s',/\b[A-Z][a-zA-Z]+s's\b/],
+  ['grammar','plural team name with a singular verb',/(?<!\bat |\bvs\.? )\b(?:NY Skyliners|LA Comets) (?:is|has|was|does|isn't|hasn't|wasn't|doesn't|wins|loses|gets|goes|needs|looks|keeps|plays|hosts|visits|leads|sits|holds|comes|makes|takes|owns|opens|finishes|drops|moves|stays|remains|wants|gives|starts|ends|clinches|falls|climbs|enters|heads|travels|returns|faces|trails|hits|snaps|runs|rolls|survives|escapes|pulls|puts|picks|trades|signs|adds|lands|sends|cuts|extends|scores|allows|turns|begins|becomes|gains|earns|locks|rides|brings|lets|says|knows)(?![\w'])/],
+];
+/* in a story's running text (not its headline) a position is a word: "safety Darren Santana", not "S Darren Santana" */
+const RUNNING_RULES=[...PROSE_RULES,['grammar','position abbreviation in running text',/(?:^|[^\w(])(?:QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (?=[A-Z][a-z'’-]+ [A-Z])/]];
+function check(strings,where,rules){rules=rules||RULES;
   const found={};
   for(const raw of strings){const s=String(raw);if(!s.trim())continue;
-    for(const [kind,name,re] of RULES){const m=s.match(re);if(!m)continue;
+    for(const [kind,name,re] of rules){const m=s.match(re);if(!m)continue;
       if(name==='sentence starts lowercase'){/* skip "vs. x", "St. x" and initials */const i=s.search(re);const before=s.slice(0,i+m[0].indexOf(m[0].match(/[.!?]/)[0])+1);if(ABBR.test(before.split(/\s/).pop()))continue;}
       const k=kind+': '+name;(found[k]=found[k]||{kind,name,count:0,examples:[]}).count++;
       if(found[k].examples.length<4){const i=Math.max(0,s.search(re)-40);found[k].examples.push((where?where+': ':'')+s.slice(i,i+120).replace(/\s+/g,' '));}}}
@@ -36,4 +44,4 @@ function htmlText(h){return String(h).replace(/<(script|style)[\s\S]*?<\/\1>/g,'
 function domTexts(root){const out=[];const w=root.ownerDocument.createTreeWalker(root,4);let n;while((n=w.nextNode())){const p=n.parentElement;if(p&&/^(SCRIPT|STYLE|TEMPLATE)$/.test(p.tagName))continue;if(n.nodeValue.trim())out.push(n.nodeValue);}
   /* whole blocks too, so rules can see across inline tags ("a <b>8</b>-yard") */
   for(const el of root.querySelectorAll('p,li,h1,h2,h3,h4,blockquote,.sub,.dek'))out.push(el.textContent);return out;}
-module.exports={RULES,check,merge,htmlText,domTexts};
+module.exports={RULES,PROSE_RULES,RUNNING_RULES,check,merge,htmlText,domTexts};

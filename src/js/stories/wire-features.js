@@ -29,11 +29,7 @@ function fxOdds(){
   Object.keys(t).forEach(k=>t[k]/=N);Object.keys(c).forEach(k=>c[k]/=N);return {t,c};
 }
 function fxRanks(){const o=G.teams.slice().sort((a,b)=>b.pf/fxGP(b)-a.pf/fxGP(a)).map(t=>t.id),d=G.teams.slice().sort((a,b)=>a.pa/fxGP(a)-b.pa/fxGP(b)).map(t=>t.id);return {o:id=>o.indexOf(id)+1,d:id=>d.indexOf(id)+1};}
-function fxSeas(p){const s=p.s||{},z=k=>s[k]||0;
-  if(p.pos==='QB')return `${wxNum(z('pY'))} yds, ${z('pT')} TD, ${z('pI')} INT`;
-  if(p.pos==='RB')return `${wxNum(z('rY'))} rush yds, ${z('rT')} TD`;
-  if(p.pos==='WR'||p.pos==='TE')return `${z('c')} rec, ${wxNum(z('cY'))} yds, ${z('cT')} TD`;
-  return [`${z('tk')} tkl`,z('sk')?plz(z('sk'),'sack'):'',z('dI')?`${z('dI')} INT`:''].filter(Boolean).join(', ');}
+function fxSeas(p){return statProse(p);}
 function fxStars(tid){const st=new Set(starterIds(tid)),r=roster(tid).filter(p=>st.has(p.id)),pv=p=>prod(p.pos,p.s||{})||0,best=f=>r.filter(f).sort((a,b)=>pv(b)-pv(a)||b.ovr-a.ovr)[0]||null;
   return {qb:r.filter(p=>p.pos==='QB').sort((a,b)=>b.ovr-a.ovr)[0]||null,sk:best(p=>['RB','WR','TE'].includes(p.pos)),df:best(p=>DEF_POS.includes(p.pos))};}
 /* the ad break was cut from the Gridiron Bowl preview; previews saved before that lose its heading, paragraph and card */

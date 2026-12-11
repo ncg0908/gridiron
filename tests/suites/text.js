@@ -13,7 +13,9 @@ async function storiesPart(ctx){
   const found={};let stories=0,lines=0;
   const scan=()=>{const ids=E(`[...(G.offNews||[]),...(G.news||[]),...(G.recaps||[]).flatMap(r=>r.stories||[])].map(x=>x.id)`);
     for(const id of new Set(ids)){if(c.__seen&&c.__seen.has(id))continue;(c.__seen=c.__seen||new Set()).add(id);let h='';try{c.__id=id;h=E('storySheet({id:__id})');}catch(e){T.merge(found,{['broken: story did not render']:{kind:'broken',name:'story did not render',count:1,examples:['story '+id+': '+e.message]}});continue;}
-      stories++;const frag=JSDOM.fragment('<div>'+h+'</div>');T.merge(found,T.check(T.domTexts(frag.firstChild),'story '+id));}};
+      stories++;const frag=JSDOM.fragment('<div>'+h+'</div>');T.merge(found,T.check(T.domTexts(frag.firstChild),'story '+id));
+      const raw=E(`(()=>{const x=findStory(__id)||[...(G.offNews||[]),...(G.news||[])].find(s=>s&&s.id===__id);return x?{h:x.h,run:[x.dek,...(x.body||[]),...(x.quotes||[]).map(q=>q&&q[2])].filter(t=>typeof t==='string')}:null})()`);
+      if(raw){T.merge(found,T.check([raw.h],'headline '+id,T.PROSE_RULES));T.merge(found,T.check(raw.run,'story '+id,T.RUNNING_RULES));}}};
   playSeasons(c,1,()=>{scan();
     const txt=E(`G.sched.flat().filter(g=>g.plays).flatMap(g=>g.plays.map(p=>p.txt))`);lines+=txt.length;T.merge(found,T.check(txt,'play'));});
   scan();

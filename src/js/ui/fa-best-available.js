@@ -20,30 +20,30 @@ function faPreviewStory(){
   if(myRk<=4)H.push(`${cn(meT)} ${vb(meT,'has','have')} the money to go shopping`);
   if(room<8)H.push(`big names, and ${cn(meT)} ${vb(meT,'is','are')} short on room`);
   const h=`Best available: ${Pk(H)}`;
-  L.p(`${Pk([`Free agency is open.`,`The market is open and the phones are ringing.`,`The bidding starts now.`])} The biggest name is ${a.pos} ${fname(a)} (${a.ovr} overall, age ${a.age})${last(a)?`, most recently with ${cn(last(a))}`:''}, who is asking for ${money(ask(a))} a year. ${elite>=6?`He has company: ${nWord(elite)} players rated 88 or better are available.`:elite<=1?`After him the drop-off comes fast.`:`There are ${nWord(elite)} players rated 88 or better on the board.`}${suitA.length?(suitA.length===1?` ${cn(suitA[0].t)} ${vb(suitA[0].t,'is','are')} the early team to watch for ${a.l}.`:` Early teams to watch for ${a.l}: ${andList(suitA.map(x=>cn(x.t)))}.`):''}`);
+  L.p(`${Pk([`Free agency is open.`,`The market is open and the phones are ringing.`,`The bidding starts now.`])} The biggest name is ${posW(a.pos)} ${fname(a)} (${a.ovr} overall, age ${a.age})${last(a)?`, most recently with ${cn(last(a))}`:''}, who is asking for ${moneyW(ask(a))} a year. ${elite>=6?`He has company: ${nWord(elite)} players rated 88 or better are available.`:elite<=1?`After him the drop-off comes fast.`:`There are ${nWord(elite)} players rated 88 or better on the board.`}${suitA.length?(suitA.length===1?` ${cn(suitA[0].t)} ${vb(suitA[0].t,'is','are')} the early team to watch for ${a.l}.`:` Early teams to watch for ${a.l}: ${andList(suitA.map(x=>cn(x.t)))}.`):''}`);
   L.b('faboard');
   L.b('q0');
   L.h(Pk([`For ${cn(meT)}`,`Your shopping list`,`What ${cn(meT)} ${vb(meT,'needs','need')}`]));
-  L.p(`${cn(meT)} ${vb(meT,'has','have')} ${money(room)} in cap room, ${myRk===1?'the most':`the ${ordn(myRk)}-most`} in the league, and the biggest needs are ${andList(needs.slice(0,3))}. ${fits.length?`The best fit at each spot that ${cn(meT)} can afford is below.`:''} ${Pk([`Every player gets as many offers as teams want to make, and he picks one.`,`Remember that the best players collect several offers. The top bid does not always win.`])}`);
+  L.p(`${cn(meT)} ${vb(meT,'has','have')} ${moneyW(room)} in cap room, ${myRk===1?'the most':`the ${ordn(myRk)}-most`} in the league, and the biggest needs are ${andList(needs.slice(0,3))}. ${fits.length?`The best fit at each spot that ${cn(meT)} can afford is below.`:''} ${Pk([`Every player gets as many offers as teams want to make, and he picks one.`,`Remember that the best players collect several offers. The top bid does not always win.`])}`);
   L.b('fafits');
   L.h(Pk([`Best at every position`,`The board by position`,`Position by position`]));
   L.p(`${deep?`The deepest group is ${deep[0]}, with ${nWord(deep[1])} of the top 40.`:''} ${qb?`At quarterback the best option is ${fname(qb)} (${qb.ovr}).`:`There is no quarterback worth mentioning.`}`);
   L.b('fapos');
   const opt=[];
-  if(bargain.length)opt.push(()=>{L.h(Pk([`Bargain bin`,`Value plays`,`Cheap and good`]));L.p(`${Pk([`Not every useful player costs a fortune.`,`The smart money is usually spent here.`])} ${bargain.map(p=>`${fname(p)} (${p.pos}, ${p.ovr}) is asking ${money(ask(p))}`).join('; ')}.`);L.b('fabarg');});
-  if(risk.length)opt.push(()=>{L.h(Pk([`Buyer beware`,`The risky money`,`Proceed with caution`]));L.p(`${Pk([`Paying for past production is how teams end up in cap trouble.`,`Age is undefeated.`])} ${risk.map(p=>`${fname(p)} is ${p.age} and wants ${money(ask(p))}`).join('; ')}.`);L.b('farisk');});
+  if(bargain.length)opt.push(()=>{L.h(Pk([`Bargain bin`,`Value plays`,`Cheap and good`]));L.p(`${Pk([`Not every useful player costs a fortune.`,`The smart money is usually spent here.`])} ${bargain.map(p=>`${fname(p)} (${p.pos}, ${p.ovr}) is asking ${moneyW(ask(p))}`).join('; ')}.`);L.b('fabarg');});
+  if(risk.length)opt.push(()=>{L.h(Pk([`Buyer beware`,`The risky money`,`Proceed with caution`]));L.p(`${Pk([`Paying for past production is how teams end up in cap trouble.`,`Age is undefeated.`])} ${risk.map(p=>`${fname(p)} is ${p.age} and wants ${moneyW(ask(p))}`).join('; ')}.`);L.b('farisk');});
   if(young.length)opt.push(()=>{L.h(Pk([`Still getting better`,`The young ones`,`Upside plays`]));L.p(`${young.map(p=>`${fname(p)} (${p.pos}, ${p.age})`).join(', ')} ${young.length===1?'is':'are'} 25 or younger, which is rare on the open market.`);L.b('fayoung');});
   opt.map(f=>({f,z:r()})).sort((x,y)=>x.z-y.z).slice(0,2).forEach(o=>o.f());
   L.h(Pk([`Who can spend`,`Follow the money`,`The teams with room`]));
-  L.p(`${rooms.slice(0,3).map(z=>`${cn(z.t)} (${money(z.r)})`).join(', ')} have the most room. ${tightCont?`By contrast, playoff team ${cn(tightCont.t)} ${tightCont.r<.05?'has no room at all':`has just ${money(tightCont.r)}`} and will have to shop for bargains. `:''}${rooms.filter(z=>z.r<5).length?`${cap1(nWord(rooms.filter(z=>z.r<5).length))} team${rooms.filter(z=>z.r<5).length===1?' has':'s have'} less than $5M to work with.`:''}`);
+  L.p(`${rooms.slice(0,3).map(z=>`${cn(z.t)} (${moneyW(z.r)})`).join(', ')} have the most room. ${tightCont?`By contrast, playoff team ${cn(tightCont.t)} ${tv(cn(tightCont.t),'has')} ${tightCont.r<.05?'no room at all':`just ${moneyW(tightCont.r)}`} and will have to shop for bargains. `:''}${rooms.filter(z=>z.r<5).length?`${cap1(nWord(rooms.filter(z=>z.r<5).length))} team${rooms.filter(z=>z.r<5).length===1?' has':'s have'} less than $5M to work with.`:''}`);
   L.b('faroom');
   L.b('q1');
   const richT=rooms[0].t;
   const quotes=[[fname(a),`free agent ${a.pos}`,qpick(r,[`I've earned the right to hear every pitch. I want a team that can win and values what I bring.`,`It's not just about the biggest check — I want the right fit and a shot at the ${CUP}.`,`My phone hasn't stopped ringing. I'm going to take my time and get this decision right.`])],
-    [coachN(richT),`${cn(richT)} general manager`,qpick(r,[`Having ${money(rooms[0].r)} in space gives us options, not an obligation to overpay. We'll be aggressive for the right players.`,`We worked hard to clear this room. Now we go find difference-makers for ${richT.city}.`])]];
+    [coachN(richT),`${cn(richT)} general manager`,qpick(r,[`Having ${moneyW(rooms[0].r)} in space gives us options, not an obligation to overpay. We'll be aggressive for the right players.`,`We worked hard to clear this room. Now we go find difference-makers for ${richT.city}.`])]];
   return mkStory({k:'fapreview',tag:'Free agency',s:140,h,dek:Pk([`The top of the market, the best fits for ${cn(meT)}, and who has the money.`,`Every name worth knowing, sorted by position, price and risk.`,`Who is out there, what they want, and who can afford them.`]),
     body:L.body,lay:L.lay,quotes,
     fx:{board:top.map(p=>p.id),pos:byPos.map(p=>p.id),fits,barg:bargain.map(p=>p.id),risk:risk.map(p=>p.id),young:young.map(p=>p.id),top3:top.slice(0,3).map(p=>[p.id,p.ovr]),av:Math.floor(r()*3)},
-    facts:[['Top player',`${a.l} ${a.ovr}`],['His ask',money(ask(a))],['Your room',money(room)],['Rated 88+',elite]],pid:a.id,act:null});
+    facts:[['Top player',`${a.l} ${a.ovr}`],['His ask',moneyW(ask(a))],['Your room',moneyW(room)],['Rated 88+',elite]],pid:a.id,act:null});
 }
 
