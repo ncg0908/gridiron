@@ -1,9 +1,4 @@
 
-/* player / GM card: a bigger name and team label so the header fills its row */
-.ps-tm .badge{width:42px;height:42px}
-.ps-tm small{font-size:13px}
-.ps-tm b{font-size:24px}
-.ps-tm{gap:10px}
 h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the Hall of Fame ring sits on the same baseline as the numbers */
 .bigovr{align-items:flex-end}
