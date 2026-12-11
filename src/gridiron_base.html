@@ -400,80 +400,74 @@ body.fitpg{overflow:hidden}
 body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin:50% 0}
 .fit-probe{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 
-/* ---- start: Your GM, built as a cabinet like the Franchise Slots machine ---- */
-#main .gmx .gmc{position:relative;margin:40px 0 0;padding:0 0 18px;border-radius:30px;background-origin:border-box;
-  background:radial-gradient(ellipse 70% 55% at 0% 40%,rgba(179,36,46,.42),transparent 70%),radial-gradient(ellipse 70% 55% at 100% 40%,rgba(30,79,163,.5),transparent 70%),linear-gradient(180deg,#1F1519 0%,#120D12 45%,#0B090D 100%);
-  box-shadow:0 0 0 2px #0B0405,0 0 0 4px #9AA1A8,0 0 0 5px #3A3E44,inset 0 2px 0 rgba(255,255,255,.07),0 30px 50px -24px #000}
-#main .gmx .gmc,#main .gmx .gmc *{-webkit-tap-highlight-color:transparent}
-#main .gmx .gmc-crest{position:absolute;z-index:3;left:50%;top:-34px;width:58px;height:58px;margin-left:-29px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
-#main .gmx .gmc-crest svg{width:100%;height:100%;display:block}
-/* the marquee: the GM's name in neon, first name red and last name blue, with chasing bulbs above and below */
-#main .gmx .gmc-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;margin:30px 14px 14px;padding:24px 12px 22px;border-radius:16px;overflow:hidden;container-type:inline-size;text-align:center;
-  background:radial-gradient(ellipse 60% 120% at 0% 30%,#5A121A,transparent 70%),radial-gradient(ellipse 60% 120% at 100% 30%,#12306A,transparent 70%),#0E080C;box-shadow:0 0 0 2px #050102,inset 0 -14px 26px rgba(0,0,0,.65)}
-#main .gmx .gmc-top::after,#main .gmx .gmc-panel::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(90deg,#B3242E,#6C2A60 50%,#1E4FA3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-#main .gmx .gmc-nm{display:block;max-width:100%;white-space:nowrap;font:900 30px/1.05 var(--display);font-size:min(31px,calc(520px / var(--n,11)));font-size:min(31px,calc(170cqw / var(--n,11)));letter-spacing:.06em;text-transform:uppercase}
-#main .gmx .gmc-nm .cr{color:#FFF1EE;text-shadow:0 0 4px #FF6B6B,0 0 12px #FF3030,0 0 26px #D4141C,0 0 40px #8E0A10}
-#main .gmx .gmc-nm .cb{color:#EEF4FF;text-shadow:0 0 4px #7FA8FF,0 0 12px #3C78FF,0 0 26px #1E4FD6,0 0 40px #0D2A80}
-#main .gmx .gmc-nm.ph{opacity:.42}
-#main .gmx .gmc-top small{font:800 10.5px var(--display);letter-spacing:.3em;text-transform:uppercase;color:#F7C86A;text-shadow:0 0 8px rgba(247,200,106,.5)}
-#main .gmx .gmc-bulbs,#main .gmx .gmc-bulbs::after{position:absolute;inset:6px 12px auto;height:8px}
-#main .gmx .gmc-bulbs{background:radial-gradient(circle,#FF4A4A 0 2.6px,transparent 3.2px) 0 0/16px 8px repeat-x;animation:slBulb 1.1s steps(2) infinite}
-#main .gmx .gmc-bulbs::after{content:"";inset:0;background:radial-gradient(circle,#4F8BFF 0 2.6px,transparent 3.2px) 8px 0/16px 8px repeat-x;animation:slBulb 1.1s steps(2) infinite reverse}
-#main .gmx .gmc-bulbs.bt{top:auto;bottom:6px;background-position:8px 0}
-#main .gmx .gmc-bulbs.bt::after{background-position:0 0}
-/* the window: a chrome bezel holding the face on a lit drum, with the name plates underneath; the lever beside it shuffles the look */
-#main .gmx .gmc-body{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px;align-items:center;padding:0 8px 0 14px}
-#main .gmx .gmc-win{--dh:142px;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,#191B1F,#0B0C0E);
-  box-shadow:inset 0 3px 8px #000,0 0 0 2px #060708,0 0 0 4px #A8AEB5,0 0 0 5px #44484E,0 12px 18px -10px #000}
-#main .gmx .gmc-win::before,#main .gmx .gmc-win::after{content:"";position:absolute;z-index:4;top:calc(10px + var(--dh)/2 - 7px);border:7px solid transparent}
-#main .gmx .gmc-win::before{left:-1px;border-left:9px solid #FF4545;filter:drop-shadow(0 0 4px rgba(255,70,70,.7))}
-#main .gmx .gmc-win::after{right:-1px;border-right:9px solid #3F7BFF;filter:drop-shadow(0 0 4px rgba(70,120,255,.75))}
-#main .gmx .gmc-drum{--surface2:transparent;position:relative;height:var(--dh);border-radius:10px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;
-  background:radial-gradient(ellipse 62% 80% at 50% 42%,#FFFDF6,#F3ECDD 58%,#D6CCB6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-#main .gmx .gmc-drum::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(14,6,6,.6) 0%,rgba(14,6,6,0) 18%,rgba(14,6,6,0) 82%,rgba(14,6,6,.6) 100%)}
-#main .gmx .gmc-drum::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(180deg,rgba(255,255,255,0) 14%,rgba(255,255,255,.4) 18%,rgba(255,255,255,0) 26%),linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,rgba(0,0,0,.22))}
-#main .gmx .gmc-drum .gmx-face{position:relative;z-index:1;display:block;height:100%;aspect-ratio:1}
-#main .gmx .gmc-drum .gmx-face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
-#main .gmx .gmc-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-#main .gmx .gmc-plate{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 9px 5px;border-radius:8px;cursor:text;background:linear-gradient(180deg,#22262D,#0D0F13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px #4E5664,0 2px 4px rgba(0,0,0,.5);transition:box-shadow .2s}
-#main .gmx .gmc-plate span{font:800 9.5px/1.2 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#C9B48A}
-#main .gmx .gmc-plate input{width:100%;min-width:0;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;color:#FFFFFF;font:700 17px/1.25 var(--body);-webkit-appearance:none;appearance:none}
-#main .gmx .gmc-plate input::placeholder{color:#59606C;opacity:1}
-#main .gmx .gmc-plate:focus-within{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px #F7C86A,0 0 0 2px rgba(247,200,106,.3),0 0 14px rgba(247,200,106,.28)}
-#main .gmx .gmc-lev{cursor:pointer}
-#main .gmx .gmc-lev .slm-knob{background:radial-gradient(circle at 35% 30%,#9CC0FF,#2A62D8 45%,#0E2C78)}
-#main .gmx .gmc-lev em{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:800 8.5px/1 var(--display);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#F7C86A;white-space:nowrap;text-shadow:0 0 6px rgba(247,200,106,.45)}
-/* the look: a gold-ruled heading, the swatches on a dark screen, then the steppers as lit counters */
-#main .gmx .gmc-lh{display:flex;align-items:center;gap:10px;margin:16px 14px 9px;font:800 11px var(--display);letter-spacing:.24em;text-transform:uppercase;color:#C9B48A}
-#main .gmx .gmc-lh::before,#main .gmx .gmc-lh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(216,167,72,.45),transparent)}
-#main .gmx .gmc-panel{position:relative;margin:0 14px;padding:4px 12px 12px;border-radius:12px;background:#0A0303 radial-gradient(rgba(255,90,70,.09) 1px,transparent 1.3px) 0 0/4px 4px;box-shadow:inset 0 2px 8px #000,0 0 0 2px #0A0608}
-#main .gmx .gmx-l{display:block;font:800 10px var(--display);letter-spacing:.2em;text-transform:uppercase;color:#C9B48A}
-#main .gmx .gmx-row{padding:9px 0 0}
-#main .gmx .gmx-row .gmx-l{margin-bottom:7px}
+/* ---- start: Your GM, a front-office credential with the same finish as the Franchise Slots screen: deep glass, red and blue light, gold type ---- */
+#main .gmx .gmq-card{position:relative;overflow:hidden;isolation:isolate;padding:16px 16px 18px;border-radius:24px;background-origin:border-box;
+  background:radial-gradient(ellipse 75% 70% at 0% 0%,rgba(179,36,46,.5),transparent 70%),radial-gradient(ellipse 75% 70% at 100% 100%,rgba(30,79,163,.55),transparent 70%),linear-gradient(160deg,#1D161C 0%,#121019 55%,#0B0C12 100%);
+  box-shadow:0 24px 44px -22px #000,inset 0 1px 0 rgba(255,255,255,.08)}
+#main .gmx .gmq-card::after,#main .gmx .gmq-form::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#main .gmx .gmq-card::after{background:linear-gradient(120deg,#C8343E,#6C2A60 50%,#2E63C8)}
+/* a slow sheen crosses the card, like light on a laminated badge */
+#main .gmx .gmq-sheen{position:absolute;inset:-40% -60%;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.09) 48%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.09) 52%,transparent 58%);transform:translateX(-60%);animation:gmqSheen 6s ease-in-out 1s infinite}
+@keyframes gmqSheen{0%{transform:translateX(-60%)}35%,100%{transform:translateX(60%)}}
+#main .gmx .gmq-hd,#main .gmx .gmq-hero{position:relative;z-index:1}
+#main .gmx .gmq-hd{display:flex;align-items:center;gap:8px;min-width:0}
+#main .gmx .gmq-lg{width:28px;height:28px;flex:none;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#main .gmx .gmq-lg svg{width:100%;height:100%;display:block}
+#main .gmx .gmq-org{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+#main .gmx .gmq-org b{font:800 11px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#E9DEC6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .gmx .gmq-org small{font:700 9.5px var(--display);letter-spacing:.22em;text-transform:uppercase;color:#C9A458}
+#main .gmx .gmq-yr{flex:none;font:800 11px/1 var(--display);letter-spacing:.12em;color:#F2E6C9;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(242,230,201,.22)}
+#main .gmx .gmq-hero{display:grid;grid-template-columns:108px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px}
+/* the portrait: a red-to-blue ring around a spotlit backdrop */
+#main .gmx .gmq-ph{position:relative;width:108px;height:108px;padding:3px;border-radius:50%;box-sizing:border-box;background:conic-gradient(from 200deg,#E0414B,#8A2D6E,#3A73E0,#8A2D6E,#E0414B);box-shadow:0 10px 24px -8px #000,0 0 22px -6px rgba(120,80,200,.6)}
+#main .gmx .gmq-ph .gmx-face{--surface2:transparent;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#4A5672,#1E2534 62%,#121722);box-shadow:inset 0 0 0 2px rgba(0,0,0,.55)}
+#main .gmx .gmq-ph .gmx-face svg{width:100%;height:100%;display:block}
+#main .gmx .gmq-id{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#main .gmx .gmq-role{display:flex;align-items:center;gap:7px;font:800 10.5px var(--display);letter-spacing:.24em;text-transform:uppercase;color:#E3B85C;white-space:nowrap}
+#main .gmx .gmq-role::before{content:"";width:16px;height:2px;border-radius:2px;background:linear-gradient(90deg,#E3B85C,rgba(227,184,92,.2))}
+#main .gmx .gmq-nm{max-width:100%;font:900 30px/.98 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#FFFFFF;text-shadow:0 2px 10px rgba(0,0,0,.55);overflow-wrap:anywhere}
+#main .gmx .gmq-nm.lg{font-size:23px}
+#main .gmx .gmq-nm.ph{color:rgba(255,255,255,.35);text-shadow:none}
+#main .gmx .gmq-age{font:800 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#FFFFFF;padding:5px 10px;border-radius:999px;background:linear-gradient(90deg,rgba(200,52,62,.55),rgba(46,99,200,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* the form: one dark glass panel, gold section heads, glossy swatches, pill steppers */
+#main .gmx .gmq-form{position:relative;margin-top:14px;padding:14px 16px 16px;border-radius:20px;background:linear-gradient(180deg,#171B23,#0F1218);box-shadow:0 18px 34px -22px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+#main .gmx .gmq-form::after{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03))}
+#main .gmx .gmq-sh{display:flex;align-items:center;gap:10px;min-height:32px;font:800 11px var(--display);letter-spacing:.24em;text-transform:uppercase;color:#C9B48A}
+#main .gmx .gmq-sh::after{content:"";flex:1;order:1;height:1px;background:linear-gradient(90deg,rgba(216,167,72,.45),transparent)}
+#main .gmx .gmq-sh button{order:2}
+#main .gmx .gmq-sh.lk{margin-top:14px}
+#main .gmx .gmq-shuf{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 10px;border:0;border-radius:999px;cursor:pointer;color:#F2E6C9;font:800 11px var(--display);letter-spacing:.14em;text-transform:uppercase;
+  background:linear-gradient(180deg,#2A2F3A,#181C24);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(227,184,92,.35),0 4px 10px -4px #000;transition:transform .1s}
+#main .gmx .gmq-shuf svg{width:15px;height:15px;flex:none;fill:none;stroke:#E3B85C;stroke-width:1.8;stroke-linejoin:round}
+#main .gmx .gmq-shuf svg circle{fill:#E3B85C;stroke:none}
+#main .gmx .gmq-shuf:active{transform:scale(.95)}
+#main .gmx .gmq-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+#main .gmx .gmq-in label{display:flex;flex-direction:column;gap:6px;min-width:0}
+#main .gmx .gmx-l{display:block;font:700 10.5px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#8D96A6}
+#main .gmx .gmq-in input{box-sizing:border-box;width:100%;min-width:0;height:46px;margin:0;padding:0 13px;border:0;border-radius:12px;outline:none;color:#FFFFFF;font:600 17px var(--body);-webkit-appearance:none;appearance:none;
+  background:#0A0D12;box-shadow:inset 0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .2s}
+#main .gmx .gmq-in input::placeholder{color:#4F5766;opacity:1}
+#main .gmx .gmq-in input:focus{box-shadow:inset 0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1.5px #E3B85C,0 0 0 3px rgba(227,184,92,.18)}
+#main .gmx .gmx-row{padding:8px 0 0}
+#main .gmx .gmx-row .gmx-l{margin-bottom:8px}
 #main .gmx .gmx-sw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;justify-items:center}
-#main .gmx .gmx-dot{width:100%;max-width:28px;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),var(--c);
-  box-shadow:0 0 0 2px #050102,0 0 0 3px #6D737B,inset 0 -2px 4px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
-#main .gmx .gmx-dot.on{transform:scale(1.1);box-shadow:0 0 0 2px #050102,0 0 0 4px #F7C86A,0 0 12px 2px rgba(247,200,106,.55),inset 0 -2px 4px rgba(0,0,0,.35)}
+#main .gmx .gmx-dot{display:block;width:100%;max-width:28px;aspect-ratio:1;height:auto;min-height:0;padding:0;margin:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.4),rgba(255,255,255,0) 46%),var(--c);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),inset 0 -2px 4px rgba(0,0,0,.35),0 3px 6px -2px rgba(0,0,0,.7);transition:transform .15s,box-shadow .15s}
+#main .gmx .gmx-dot.on{transform:scale(1.08);box-shadow:0 0 0 2px #0F1218,0 0 0 4px #E3B85C,0 0 14px 1px rgba(227,184,92,.5),inset 0 -2px 4px rgba(0,0,0,.35)}
 #main .gmx .gmx-dot:active{transform:scale(.9)}
-#main .gmx .gmx-sts{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr);gap:10px;margin:14px 14px 0}
+#main .gmx .gmx-sts{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.85fr);gap:8px;margin-top:14px}
 #main .gmx .gmx-st{min-width:0}
-#main .gmx .gmx-st .gmx-l{margin-bottom:7px;text-align:center}
-#main .gmx .gmx-step{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;height:42px;border-radius:10px;overflow:hidden;
-  background:#0A0303 radial-gradient(rgba(255,90,70,.09) 1px,transparent 1.3px) 0 0/4px 4px;box-shadow:inset 0 2px 6px #000,0 0 0 2px #060708,0 0 0 3px #A8AEB5,0 0 0 4px #44484E}
-#main .gmx .gmx-step button{height:100%;padding:0;border:0;background:none;font:900 21px/1 var(--display)}
-#main .gmx .gmx-step button:first-child{color:#FF5A60;text-shadow:0 0 6px rgba(255,70,80,.6)}
-#main .gmx .gmx-step button:last-child{color:#5E92FF;text-shadow:0 0 6px rgba(80,130,255,.6)}
+#main .gmx .gmx-st .gmx-l{margin-bottom:7px}
+#main .gmx .gmx-step{box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;height:42px;border-radius:999px;overflow:hidden;background:#0A0D12;box-shadow:inset 0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+#main .gmx .gmx-step button{display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:#C9B48A;font:800 20px/1 var(--display);cursor:pointer}
 #main .gmx .gmx-step button:active{background:rgba(255,255,255,.07)}
-#main .gmx .gmx-step b{text-align:center;font:800 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:#FFE08A;text-shadow:0 0 8px rgba(255,210,110,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* the big button sits in the cabinet like Pull the Lever: a chrome-ringed pill pulsing red and blue */
-#main .gmx .gmc-pay{padding:20px 14px 2px}
-#main .gmx .btn.st-go.gmx-go{display:flex;width:100%;margin:0;min-height:56px!important;border:0;border-radius:999px;font-size:19px;letter-spacing:.14em;
-  box-shadow:0 0 0 3px #1A0607,0 0 0 5px #A8AEB5,0 0 0 6px #44484E,0 5px 0 6px #2A0A0C,inset 0 2px 0 rgba(255,255,255,.35)}
-#main .gmx .btn.st-go.gmx-go:not(.st-press){opacity:1;transform:none;background-color:#C8222C;background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.18));animation:slGoPulse 2.6s ease-in-out infinite}
-#main .gmx .btn.st-go.gmx-go:active{transform:translateY(3px)}
-.gmx.st-leave .gmc>:not(.gmc-pay){animation:stLeave .4s ease .12s both}
-@media (prefers-reduced-motion: reduce){#main .gmx .gmc-bulbs,#main .gmx .gmc-bulbs::after,#main .gmx .btn.st-go.gmx-go:not(.st-press){animation:none}}
+#main .gmx .gmx-step b{min-width:0;text-align:center;font:800 16px var(--display);letter-spacing:.03em;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the big button, finished like Pull the Lever: a glossy pill pulsing red and blue */
+#main .gmx .btn.st-go.gmx-go{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;min-height:58px!important;border:0;border-radius:999px;font-size:19px;letter-spacing:.14em;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 30px -12px #000,inset 0 2px 0 rgba(255,255,255,.3)}
+#main .gmx .btn.st-go.gmx-go:not(.st-press){opacity:1;transform:none;background-color:#C8222C;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.18));animation:slGoPulse 2.6s ease-in-out infinite}
+.gmx.st-leave>:not(.gmx-go){animation:stLeave .4s ease .12s both}
+@media (prefers-reduced-motion: reduce){#main .gmx .gmq-sheen,#main .gmx .btn.st-go.gmx-go:not(.st-press){animation:none}}
 /* ---- start: franchise slots ---- */
 
 .slm{--ch:78px;position:relative;margin:14px 0 12px;padding-bottom:14px;border-radius:26px;background:linear-gradient(180deg,#3A1418,#170A0C 60%,#100708);border:2px solid #6B1E24;box-shadow:0 26px 44px -24px #000,inset 0 1px 0 rgba(255,255,255,.08)}
@@ -3735,14 +3729,11 @@ main:has(>.wb){padding-bottom:0}
 .mu3-wx.wx-snow .wx-fx b:nth-child(7){left:91%;width:2px;height:2px;animation-duration:1.65s;animation-delay:-.95s}
 @keyframes wxSnowFall{0%{transform:translate3d(0,-7px,0);opacity:0}18%{opacity:.95}50%{transform:translate3d(2.6px,8px,0);opacity:.9}84%{opacity:.78}100%{transform:translate3d(-2.2px,23px,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mu3-wx .wx-fx b{animation:none!important;opacity:.45;top:50%}}
-/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week pulses red and blue */
-.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:#B3122E;animation:mu3Gw 1.5s ease-in-out infinite}
+/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week has red and blue drifting slowly across it, never all one colour */
+.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:linear-gradient(90deg,#C8102E 0%,#1D4FB8 25%,#C8102E 50%,#1D4FB8 75%,#C8102E 100%) 0 0/200% 100%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.4);animation:mu3Gw 9s linear infinite}
 .mu3-gw em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .mu3-gw svg{position:relative;z-index:2;width:11px;height:11px;fill:#FFFFFF;stroke:none;flex:none}
-@keyframes mu3Gw{0%,100%{background-color:#C8102E;box-shadow:0 0 0 0 rgba(200,16,46,.55),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
-  25%{transform:scale(1.07)}
-  50%{background-color:#1D4FB8;box-shadow:0 0 12px 2px rgba(29,79,184,.65),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
-  75%{transform:scale(1.07)}}
+@keyframes mu3Gw{to{background-position:100% 0}}
 /* a division game: the division's name, red for the AGC and blue for the NGC, with a shine running through the letters and sparkles twinkling around them */
 .dv-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 11px;white-space:nowrap;background:rgba(8,12,17,.78);box-shadow:inset 0 0 0 1px var(--dl),0 0 10px var(--dg),0 2px 8px rgba(0,0,0,.4)}
 .dv-tag.dv-a{--dc:#FF5566;--dl:rgba(255,85,102,.6);--dg:rgba(255,60,80,.28)}
@@ -10149,9 +10140,8 @@ function renderInner2(){
     setTimeout(()=>{UI.poAnim=null;UI.poFresh=false;},60);
   }
 }
-/* the GM's name on the marquee: first name in AGC red neon, last name in NGC blue; the letters shrink to fit a long name */
-const gmNeon=(f,l)=>f||l?`<span class="cr">${f}</span>${f&&l?' ':''}<span class="cb">${l}</span>`:`<span class="cr">Your</span> <span class="cb">Name</span>`;
-const gmNl=(f,l)=>Math.max(11,((f||'')+' '+(l||'')).trim().length);
+/* a long single word (a long surname) drops the name a size so it stays whole on the credential */
+const gmLong=v=>String(v||'').split(/\s+/).some(w=>w.length>10);
 function renderStart(){cached(()=>{
   $('top').hidden=true;$('tabs').hidden=true;document.body.classList.remove('hastop');
   if(!UI.startGo){const has=G.user!=null,t=has&&G.user>=0?T(G.user):null,me=userGM();
@@ -10168,18 +10158,20 @@ function renderStart(){cached(()=>{
   if(!UI.gmDone){const L=UI.gmLook||(UI.gmLook={si:2,hair:1,hc:0,beard:0,su:0}),age=UI.gmAge||(UI.gmAge=38);if(L.su==null)L.su=0;
     const sw=(k,l,cols)=>`<div class="gmx-row"><span class="gmx-l">${l}</span><div class="gmx-sw" style="--n:${cols.length}">${cols.map((c,i)=>`<button class="gmx-dot${L[k]===i?' on':''}" style="--c:${c}" data-act="gmSet" data-k="${k}" data-v="${i}" aria-label="${l} ${i+1}"></button>`).join('')}</div></div>`;
     const st=(k,l,val)=>`<div class="gmx-st"><span class="gmx-l">${l}</span><div class="gmx-step"><button data-act="gmLook" data-k="${k}" data-v="-1" aria-label="${l}: previous">‹</button><b>${val}</b><button data-act="gmLook" data-k="${k}" data-v="1" aria-label="${l}: next">›</button></div></div>`;
-    const fN=(UI.gmF||'').trim().replace(/[<>&"]/g,''),lN=(UI.gmL||'').trim().replace(/[<>&"]/g,'');
-    /* the GM screen is a cabinet like the Franchise Slots: the name in red and blue neon on the marquee, the face on a lit drum, a lever that shuffles the look */
+    const nm=((UI.gmF||'').trim()+' '+(UI.gmL||'').trim()).trim().replace(/[<>&"]/g,'');
+    /* the GM's credential: a front-office card with the portrait in a red-to-blue ring, then one panel for the name and the look */
     $('main').innerHTML=`<div class="wrap gmx">
-      <div class="gmc"><div class="gmc-crest">${gflLogo()}</div>
-        <div class="gmc-top"><i class="gmc-bulbs"></i><b class="gmc-nm${fN||lN?'':' ph'}" id="gmxNm" style="--n:${gmNl(fN,lN)}">${gmNeon(fN,lN)}</b><small>General Manager &middot; Age ${age}</small><i class="gmc-bulbs bt"></i></div>
-        <div class="gmc-body"><div class="gmc-win"><div class="gmc-drum"><span class="gmx-face">${faceSVG({id:799999,tid:null,pos:'GM',age,look:L})}</span></div>
-            <div class="gmc-in"><label class="gmc-plate"><span>First name</span><input id="gmF" maxlength="14" placeholder="First" autocomplete="off" value="${(UI.gmF||'').replace(/"/g,'')}"></label><label class="gmc-plate"><span>Last name</span><input id="gmL" maxlength="16" placeholder="Last" autocomplete="off" value="${(UI.gmL||'').replace(/"/g,'')}"></label></div></div>
-          <button class="slm-lev gmc-lev" id="gmLev" data-act="gmRand" aria-label="Shuffle look"><i class="slm-rod"></i><i class="slm-knob"></i><i class="slm-hub"></i><em>Shuffle</em></button></div>
-        <div class="gmc-lh">The look</div>
-        <div class="gmc-panel">${sw('si','Skin',SKIN)}${sw('hc','Hair color',HAIRC)}${sw('su','Suit',GM_SUITS)}</div>
-        <div class="gmx-sts">${st('hair','Hair',L.hair+1)}${st('beard','Beard',(GM_BEARDS.find(b=>b[0]===L.beard)||GM_BEARDS[0])[1])}${st('age','Age',age)}</div>
-        <div class="gmc-pay"><button class="btn primary st-go gmx-go" data-act="gmDone">Continue</button></div></div></div>`;fitSetupSoon();if(UI._gmPull){UI._gmPull=0;const lv=$('gmLev');if(lv)lv.classList.add('pull');}if(UI._gmPop){UI._gmPop=0;const fc=document.querySelector('#main .gmx-face');if(fc&&fc.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))fc.animate([{transform:'scale(.9)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)'});}return;}
+      <div class="gmq-card"><i class="gmq-sheen" aria-hidden="true"></i>
+        <div class="gmq-hd"><span class="gmq-lg">${gflLogo()}</span><span class="gmq-org"><b>Gridiron Football League</b><small>Front office</small></span><span class="gmq-yr">${G.year}</span></div>
+        <div class="gmq-hero"><div class="gmq-ph"><span class="gmx-face">${faceSVG({id:799999,tid:null,pos:'GM',age,look:L})}</span></div>
+          <div class="gmq-id"><span class="gmq-role">General Manager</span><b class="gmq-nm${nm?'':' ph'}${gmLong(nm)?' lg':''}" id="gmxNm">${nm||'Your name'}</b><span class="gmq-age">Age ${age}</span></div></div></div>
+      <div class="gmq-form">
+        <div class="gmq-sh">Name</div>
+        <div class="gmq-in"><label><span class="gmx-l">First name</span><input id="gmF" maxlength="14" placeholder="First" autocomplete="off" value="${(UI.gmF||'').replace(/"/g,'')}"></label><label><span class="gmx-l">Last name</span><input id="gmL" maxlength="16" placeholder="Last" autocomplete="off" value="${(UI.gmL||'').replace(/"/g,'')}"></label></div>
+        <div class="gmq-sh lk">Look<button class="gmq-shuf" data-act="gmRand" aria-label="Shuffle look"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3"/><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="11" r="1.3"/><circle cx="8" cy="8" r="1.3"/></svg>Shuffle</button></div>
+        ${sw('si','Skin',SKIN)}${sw('hc','Hair color',HAIRC)}${sw('su','Suit',GM_SUITS)}
+        <div class="gmx-sts">${st('hair','Hair',L.hair+1)}${st('beard','Beard',(GM_BEARDS.find(b=>b[0]===L.beard)||GM_BEARDS[0])[1])}${st('age','Age',age)}</div></div>
+      <button class="btn primary st-go gmx-go" data-act="gmDone">Continue</button></div>`;fitSetupSoon();if(UI._gmPop){UI._gmPop=0;const fc=document.querySelector('#main .gmx-face');if(fc&&fc.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))fc.animate([{transform:'scale(.9)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)'});}return;}
   if(!UI.jobPool)UI.jobPool=G.teams.slice().sort((a,b)=>teamRatings(a.id).ovr-teamRatings(b.id).ovr).slice(0,8).map(t=>t.id);
   {const pool=UI.jobPool,offers=Array.isArray(UI.slotWin)&&UI.slotWin.every(id=>pool.includes(id))?UI.slotWin.map(T):null,win=offers,seedT=k=>T(pool[(k*3+1)%pool.length]),sel=offers&&offers.some(t=>t.id===UI.slotSel)?UI.slotSel:null;
     const col=k=>{const t=offers?offers[k]:null;return `<div class="slm-col${t?' pick':''}${t&&sel===t.id?' chosen':''}${t&&sel!=null&&sel!==t.id?' faded':''}" id="slC${k}"${t?` style="--tc:${slTc(t)}"`:''}><div class="slm-reel"${t?` data-act="slotSel" data-v="${t.id}" role="button" aria-label="${t.city} ${t.name}, ${Math.round(teamRatings(t.id).ovr)} overall"`:''}><div class="slm-strip" id="slR${k}">${slDrum(t||seedT(k))}</div></div><div class="slm-tag" id="slT${k}">${t?slTag(t):''}</div></div>`;};
@@ -19475,7 +19467,7 @@ function act(a,v,k,el){
     case 'gm':openSheet({type:'gm',id});break;
     case 'offTab':UI.offTab=v;break;
     case 'gmSet':{UI._gmPop=1;const n={si:SKIN.length,hc:HAIRC.length,su:GM_SUITS.length}[k];if(n)UI.gmLook[k]=clamp(+v|0,0,n-1);break;}
-    case 'gmRand':{UI._gmPop=1;UI._gmPull=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
+    case 'gmRand':{UI._gmPop=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
     case 'gmLook':{const d=+v;UI._gmPop=k!=='age';if(k==='age'){UI.gmAge=clamp((UI.gmAge||38)+d,30,62);break;}if(k==='beard'){const N=GM_BEARDS.length,j=Math.max(0,GM_BEARDS.findIndex(b=>b[0]===UI.gmLook.beard));UI.gmLook.beard=GM_BEARDS[((j+d)%N+N)%N][0];break;}
       const n={si:SKIN.length,hair:GM_HAIRS,hc:HAIRC.length,su:GM_SUITS.length}[k];UI.gmLook[k]=((UI.gmLook[k]+d)%n+n)%n;break;}
     case 'gmDone':{const f=(UI.gmF||'').replace(/[<>&"]/g,'').trim(),l=(UI.gmL||'').replace(/[<>&"]/g,'').trim();if(!f||!l){warn('Give your GM a first and last name.');break;}UI.gmF=f;UI.gmL=l;UI.gmDone=true;UI.jobPool=null;UI.slotWin=null;window.scrollTo(0,0);break;}
@@ -19632,7 +19624,7 @@ function boot2(){
   if(G.away&&G.away.stage==='sim')awayT=setTimeout(awayRun,400);
   document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;WARN_TAP={el,act:el.dataset.act,v:el.dataset.v};act(el.dataset.act,el.dataset.v,el.dataset.k,el);});
   document.addEventListener('touchstart',()=>{},{passive:true});   /* iOS only shows :active press states when a touch listener exists */
-document.addEventListener('input',e=>{if(e.target.id==='gmF'||e.target.id==='gmL'){UI[e.target.id]=e.target.value;const n=$('gmxNm');if(n){const f=(UI.gmF||'').trim().replace(/[<>&"]/g,''),l=(UI.gmL||'').trim().replace(/[<>&"]/g,'');n.innerHTML=gmNeon(f,l);n.classList.toggle('ph',!(f||l));n.style.setProperty('--n',gmNl(f,l));}return;}const S=UI.sheet;if(!S||S.type!=='neg')return;if(e.target.id==='negAmt'){S.amt=r2(+e.target.value);updateNeg();}else if(e.target.id==='negYrs'){S.yrs=+e.target.value;updateNeg();}});
+document.addEventListener('input',e=>{if(e.target.id==='gmF'||e.target.id==='gmL'){UI[e.target.id]=e.target.value;const n=$('gmxNm');if(n){const f=(UI.gmF||'').trim().replace(/[<>&"]/g,''),l=(UI.gmL||'').trim().replace(/[<>&"]/g,'');const v=(f+' '+l).trim();n.textContent=v||'Your name';n.classList.toggle('ph',!v);n.classList.toggle('lg',gmLong(v));}return;}const S=UI.sheet;if(!S||S.type!=='neg')return;if(e.target.id==='negAmt'){S.amt=r2(+e.target.value);updateNeg();}else if(e.target.id==='negYrs'){S.yrs=+e.target.value;updateNeg();}});
   document.addEventListener('change',e=>{if(e.target.id==='importFile'){importSaveFile(e.target.files&&e.target.files[0]);e.target.value='';return;}if(e.target.id==='tradeTeam'){UI.trade.tid=+e.target.value;UI.trade.theirs=[];UI.trade.theirsP=[];render();}});
   render();if(expanded){save();}
   if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({G,UI}));
