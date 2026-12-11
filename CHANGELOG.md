@@ -2,6 +2,19 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Code split into source modules
+
+- The one large source file is now split into 75 smaller files in `src/`, grouped by area: styles, app icons,
+  shared helpers, the simulation, ratings, stories, the live field and the screens. `src/page.html` lists them in
+  the order they run. This makes each part easier to find and change without touching the rest.
+- `tools/build.py` joins them back into the same single `index.html`, logos included. The built file is byte for
+  byte the same as before the split, so the game plays exactly as it did: the same random seed gives the same
+  league and the same results (checked with two seeds over two seasons each).
+- The build stops if a file in `src/` is left out of `page.html`, so nothing can go missing quietly.
+- The one-file editor copy still works: `tools/make_editor_copy.py` writes it with markers showing where each part
+  came from, and the new `tools/apply_editor_copy.py` puts an edited copy back into `src/`. The stored app-icon
+  details the editor copy uses were out of date and are now current.
+
 ## Test suite (safety net)
 
 - Added an automated test suite that runs with one command, `npm test`, so every later change can be checked

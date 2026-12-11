@@ -1,0 +1,205 @@
+/* ===== redesigned covers (Gridiron IQ, Gridiron Bowl preview, mock draft) and champions fixes ===== */
+/* --- Gridiron IQ: the analyst's desk --- */
+.gq4{background:#152029}
+.g4-l{position:absolute;left:6%;top:0;bottom:0;width:42%;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2cqh}
+.g4-l small{font:800 max(7px,4.6cqh)/1 var(--display);letter-spacing:.26em;text-transform:uppercase;color:#19E0C4}
+.g4-l b{font:900 max(14px,12.5cqh)/.9 var(--display);letter-spacing:.14em;color:#EAF7F4;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.g4-l em{font:900 italic max(22px,26cqh)/1 var(--display);color:#04211D;background:linear-gradient(180deg,#3BF0D6,#13C4AB);padding:.6cqh 6cqh 0 4.5cqh;border-radius:2.6cqh;box-shadow:0 1.2cqh 3cqh rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5);animation:g4pop .6s .15s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes g4pop{from{transform:scale(.6) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.g4-sub{font:700 max(7px,4.3cqh)/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:rgba(234,247,244,.6)}
+.g4-tab{position:absolute;right:5%;top:11cqh;bottom:11cqh;width:47%;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:4cqh;padding:5cqh 4.5% 5cqh 5%;
+  border-radius:4cqh;background:linear-gradient(160deg,#1F2E3A,#101922);box-shadow:0 0 0 .9cqh #2A3A47,0 0 0 1.2cqh #0B1218,0 3cqh 6cqh rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  transform:perspective(500px) rotateY(-9deg) rotate(1.5deg);animation:g4tab .7s .1s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes g4tab{from{transform:perspective(500px) rotateY(-30deg) translateX(20%);opacity:0}to{transform:perspective(500px) rotateY(-9deg) rotate(1.5deg);opacity:1}}
+.g4-ft{align-self:flex-end;font:800 max(7px,4cqh)/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:rgba(234,247,244,.5)}
+.g4-cam{position:absolute;left:50%;top:1.6cqh;width:1.6cqh;height:1.6cqh;margin-left:-.8cqh;border-radius:50%;background:#33444F}
+.g4-th{display:flex;align-items:center;gap:2cqh;font:800 max(7px,4.2cqh)/1 var(--display);letter-spacing:.22em;text-transform:uppercase;color:#19E0C4}.g4-th i{flex:1;height:1px;background:rgba(25,224,196,.35)}
+.g4-row{display:grid;grid-template-columns:4cqh 11cqh auto 1fr auto;align-items:center;gap:2.2cqh;animation:g4in .45s var(--d) both}
+@keyframes g4in{from{opacity:0;transform:translateX(12%)}to{opacity:1;transform:none}}
+.g4-row em{font:900 max(8px,5cqh)/1 var(--display);font-style:normal;color:rgba(234,247,244,.45)}
+.g4-row i{width:11cqh;height:11cqh;display:block}.g4-row i svg{width:100%;height:100%}
+.g4-row b{font:900 max(9px,7cqh)/1 var(--display);letter-spacing:.04em;min-width:10cqh}
+.g4-bar{height:2.4cqh;border-radius:2cqh;background:rgba(255,255,255,.07);overflow:hidden}.g4-bar u{display:block;height:100%;width:var(--w);border-radius:2cqh;background:var(--tp);transform-origin:0 50%;animation:g4bar .9s calc(var(--d) + .2s) cubic-bezier(.2,.9,.3,1) both}
+@keyframes g4bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.g4-row strong{font:800 max(8px,5cqh)/1 var(--display);color:#EAF7F4;min-width:9cqh;text-align:right}
+.po-cv.seen .g4-tab,.po-cv.seen .g4-row,.po-cv.seen .g4-bar u,.po-cv.seen .g4-l em{animation:none}
+@keyframes gb3in{from{opacity:0;transform:translateX(-25%)}to{opacity:1;transform:none}}
+@keyframes gb3inr{from{opacity:0;transform:translateX(25%)}to{opacity:1;transform:none}}
+@keyframes gb3md{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* --- Gridiron Bowl preview v4: two team-colour halves, the stars up front, the league shield and title in the middle --- */
+.gbp4{background:#0D141B}
+.g4-hf{position:absolute;top:0;bottom:0;width:58%;z-index:0}
+.g4-hf.l{left:0;clip-path:polygon(0 0,100% 0,72% 100%,0 100%);background:radial-gradient(70% 90% at 30% 55%,color-mix(in srgb,var(--p0) 62%,transparent),color-mix(in srgb,var(--p0) 18%,#0D141B) 70%)}
+.g4-hf.r{right:0;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%);background:radial-gradient(70% 90% at 70% 55%,color-mix(in srgb,var(--p1) 62%,transparent),color-mix(in srgb,var(--p1) 18%,#0D141B) 70%)}
+.g4-pl{position:absolute;bottom:-6cqh;width:37%;height:106cqh;z-index:2;filter:drop-shadow(0 2cqh 3cqh rgba(0,0,0,.6));animation:gb3in .8s .1s cubic-bezier(.2,.9,.3,1.1) both}
+.g4-pl svg{width:100%;height:100%}
+.g4-pl.l{left:-2%}.g4-pl.r{right:-2%;animation-name:gb3inr}
+.g4-mid{position:absolute;left:27%;right:27%;top:5cqh;bottom:22cqh;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqh;animation:gb3md .7s .35s cubic-bezier(.2,1.2,.4,1) both}
+.g4-tag{font:800 max(7px,4.2cqh)/1 var(--display);letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.g4-bl{display:flex;align-items:center;justify-content:center;width:100%;flex:1;min-height:0;filter:drop-shadow(0 1.5cqh 3cqh rgba(0,0,0,.6))}.g4-bl svg{width:100%;height:100%}
+.g4-tt{display:flex;align-items:baseline;gap:.35em;white-space:nowrap;font:900 max(9px,7.4cqh)/.95 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-align:center;text-shadow:0 .6cqh 2cqh rgba(0,0,0,.6)}
+.g4-tt em{font-style:normal;color:#fff;letter-spacing:.04em}
+.g4-tm{position:absolute;bottom:5cqh;z-index:4;display:flex;align-items:center;gap:2cqh;padding:1.8cqh 3cqh;border-radius:3cqh;background:rgba(9,13,19,.86);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 1.5cqh 3cqh rgba(0,0,0,.45);max-width:42%}
+.g4-tm.l{left:3%;border-left:1.2cqh solid var(--p0)}.g4-tm.r{right:3%;border-right:1.2cqh solid var(--p1)}
+.g4-tm i{width:13cqh;height:13cqh;display:block;flex:none}.g4-tm i svg{width:100%;height:100%}
+.g4-tm span{display:flex;flex-direction:column;gap:.5cqh;min-width:0}.g4-tm.r span{align-items:flex-end;text-align:right}
+.g4-tm small{font:700 max(6px,3.4cqh)/1 var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.g4-tm b{font:900 max(9px,6.4cqh)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.g4-tm u{text-decoration:none;font:800 max(6px,3.6cqh)/1 var(--display);letter-spacing:.08em;color:#fff}
+.po-cv.seen .g4-pl,.po-cv.seen .g4-mid{animation:none}
+@media (prefers-reduced-motion: reduce){.g4-pl,.g4-mid{animation:none}}
+/* --- champions: the bowl logo on the banner; the MVP's portrait sits whole inside a medallion --- */
+.cb-cl{gap:1.2cqh!important;padding-top:6cqh!important}
+.cb-cl i{width:18cqh!important;height:18cqh!important}
+.cb-bl{display:block;width:96%;height:24cqh;margin:-1cqh 0}.cb-bl svg{width:100%;height:100%;display:block}
+.cb-tr{top:5cqh!important;height:60cqh!important;width:34cqh!important;margin-left:-17cqh!important}
+.cb-mvp{left:44%!important;right:6%!important;bottom:7cqh!important;height:20cqh!important;padding:0 4cqh 0 22cqh!important;border-radius:10cqh!important;overflow:visible;
+  background:linear-gradient(180deg,rgba(26,32,42,.96),rgba(9,12,17,.96))!important;box-shadow:0 0 0 1px rgba(246,217,138,.55),0 1.5cqh 4cqh rgba(0,0,0,.55)!important}
+.cb-mvp::before{display:none}
+.cb-mvp i{left:2.5cqh!important;top:50%!important;bottom:auto!important;width:15cqh!important;height:15cqh!important;margin-top:-7.5cqh;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tp) 60%,#0B0F15),#0B0F15);box-shadow:0 0 0 .6cqh #F6D98A;filter:none!important}
+.cb-mvp i svg{width:118%!important;height:118%!important;margin:-4% 0 0 -9%}
+.cb-mvp i svg>rect:first-child{fill:transparent}
+.cb-mvp span{gap:1.3cqh!important}
+.cb-mvp small{font-size:max(6px,3.6cqh)!important;letter-spacing:.24em!important}
+.cb-mvp b{font-size:max(9px,6.6cqh)!important}
+.cb-mvp em{font:700 max(6px,3.4cqh)/1 var(--display);font-style:normal;letter-spacing:.14em;opacity:.65}
+/* --- mock draft: the top of the board, dealt as prospect cards --- */
+.mk2{background:#152029}
+.mk2-gl{position:absolute;right:-6%;top:50%;width:80cqh;height:80cqh;margin-top:-40cqh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent);z-index:0}
+.mk2-l{position:absolute;left:5%;top:0;bottom:0;width:42%;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:2.4cqh}
+.mk2-l>small{font:800 max(8px,min(5.6cqh,3.15cqw))/1 var(--display);letter-spacing:.28em;text-transform:uppercase;color:#F6D98A}
+.mk2-l>b{font:900 max(22px,min(22cqh,12.4cqw))/.88 var(--display);letter-spacing:.03em;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.mk2-on{display:flex;align-items:center;gap:2cqh;margin-top:1cqh;font:800 max(9px,6.4cqh)/1.1 var(--display);letter-spacing:.04em}
+.mk2-on i{width:12.5cqh;height:12.5cqh;display:block;flex:none}.mk2-on i svg{width:100%;height:100%}
+.mk2-on span{display:flex;flex-direction:column;gap:.6cqh}.mk2-on small{font:700 max(7px,4.4cqh)/1 var(--display);letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+.mk2-deck{position:absolute;right:2%;top:0;bottom:0;width:54%;z-index:2}
+.mk2-c{position:absolute;left:50%;top:50%;width:47cqh;height:68cqh;margin:-34cqh 0 0 -23.5cqh;border-radius:3.1cqh;padding:.8cqh;background:linear-gradient(150deg,#F7E3A0,#B88A2E 45%,#F3D98C 60%,#8F6A1F);box-shadow:0 2.5cqh 5cqh rgba(0,0,0,.6);
+  animation:mk2deal .6s cubic-bezier(.2,.9,.3,1.1) both}
+.mk2-c.c1{z-index:3;--r:0deg;--x:0%;--s:1.12;animation-delay:.45s}
+.mk2-c.c2{z-index:2;--r:-11deg;--x:-50%;--s:.9;animation-delay:.25s;filter:brightness(.82)}
+.mk2-c.c3{z-index:1;--r:11deg;--x:50%;--s:.9;animation-delay:.05s;filter:brightness(.82)}
+.mk2-c{transform:translateX(var(--x)) rotate(var(--r)) scale(var(--s))}
+@keyframes mk2deal{from{opacity:0;transform:translate(60%,-40%) rotate(30deg) scale(.7)}to{opacity:1;transform:translateX(var(--x)) rotate(var(--r)) scale(var(--s))}}
+.mk2-in{position:relative;display:block;width:100%;height:100%;border-radius:2.4cqh;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--td) 85%,#000),#0C1118 78%)}
+.mk2-f{position:absolute;left:0;right:0;top:6.1cqh;height:43.4cqh;display:block}.mk2-f svg{width:100%;height:100%;display:block}
+.mk2-f svg>rect:first-child{fill:transparent}
+.mk2-in>em{position:absolute;left:2.4cqh;top:1.6cqh;font:900 max(12px,11.3cqh)/1 var(--display);font-style:normal;color:#FFFFFF;text-shadow:0 .6cqh 1.4cqh rgba(0,0,0,.6)}
+.mk2-in>u{position:absolute;right:2cqh;top:2cqh;width:9cqh;height:9cqh;display:block}.mk2-in>u svg{width:100%;height:100%}
+.mk2-nm{position:absolute;left:0;right:0;bottom:0;padding:2cqh 2cqh 2.4cqh;display:flex;flex-direction:column;align-items:center;gap:.8cqh;background:linear-gradient(180deg,transparent,rgba(0,0,0,.65) 40%);border-top:.5cqh solid var(--tc)}
+.mk2-nm b{font:900 max(8px,5.8cqh)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mk2-nm small{font:700 max(6px,3.5cqh)/1 var(--display);letter-spacing:.08em;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mk2-in>s{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:mk2sh 4s 1.4s ease-in-out infinite;pointer-events:none}
+.mk2-c.c2 .mk2-in>s,.mk2-c.c3 .mk2-in>s{display:none}
+@keyframes mk2sh{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.po-cv.seen .mk2-c{animation:none}
+
+/* matchup hero: two solid team-colour panels split on a diagonal, ratings under each team, projected score strip */
+.mu3{overflow:hidden;padding-top:0}
+.mu3-hd{position:relative;margin:0 -16px;padding:46px 8px 14px;overflow:hidden;isolation:isolate}
+.mu3-pa,.mu3-pb{position:absolute;inset:0;z-index:-2}
+.mu3-pa{clip-path:polygon(0 0,50% 0,50% 100%,0 100%);background:transparent}
+.mu3-pb{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%);background:transparent}
+.mu3-top{position:absolute;left:14px;right:14px;top:11px;display:flex;align-items:center;gap:8px;z-index:2}
+.mu3-eb{font:800 11.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.mu3-top .odds-btn{margin-left:auto}
+.mu3-row{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:start}
+.mu3-s{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;background:none;border:0;padding:0;color:#FFFFFF;font:inherit;cursor:pointer}
+.mu3-lg{width:54px;height:54px;display:grid;place-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}.mu3-lg svg{width:100%;height:100%}
+.mu3-nm{font:800 17px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em;margin-top:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.mu3-sb{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mu3-rt{display:flex;gap:3px;margin-top:8px}
+.mu3-rt>span{display:flex;flex-direction:column;align-items:center;padding:3px 8px 4px;min-width:38px;border-radius:7px;background:#3A4652;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mu3-rt>span.mq1{background:var(--q1)}.mu3-rt>span.mq2{background:color-mix(in srgb,var(--q2) 88%,#000)}.mu3-rt>span.mq3{background:color-mix(in srgb,var(--q3) 80%,#000)}
+.mu3-rt>span.mq4{background:color-mix(in srgb,var(--q4) 78%,#000)}.mu3-rt>span.mq5{background:color-mix(in srgb,var(--q5) 90%,#000)}.mu3-rt>span.mq6{background:var(--q6)}
+.mu3-rt em{font:800 8.5px var(--display);font-style:normal;letter-spacing:.12em;color:rgba(255,255,255,.85)}
+.mu3-rt b{font:800 17px/1.05 var(--display);font-variant-numeric:tabular-nums;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,.45)}.mu3-rt em{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mu3-row{align-items:stretch}
+.mu3-mid{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;gap:6px;z-index:2}
+.mu3-up{align-self:end;display:flex;flex-direction:column;align-items:center;gap:5px}.mu3-dn{align-self:start;display:flex;flex-direction:column;align-items:center;gap:5px}
+.mu3-vs{min-width:38px;height:38px;display:grid;place-items:center;font:800 26px/1 var(--display);letter-spacing:.02em;color:#FFFFFF;background:none;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.mu3-mid .gw-tag{font-size:9px;padding:2px 7px 2px 5px}.mu3-mid .rv-tag{font-size:9px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.mu3-wx{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font:800 10px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;background:rgba(8,12,17,.62);border-radius:999px;padding:4px 11px;white-space:nowrap;isolation:isolate;vertical-align:middle}
+.mu3-wx.wx-sm{font-size:9.5px;padding:3px 9px}
+.mu3-wx .wx-txt{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(4,10,18,.92)}
+.mu3-wx .wx-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.mu3-wx.wx-rain,.gw-hft .mu3-wx.wx-rain{background:linear-gradient(180deg,rgba(14,38,66,.92),rgba(8,21,38,.96));box-shadow:inset 0 0 0 1px rgba(132,198,255,.45),0 2px 8px rgba(3,10,20,.45);color:#ECF7FF}
+.mu3-wx.wx-rain::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 56%,rgba(122,200,255,.22) 100%)}
+.mu3-wx.wx-rain .wx-fx b{position:absolute;top:0;width:1.4px;height:7px;border-radius:99px;background:linear-gradient(180deg,rgba(150,214,255,0),rgba(204,238,255,.95));will-change:transform,opacity;animation:wxRainDrop .62s linear infinite}
+.mu3-wx.wx-rain .wx-fx b:nth-child(1){left:14%;height:6px;animation-duration:.56s;animation-delay:-.12s}
+.mu3-wx.wx-rain .wx-fx b:nth-child(2){left:28%;height:8px;animation-duration:.68s;animation-delay:-.41s}
+.mu3-wx.wx-rain .wx-fx b:nth-child(3){left:44%;height:6.5px;animation-duration:.54s;animation-delay:-.26s}
+.mu3-wx.wx-rain .wx-fx b:nth-child(4){left:60%;height:7.5px;animation-duration:.72s;animation-delay:-.58s}
+.mu3-wx.wx-rain .wx-fx b:nth-child(5){left:75%;height:6px;animation-duration:.58s;animation-delay:-.08s}
+.mu3-wx.wx-rain .wx-fx b:nth-child(6){left:88%;height:7.5px;animation-duration:.65s;animation-delay:-.34s}
+@keyframes wxRainDrop{0%{transform:translate3d(2.5px,-10px,0) rotate(14deg);opacity:0}18%{opacity:.95}82%{opacity:.85}100%{transform:translate3d(-3.5px,24px,0) rotate(14deg);opacity:0}}
+.mu3-wx.wx-snow,.gw-hft .mu3-wx.wx-snow{background:linear-gradient(180deg,rgba(36,62,92,.92),rgba(20,38,58,.96));box-shadow:inset 0 0 0 1px rgba(218,240,255,.55),0 2px 8px rgba(6,16,30,.42);color:#FFFFFF}
+.mu3-wx.wx-snow::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 65%,rgba(240,248,255,.34) 100%)}
+.mu3-wx.wx-snow .wx-fx b{position:absolute;top:0;width:2.6px;height:2.6px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 3px rgba(212,238,255,.9);will-change:transform,opacity;animation:wxSnowFall 1.9s linear infinite}
+.mu3-wx.wx-snow .wx-fx b:nth-child(1){left:10%;width:2.2px;height:2.2px;animation-duration:1.75s;animation-delay:-.3s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(2){left:24%;width:3px;height:3px;animation-duration:2.15s;animation-delay:-1.2s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(3){left:39%;width:2px;height:2px;animation-duration:1.55s;animation-delay:-.75s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(4){left:53%;width:3.2px;height:3.2px;animation-duration:2.3s;animation-delay:-1.75s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(5){left:67%;width:2.4px;height:2.4px;animation-duration:1.85s;animation-delay:-.5s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(6){left:80%;width:2.8px;height:2.8px;animation-duration:2.05s;animation-delay:-1.45s}
+.mu3-wx.wx-snow .wx-fx b:nth-child(7){left:91%;width:2px;height:2px;animation-duration:1.65s;animation-delay:-.95s}
+@keyframes wxSnowFall{0%{transform:translate3d(0,-7px,0);opacity:0}18%{opacity:.95}50%{transform:translate3d(2.6px,8px,0);opacity:.9}84%{opacity:.78}100%{transform:translate3d(-2.2px,23px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mu3-wx .wx-fx b{animation:none!important;opacity:.45;top:50%}}
+/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week has red and blue drifting slowly across it, never all one colour */
+.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:linear-gradient(90deg,#C8102E 0%,#1D4FB8 25%,#C8102E 50%,#1D4FB8 75%,#C8102E 100%) 0 0/200% 100%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.4);animation:mu3Gw 9s linear infinite}
+.mu3-gw em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.mu3-gw svg{position:relative;z-index:2;width:11px;height:11px;fill:#FFFFFF;stroke:none;flex:none}
+@keyframes mu3Gw{to{background-position:100% 0}}
+/* a division game: the division's name, red for the AGC and blue for the NGC, with a shine running through the letters and sparkles twinkling around them */
+.dv-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 11px;white-space:nowrap;background:rgba(8,12,17,.78);box-shadow:inset 0 0 0 1px var(--dl),0 0 10px var(--dg),0 2px 8px rgba(0,0,0,.4)}
+.dv-tag.dv-a{--dc:#FF5566;--dl:rgba(255,85,102,.6);--dg:rgba(255,60,80,.28)}
+.dv-tag.dv-n{--dc:#5FA0FF;--dl:rgba(95,160,255,.6);--dg:rgba(60,130,255,.3)}
+.dv-tag em{position:relative;z-index:2;font-style:normal;color:var(--dc);background:linear-gradient(100deg,var(--dc) 0 38%,#FFFFFF 50%,var(--dc) 62% 100%) 0 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 3px var(--dg));animation:dvShine 2.6s linear infinite}
+@keyframes dvShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+.dv-tag .dv-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+.dv-tag .dv-fx b{position:absolute;width:6px;height:6px;background:#FFFFFF;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px var(--dc));opacity:0;animation:dvSpark 1.9s ease-in-out infinite}
+.dv-tag .dv-fx b:nth-child(1){left:6%;top:12%;animation-delay:0s}
+.dv-tag .dv-fx b:nth-child(2){left:30%;top:58%;width:4px;height:4px;animation-delay:-.7s}
+.dv-tag .dv-fx b:nth-child(3){left:55%;top:8%;width:5px;height:5px;animation-delay:-1.3s}
+.dv-tag .dv-fx b:nth-child(4){left:78%;top:55%;animation-delay:-.35s}
+.dv-tag .dv-fx b:nth-child(5){left:91%;top:14%;width:4px;height:4px;animation-delay:-1s}
+@keyframes dvSpark{0%,60%,100%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1) rotate(45deg)}}
+.bkg .wg-tags>.dv-tag{background:rgba(8,12,17,.78);color:var(--dc)}
+@media (prefers-reduced-motion:reduce){.mu3-gw,.dv-tag em,.dv-tag .dv-fx b{animation:none!important}.dv-tag em{background:none;-webkit-text-fill-color:var(--dc)}}
+.mu3 .btns{margin-top:14px}
+/* story tags: one solid colour per type, grouped by family */
+.pill.t-game-of-the-week{background:#6D28D9!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-upset{background:#A855F7!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-comeback{background:#D8B4FE!important;color:#2E1065!important;box-shadow:none!important}
+.pill.t-scorigami{background:#F0ABFC!important;color:#4A044E!important;box-shadow:none!important}
+.pill.t-big-day{background:#F59E0B!important;color:#1F1300!important;box-shadow:none!important}
+.pill.t-record{background:#FDE047!important;color:#3A2E00!important;box-shadow:none!important}
+.pill.t-milestone{background:#92400E!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-streak{background:#0EA5E9!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-skid{background:#475569!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-injury{background:#DC2626!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-suspension{background:#9F1239!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-hot-seat{background:#EA580C!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-gm-change{background:#DB2777!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-front-office{background:#F9A8D4!important;color:#500724!important;box-shadow:none!important}
+.pill.t-league{background:#CBD5E1!important;color:#1E293B!important;box-shadow:none!important}
+.pill.t-trade{background:#2563EB!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-trade-request{background:#93C5FD!important;color:#172554!important;box-shadow:none!important}
+.pill.t-signing{background:#4338CA!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-re-signed{background:#A5B4FC!important;color:#1E1B4B!important;box-shadow:none!important}
+.pill.t-free-agency{background:#0369A1!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-draft{background:#15803D!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-mock-draft{background:#4ADE80!important;color:#052E16!important;box-shadow:none!important}
+.pill.t-rookie-watch{background:#BEF264!important;color:#1A2E05!important;box-shadow:none!important}
+.pill.t-gridiron-iq{background:#22D3EE!important;color:#083344!important;box-shadow:none!important}
+.pill.t-weekly-awards{background:#A5F3FC!important;color:#083344!important;box-shadow:none!important}
+.pill.t-clinched{background:#14B8A6!important;color:#042F2E!important;box-shadow:none!important}
+.pill.t-division-champs{background:#0F766E!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-playoffs{background:#99F6E4!important;color:#134E4A!important;box-shadow:none!important}
+.pill.t-champions{background:#B8862B!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-conference-champs{background:#7A5A1E!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-awards{background:#E7CF8E!important;color:#3D2B05!important;box-shadow:none!important}
+.pill.t-mvp-race{background:#FED7AA!important;color:#431407!important;box-shadow:none!important}
+.pill.t-retirement{background:#A8A29E!important;color:#1C1917!important;box-shadow:none!important}
+.pill.t-eliminated{background:#57534E!important;color:#FFFFFF!important;box-shadow:none!important}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both!important}

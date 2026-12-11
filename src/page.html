@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gridiron">
+<meta name="application-name" content="Gridiron">
+<meta name="theme-color" content="#152029">
+<meta name="format-detection" content="telephone=no">
+<!--@include assets/app-icons.html-->
+<title>Gridiron Football League</title>
+<meta name="claude:search" content="A pro football franchise management game with a live 2D broadcast game simulator. Run one of 32 clubs through drafts, trades and seasons, then watch games play out on an animated field. Each team has an illustrated mascot-style logo.">
+<style id="logo-size"><!--@include styles/setup-and-slots.css-->
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script>/* fetch every weight up front: a weight is otherwise only downloaded the first time a screen uses it, and the text jumps when it arrives */
+try{if(document.fonts&&document.fonts.load){['500','700','800'].forEach(w=>document.fonts.load(w+' 16px "Saira Condensed"','A'));['400','500','600'].forEach(w=>document.fonts.load(w+' 16px Barlow','A'));}}catch(e){}</script>
+<style><!--@include styles/base.css-->
+<!--@include styles/components.css-->
+<!--@include styles/live-game.css-->
+<!--@include styles/ceremonies-and-draft.css-->
+<!--@include styles/screens.css-->
+<!--@include styles/features.css-->
+<!--@include styles/offseason-covers.css-->
+<!--@include styles/covers-redesign.css-->
+</style>
+<style id="ui6"><!--@include styles/patch-ui6.css-->
+</style>
+<style id="ui8"><!--@include styles/patch-ui8.css-->
+</style>
+<style id="ui9"><!--@include styles/patch-ui9.css-->
+</style>
+<style id="ui10"><!--@include styles/patch-ui10.css-->
+</style>
+<style id="pf"><!--@include styles/patch-pf.css-->
+</style>
+</head>
+<body>
+<div id="rot" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><b>Turn your phone upright</b><span>Gridiron is played in portrait. Your game is right where you left it.</span></div>
+
+<header class="top" id="top" hidden></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs" hidden></nav>
+<div class="sheet" id="sheet" hidden><div class="sheet-bg" data-act="close"></div><div class="sheet-panel under" id="sheetUnder" hidden></div><div class="sheet-panel" id="sheetPanel"></div></div>
+<div class="live" id="live" hidden></div>
+<div class="aw" id="aw" hidden></div>
+<div class="cov" id="cov" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+<!--@include js/core/scroll-fix.js-->
+<!--@include js/core/constants.js-->
+<!--@include js/core/utils.js-->
+<!--@include js/sim/players-teams.js-->
+<!--@include js/sim/injuries.js-->
+<!--@include js/ratings/attributes.js-->
+<!--@include js/sim/game-sim.js-->
+<!--@include js/sim/playbook.js-->
+<!--@include js/sim/penalties.js-->
+<!--@include js/sim/coaching.js-->
+<!--@include js/sim/all-star-game.js-->
+<!--@include js/stories/newsroom.js-->
+<!--@include js/sim/general-managers.js-->
+<!--@include js/sim/out-of-work.js-->
+<!--@include js/sim/job-market.js-->
+<!--@include js/stories/gm-stories.js-->
+<!--@include js/ui/gm-screens.js-->
+<!--@include js/stories/story-helpers.js-->
+<!--@include js/stories/front-office-stories.js-->
+<!--@include js/stories/incidents.js-->
+<!--@include js/stories/game-stories.js-->
+<!--@include js/stories/living-league.js-->
+<!--@include js/stories/scorigami.js-->
+<!--@include js/stories/offseason-news.js-->
+<!--@include js/stories/gridiron-iq.js-->
+<!--@include js/ui/story-art.js-->
+<!--@include js/stories/quote-weaving.js-->
+<!--@include js/sim/awards-and-records.js-->
+<!--@include js/sim/standings-and-playoffs.js-->
+<!--@include js/ratings/development.js-->
+<!--@include js/sim/offseason.js-->
+<!--@include js/sim/draft.js-->
+<!--@include js/sim/ai-rosters.js-->
+<!--@include js/sim/free-agency.js-->
+<!--@include js/sim/trades.js-->
+<!--@include js/ui/faces.js-->
+<!--@include js/sim/morale.js-->
+<!--@include js/sim/hall-of-fame.js-->
+<!--@include js/ui/core.js-->
+<!--@include js/ui/logo-engine.js-->
+<!--@include js/ui/motion-and-home.js-->
+<!--@include js/stories/wire-features.js-->
+<!--@include js/stories/game-of-the-week.js-->
+<!--@include js/stories/wire-remodel.js-->
+<!--@include js/stories/carousel.js-->
+<!--@include js/stories/honors-night.js-->
+<!--@include js/ui/fa-best-available.js-->
+<!--@include js/stories/fa-recap.js-->
+<!--@include js/stories/draft-recap.js-->
+<!--@include js/ui/screens.js-->
+<!--@include js/ui/live-viewer.js-->
+<!--@include js/ui/highlights.js-->
+<!--@include js/field/players-on-field.js-->
+<!--@include js/field/play-library.js-->
+<!--@include js/field/casting.js-->
+<!--@include js/field/stage.js-->
+<!--@include js/field/halftime-show.js-->
+<!--@include js/ui/scoreboard.js-->
+<!--@include js/ui/ceremony-art.js-->
+<!--@include js/ui/events.js-->
+</script>
+
+</body></html>

@@ -1,5 +1,5 @@
 # Make the app icons (home-screen icon, browser tab icon, install manifest) from the league logo, put them into
-# src/gridiron_base.html and record them in tools/icons.json. Run from anywhere: python3 tools/make_icons.py, then tools/build.py
+# src/assets/app-icons.html and record them in tools/icons.json. Run from anywhere: python3 tools/make_icons.py, then tools/build.py
 import base64,io,json,os,re
 from PIL import Image,ImageDraw,ImageFilter
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ def icon(n,q=False):
     im=bg.resize((n,n),Image.LANCZOS).convert('RGB')
     if q:im=im.quantize(256,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.FLOYDSTEINBERG)   # the big one: a 256-colour palette halves its size and looks the same
     b=io.BytesIO();im.save(b,'PNG',optimize=True);return base64.b64encode(b.getvalue()).decode()
-p=os.path.join(root,'src','gridiron_base.html');s=open(p,encoding='utf-8').read()
+p=os.path.join(root,'src','assets','app-icons.html');s=open(p,encoding='utf-8',newline='').read()
 i180,i96,i192,i512=icon(180),icon(96),icon(192),icon(512,True)
 def sub(rx,val):
     global s;m=re.search(rx,s);assert m;s=s[:m.start(1)]+val+s[m.end(1):];return val
@@ -26,6 +26,6 @@ d2=sub(r'<link rel="icon" type="image/png" href="data:image/png;base64,([^"]+)"'
 m=re.search(r'<link rel="manifest" href="data:application/manifest\+json;base64,([^"]+)"',s);man=json.loads(base64.b64decode(m.group(1)))
 man['icons']=[{'src':'data:image/png;base64,'+i192,'sizes':'192x192','type':'image/png'},{'src':'data:image/png;base64,'+i512,'sizes':'512x512','type':'image/png','purpose':'any'}]
 d3=sub(r'<link rel="manifest" href="data:application/manifest\+json;base64,([^"]+)"',base64.b64encode(json.dumps(man).encode()).decode())
-open(p,'w',encoding='utf-8').write(s)
+open(p,'w',encoding='utf-8',newline='').write(s)
 json.dump({'ICON_DATA_1':d1,'ICON_DATA_2':d2,'ICON_DATA_3':d3},open(os.path.join(root,'tools','icons.json'),'w'))
 print('icons updated')

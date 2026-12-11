@@ -1,0 +1,31 @@
+
+/* player / GM profile header */
+.pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.pf-ph{display:block;width:84px;height:84px}
+.pf-ph .fw.xl{display:block}
+.pf-id{min-width:0;container-type:inline-size}
+.pf-top h2.ps-nm{margin-top:7px;font-size:min(38px,calc(170cqw / var(--n,12)))}
+/* the team is a quiet label over the name: small logo, muted city, white team name */
+.pf-top .ps-tm{gap:8px}
+.pf-top .ps-tm .badge{width:30px;height:30px}
+.pf-top .ps-tm small{font-size:10.5px;letter-spacing:.16em}
+.pf-top .ps-tm b{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.pf-ovr{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;align-self:center}
+.pf-ovr b{font-family:var(--display);font-weight:800;font-size:48px;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-ovr .sdl{font-size:16px;top:0}
+.pf-ovr:has(.sdl){padding-right:var(--sdw,18px)}
+/* the sheet stacks blocks with a 14px gap: pull the header rows together */
+.pf-meta{display:flex;align-items:center;gap:10px;margin-top:-6px;container-type:inline-size}
+.pf-vit{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 min(13.5px,calc((100cqw - 74px) * 1.85 / var(--n,30)))/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.pf-vit b{color:var(--ink);font-weight:800}
+.pf-hof{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 2px 2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font:800 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.pf-hof .hofr{width:26px;height:26px}
+.pf-hof .hofr i{width:20px;height:20px;font-size:9.5px}
+.pf-hof .hofr i small{font-size:6px}
+.pf-hof.gold{padding:5px 10px;color:var(--gold)}
+.pf-ct{display:grid;grid-template-columns:repeat(var(--c,3),1fr);margin-top:-4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.pf-ct.c2{--c:2}.pf-ct.c3{--c:3}
+.pf-ct>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;text-align:center;min-width:0}
+.pf-ct>div+div{border-left:1px solid var(--line)}
+.pf-ct b{font:800 19px/1.05 var(--display);text-transform:uppercase;white-space:nowrap}
+.pf-ct span{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
