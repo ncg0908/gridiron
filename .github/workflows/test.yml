@@ -1,0 +1,56 @@
+# Runs the full test suite (npm test) on every pull request, including the real-browser suite (Chromium).
+# The first time the browser suite runs there are no saved pictures to compare with: it saves them and this
+# workflow commits them to the pull request's branch, so every later pull request is compared against them.
+name: Tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test tools
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Remember whether there are saved browser pictures
+        run: echo "HAD_PIXELS=$(ls tests/baseline/pixels/*.png 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
+      - name: npm test
+        env:
+          CI: "true"
+        run: |
+          set -o pipefail
+          npm test -- --jobs 2 2>&1 | tee test-output.txt
+      - name: Show the results
+        if: always()
+        run: |
+          grep -E '^(PASS|FAIL|SKIP)  ' test-output.txt | while IFS= read -r line; do
+            case "$line" in FAIL*) echo "::error title=Test::$line";; *) echo "::notice title=Test::$line";; esac
+          done || true
+      - name: Save first browser pictures
+        if: success() && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/baseline/pixels
+          git commit -m "Save the first real-browser pictures (made by the Tests workflow)" || exit 0
+          git push
+      - name: Keep the pictures that differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differing-pictures
+          path: tests/results/pixels
+          if-no-files-found: ignore

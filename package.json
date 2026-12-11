@@ -8,6 +8,7 @@
     "test:quick": "node tests/run.js --quick"
   },
   "devDependencies": {
-    "jsdom": "24.1.3"
+    "jsdom": "24.1.3",
+    "playwright": "1.63.0"
   }
 }
