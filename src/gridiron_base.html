@@ -17915,7 +17915,7 @@ function fvDraw(now){
     {const th=f*Math.PI*2.2*e.dir,R2=r+5.5,end=th+Math.PI*1.3*e.dir;ctx.globalAlpha=.95*(1-f*.45);ctx.strokeStyle='#FFFFFF';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.arc(X,Y,R2,th,end,e.dir<0);ctx.stroke();
       more=true;}}
   ctx.globalAlpha=1;
-  if(wxk&&wxk!=='clear'){fvWeather(ctx,W,H,now,wxk,1,wxGeo);if(L.playing||(FV.wxS&&(FV.wxS.ripples.length||FV.wxS.splashes.length||FV.wxS.puffs.length)))more=true;}
+  if(wxk&&wxk!=='clear'){fvWeather(ctx,W,H,now,wxk,1,wxGeo);if(L.playing||(FV.wxS&&(FV.wxS.ripples.length||FV.wxS.splashes.length||FV.wxS.puffs.length||FV.wxS.prints.length)))more=true;}
   if(FV.show&&fvShowDraw(ctx,W,H,now,px,py))more=true;
   return more;
 }
@@ -17990,33 +17990,12 @@ function fvNetDraw(ctx,S,sc,te,px,py,sc2,W){
   }
   return anim;
 }
-/* weather on the field: wet puddled turf with stomp ripples/splashes in rain, accumulating snow & persistent cleat footprints in snow */
+/* weather on the field: wet turf with spray and tackle splashes in rain; a snow-covered field with cleat footprints that fade away in snow */
 const fvH=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 function fvWxInit(gid,k){
-  const s={gid,k,puddles:[],drifts:[],prints:[],ripples:[],splashes:[],puffs:[],prev:new Map(),fxDone:new Set(),lastIdx:-1,rng:1};
+  const s={gid,k,drifts:[],prints:[],ripples:[],splashes:[],puffs:[],prev:new Map(),fxDone:new Set(),lastIdx:-1,rng:1,clk:0};
   const r=seeded((gid||1)*7919+(k==='snow'?137:53));
-  if(k==='rain'){
-    for(let tries=0;tries<220&&s.puddles.length<24;tries++){
-      const x=-3+r()*106;
-      const y=r()<.48?(11+r()*(FV_FW-22)):(4+r()*(FV_FW-8));
-      const rx=2.6+r()*3.0,ry=1.6+r()*1.9;
-      if(s.puddles.some(p=>Math.hypot((p.x-x)/(p.rx+rx+.65),(p.y-y)/(p.ry+ry+.65))<1.02))continue;
-      const ang=(r()-.5)*1.15;
-      /* smooth organic closed contour (12 radial control points with 2-harmonic wobble) — zero ellipse overlap seams */
-      const N=12,p1=r()*6.283,p2=r()*6.283,a1=.14+r()*.14,a2=.08+r()*.11,pts=[];
-      for(let j=0;j<N;j++){
-        const th=j/N*6.283;
-        const m=1+Math.sin(th*2+p1)*a1+Math.cos(th*3+p2)*a2+(r()-.5)*.08;
-        pts.push([Math.cos(th)*rx*m,Math.sin(th)*ry*m,m]);
-      }
-      const drops=[];
-      for(let j=0;j<3;j++){
-        const da=r()*6.283,dd=.15+r()*.52;
-        drops.push({dx:Math.cos(da)*rx*dd,dy:Math.sin(da)*ry*dd,ph:r(),spd:.72+r()*.58});
-      }
-      s.puddles.push({x,y,rx,ry,ang,pts,drops,ph:r()*10});
-    }
-  }else if(k==='snow'){
+  if(k==='snow'){
     for(const side of [0,1]){
       for(let xi=-8;xi<=108;xi+=6.5+r()*5.5){
         const rx=4.4+r()*4.6,ry=1.6+r()*2.1;
@@ -18024,38 +18003,13 @@ function fvWxInit(gid,k){
         s.drifts.push({x:xi+(r()-.5)*2.8,y,rx,ry,ang:(r()-.5)*.2,th:r()*.2,edge:1,ph:r()});
       }
     }
-    for(let i=0;i<58;i++){
+    for(let i=0;i<96;i++){
       const x=-8+r()*116,y=3+r()*(FV_FW-6);
       const rx=3.8+r()*6.4,ry=2.4+r()*4.2;
       s.drifts.push({x,y,rx,ry,ang:(r()-.5)*.9,th:r()*.62,edge:0,ph:r()});
     }
   }
   return s;
-}
-function fvPuddlePath(ctx,p,sc2,scale){
-  const pts=p.pts,N=pts.length,k=sc2*scale;
-  const x0=(pts[N-1][0]+pts[0][0])*.5*k,y0=(pts[N-1][1]+pts[0][1])*.5*k;
-  ctx.beginPath();ctx.moveTo(x0,y0);
-  for(let i=0;i<N;i++){
-    const a=pts[i],b=pts[(i+1)%N];
-    ctx.quadraticCurveTo(a[0]*k,a[1]*k,(a[0]+b[0])*.5*k,(a[1]+b[1])*.5*k);
-  }
-  ctx.closePath();
-}
-function fvInPuddle(ws,x,y){
-  for(let i=0;i<ws.puddles.length;i++){
-    const p=ws.puddles[i];
-    if(Math.abs(x-p.x)>p.rx*1.45||Math.abs(y-p.y)>p.ry*1.45)continue;
-    const lx=x-p.x,ly=y-p.y,ca=Math.cos(-p.ang),sa=Math.sin(-p.ang);
-    const rx=(lx*ca-ly*sa)/p.rx,ry=(lx*sa+ly*ca)/p.ry;
-    const d2=rx*rx+ry*ry;
-    if(d2>1.65)continue;
-    const th=((Math.atan2(ry,rx)%6.283)+6.283)%6.283;
-    const idx=Math.floor(th/6.283*p.pts.length)%p.pts.length;
-    const lim=p.pts[idx][2]*1.04;
-    if(d2<=lim*lim)return p;
-  }
-  return null;
 }
 function fvWxSplash(ws,x,y,now,n,ang,spd,big){
   ws.ripples.push({x,y,born:now,dur:big?680:540,r0:.22,r1:big?3.1:2.05,amp:big?1:.82});
@@ -18078,24 +18032,28 @@ function fvWxPuff(ws,x,y,now,n,ang,big){
   }
   while(ws.puffs.length>140)ws.puffs.shift();
 }
+/* a footprint stays sharp for a few seconds, then the falling snow fills it in gradually until it is gone */
+const FV_PR_HOLD=6000,FV_PR_FADE=24000,FV_PR_QUICK=1400,FV_PR_MAX=1800;
+function fvPrintVis(ws,pr){
+  let v=1-clamp((ws.clk-pr.born-FV_PR_HOLD)/FV_PR_FADE,0,1);
+  if(pr.die!=null)v=Math.min(v,1-clamp((ws.clk-pr.die)/FV_PR_QUICK,0,1));
+  return v*v*(3-2*v);
+}
 function fvWxStep(ws,acts,S,sc,bt,dtF,now,playIdx){
   if(ws.lastIdx!==playIdx){ws.lastIdx=playIdx;ws.prev.clear();ws.fxDone.clear();}
   const dtS=dtF>0?dtF/1000:0;
+  ws.clk+=clamp(dtF||0,0,100);   /* footprints age on this clock: it stops when the field stops drawing, so a pause never skips a fade */
   for(let i=0;i<acts.length;i++){
     const q=acts[i];if(q.al<.45)continue;
     let pv=ws.prev.get(q.a.key);
-    if(!pv){ws.prev.set(q.a.key,{x:q.x,y:q.y,d:0,side:(ws.prev.size&1)?1:-1,inP:false});continue;}
+    if(!pv){ws.prev.set(q.a.key,{x:q.x,y:q.y,d:0,side:(ws.prev.size&1)?1:-1});continue;}
     const dx=q.x-pv.x,dy=q.y-pv.y,ds=Math.hypot(dx,dy);
     if(ds>3.5){pv.x=q.x;pv.y=q.y;pv.d=0;continue;}
     if(ds>.015){
       pv.d+=ds;
       const ang=Math.atan2(dy,dx),spd=dtS>0?ds/dtS:0;
       if(ws.k==='rain'){
-        const inP=!!fvInPuddle(ws,q.x,q.y);
-        if((inP&&!pv.inP&&ds>.03)||(inP&&pv.d>=.58)){
-          pv.d=0;
-          fvWxSplash(ws,q.x,q.y,now,spd>5?7:5,ang,spd,false);
-        }else if(!inP&&spd>4.6&&pv.d>=1.45){
+        if(spd>4.6&&pv.d>=1.45){
           pv.d=0;
           for(let j=0;j<2;j++){
             const h1=fvH(ws.rng++),h2=fvH(ws.rng++);
@@ -18104,13 +18062,11 @@ function fvWxStep(ws,acts,S,sc,bt,dtF,now,playIdx){
           }
           while(ws.splashes.length>190)ws.splashes.shift();
         }
-        pv.inP=inP;
       }else if(ws.k==='snow'){
         if(pv.d>=.62){
           pv.d=0;pv.side=-pv.side;
           const ox=-Math.sin(ang)*pv.side*.22,oy=Math.cos(ang)*pv.side*.22;
-          ws.prints.push({x:q.x+ox,y:q.y+oy,ang,born:now,pIdx:playIdx,kind:'step'});
-          while(ws.prints.length>950)ws.prints.shift();
+          ws.prints.push({x:q.x+ox,y:q.y+oy,ang,born:ws.clk,kind:'step'});
           if(spd>4.8)fvWxPuff(ws,q.x,q.y,now,1,ang,false);
         }
       }
@@ -18126,11 +18082,9 @@ function fvWxStep(ws,acts,S,sc,bt,dtF,now,playIdx){
       ws.fxDone.add(fi);
       const qp=f.a?fvAt(f.a.k,Math.min(S.rt?S.inv(teF):teF,S.dur)):[f.x,f.y];
       if(ws.k==='rain'){
-        const inP=!!fvInPuddle(ws,qp[0],qp[1]);
-        fvWxSplash(ws,qp[0],qp[1],now,inP?14:7,null,3,inP);
+        fvWxSplash(ws,qp[0],qp[1],now,7,null,3,false);
       }else if(ws.k==='snow'){
-        ws.prints.push({x:qp[0],y:qp[1],ang:fvH(fi+ws.rng++)*6.283,born:now,pIdx:playIdx,kind:'scuff'});
-        while(ws.prints.length>950)ws.prints.shift();
+        ws.prints.push({x:qp[0],y:qp[1],ang:fvH(fi+ws.rng++)*6.283,born:ws.clk,kind:'scuff'});
         fvWxPuff(ws,qp[0],qp[1],now,11,null,true);
       }
     }
@@ -18138,7 +18092,9 @@ function fvWxStep(ws,acts,S,sc,bt,dtF,now,playIdx){
   if(ws.ripples.length)ws.ripples=ws.ripples.filter(rp=>now-rp.born<rp.dur);
   if(ws.splashes.length)ws.splashes=ws.splashes.filter(sp=>now-sp.born<sp.dur);
   if(ws.puffs.length)ws.puffs=ws.puffs.filter(pf=>now-pf.born<pf.dur);
-  if(ws.prints.length&&ws.prints.length>20)ws.prints=ws.prints.filter(pr=>(now-pr.born)<92000&&(playIdx-pr.pIdx)<=8);
+  /* too many prints: the oldest are not cut off but snowed over quickly, then dropped once they are gone */
+  if(ws.prints.length>FV_PR_MAX){const n=ws.prints.length-FV_PR_MAX;for(let i=0;i<n;i++){const pr=ws.prints[i];if(pr.die==null)pr.die=ws.clk;}}
+  if(ws.prints.length)ws.prints=ws.prints.filter(pr=>fvPrintVis(ws,pr)>0);
 }
 function fvWeather(ctx,W,H,now,k,front,geo){
   const t=now/1000,ws=geo&&geo.ws,px=geo&&geo.px,py=geo&&geo.py,sc2=geo?geo.sc2:7;
@@ -18152,36 +18108,7 @@ function fvWeather(ctx,W,H,now,k,front,geo){
       sg.addColorStop(0,'rgba(162,216,255,.075)');sg.addColorStop(.45,'rgba(120,185,235,.015)');sg.addColorStop(1,'rgba(160,214,255,.055)');
       ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
       if(ws&&px&&py){
-        /* reflective seamless organic puddles locked to yard coordinates */
-        for(let i=0;i<ws.puddles.length;i++){
-          const p=ws.puddles[i],cx=px(p.x),cy=py(p.y),radX=p.rx*sc2,radY=p.ry*sc2;
-          if(cx+radX*1.6<0||cx-radX*1.6>W||cy+radY*1.6<0||cy-radY*1.6>H)continue;
-          ctx.save();ctx.translate(cx,cy);ctx.rotate(p.ang);
-          /* 1) dark wet soaked-grass outer rim */
-          ctx.fillStyle='rgba(4,14,22,.36)';
-          fvPuddlePath(ctx,p,sc2,1.14);ctx.fill();
-          /* 2) seamless sky-reflecting standing water body */
-          const wg=ctx.createLinearGradient(-radX,-radY,radX,radY);
-          wg.addColorStop(0,'rgba(154,212,248,.42)');wg.addColorStop(.52,'rgba(64,126,178,.36)');wg.addColorStop(1,'rgba(24,62,98,.44)');
-          ctx.fillStyle=wg;
-          fvPuddlePath(ctx,p,sc2,1);ctx.fill();
-          /* 3) subtle deeper core + glossy stadium-light specular gleam + crisp water meniscus */
-          ctx.fillStyle='rgba(16,46,78,.22)';
-          fvPuddlePath(ctx,p,sc2,.62);ctx.fill();
-          ctx.fillStyle='rgba(224,245,255,.22)';
-          ctx.beginPath();ctx.ellipse(-radX*.24,-radY*.24,radX*.44,radY*.24,-.15,0,6.283);ctx.fill();
-          ctx.strokeStyle='rgba(202,236,255,.28)';ctx.lineWidth=.85;
-          fvPuddlePath(ctx,p,sc2,.98);ctx.stroke();
-          /* 4) continuous raindrops rippling inside each visible puddle */
-          for(let j=0;j<p.drops.length;j++){
-            const d=p.drops[j],u=(t*d.spd+d.ph)%1;
-            const rx2=(.12+u*.78)*sc2,ry2=rx2*.74;
-            ctx.strokeStyle=`rgba(220,244,255,${((1-u)*.42).toFixed(3)})`;ctx.lineWidth=.9;
-            ctx.beginPath();ctx.ellipse(d.dx*sc2,d.dy*sc2,rx2,ry2,0,0,6.283);ctx.stroke();
-          }
-          ctx.restore();
-        }
-        /* player stomp ripples expanding across puddles/wet turf */
+        /* tackle ripples spreading across the wet turf */
         for(let i=0;i<ws.ripples.length;i++){
           const rp=ws.ripples[i],age=now-rp.born;if(age<0)continue;
           const u=age/rp.dur,e=1-(1-u)*(1-u);
@@ -18194,10 +18121,10 @@ function fvWeather(ctx,W,H,now,k,front,geo){
     }
     /* SNOW BACK PASS: progressive snow blanket, sideline snowbanks, field snowdrifts, and player footprints */
     ctx.globalAlpha=1;
-    const baseAl=geo?(.16+acc*.42):.22;
-    ctx.fillStyle=`rgba(236,245,253,${baseAl.toFixed(3)})`;ctx.fillRect(0,0,W,H);
+    /* the field is covered in white from kickoff and only gets whiter; the yard lines still show faintly through */
+    const baseAl=geo?(.8+acc*.12):.22;
+    ctx.fillStyle=`rgba(240,247,253,${baseAl.toFixed(3)})`;ctx.fillRect(0,0,W,H);
     if(ws&&px&&py){
-      const playIdx=geo.playIdx||0;
       /* 1) growing field snow patches & piled sideline snowbanks */
       for(let i=0;i<ws.drifts.length;i++){
         const d=ws.drifts[i];if(acc<=d.th)continue;
@@ -18223,15 +18150,13 @@ function fvWeather(ctx,W,H,now,k,front,geo){
           ctx.restore();
         }
       }
-      /* 2) persistent player cleat footprints & tackle snow scuffs that gradually snow back over */
+      /* 2) player cleat footprints & tackle scuffs, which the falling snow gradually fills back in */
       const fRx=clamp(sc2*.24,1.5,2.7),fRy=clamp(sc2*.145,.95,1.7);
       const sRx=clamp(sc2*.64,3.4,6.2),sRy=clamp(sc2*.38,2.1,3.7);
       for(let i=0;i<ws.prints.length;i++){
         const pr=ws.prints[i],sx=px(pr.x),sy=py(pr.y);
         if(sx<-12||sx>W+12||sy<-12||sy>H+12)continue;
-        const tFade=clamp(1-(now-pr.born)/78000,0,1);
-        const pFade=clamp(1-Math.max(0,playIdx-pr.pIdx)/7.5,0,1);
-        const vis=Math.min(tFade,pFade)*(.62+.38*acc);
+        const vis=fvPrintVis(ws,pr);
         if(vis<=.03)continue;
         ctx.save();ctx.translate(sx,sy);ctx.rotate(pr.ang);
         if(pr.kind==='scuff'){
@@ -18252,6 +18177,12 @@ function fvWeather(ctx,W,H,now,k,front,geo){
         }
         ctx.restore();
       }
+      /* 3) the line of scrimmage and the first-down line sit under this layer, so the snow would bury them: draw them again on top */
+      const cr=ctx.canvas.getBoundingClientRect(),fl=ctx.canvas.closest('.fld')||document;
+      fl.querySelectorAll('.fl-ln').forEach(el=>{const r=el.getBoundingClientRect();if(!r.height)return;
+        const x=r.left+r.width/2-cr.left,fd=el.classList.contains('fd');if(x<-4||x>W+4)return;
+        ctx.globalAlpha=.92;ctx.fillStyle=fd?'#FFD83A':'#4EA3FF';ctx.fillRect(x-r.width/2,r.top-cr.top,r.width,r.height);});
+      ctx.globalAlpha=1;
     }
     ctx.globalAlpha=1;return;
   }
@@ -18268,19 +18199,19 @@ function fvWeather(ctx,W,H,now,k,front,geo){
     }
     /* far fine flakes */
     ctx.fillStyle='#E4F1FF';
-    for(let i=0;i<44;i++){
+    for(let i=0;i<110;i++){
       const sp=10+fvH(i)*13,x=((fvH(i+99)*W+Math.sin(t*.65+i)*7+t*5)%W+W)%W,y=(fvH(i+7)*H+t*sp)%H;
       ctx.globalAlpha=.26+.24*fvH(i+31);ctx.beginPath();ctx.arc(x,y,.6+.55*fvH(i+53),0,6.283);ctx.fill();
     }
     /* mid-ground drifting flakes (density increases as snow builds up) */
     ctx.fillStyle='#FFFFFF';
-    const nMid=Math.round(44+acc*24);
+    const nMid=Math.round(100+acc*50);
     for(let i=0;i<nMid;i++){
       const sp=17+fvH(i+200)*21,x=((fvH(i+299)*W+Math.sin(t*.95+i*1.3)*11+t*10)%W+W)%W,y=(fvH(i+207)*H+t*sp)%H;
       ctx.globalAlpha=.46+.42*fvH(i+231);ctx.beginPath();ctx.arc(x,y,.95+1.05*fvH(i+253),0,6.283);ctx.fill();
     }
     /* near foreground hero flakes */
-    const nNear=Math.round(14+acc*12);
+    const nNear=Math.round(26+acc*18);
     for(let i=0;i<nNear;i++){
       const sp=30+fvH(i+400)*24,x=((fvH(i+499)*W+Math.sin(t*1.2+i*1.7)*15+t*16)%W+W)%W,y=(fvH(i+407)*H+t*sp)%H;
       const rad=1.7+1.15*fvH(i+453);
@@ -18288,7 +18219,7 @@ function fvWeather(ctx,W,H,now,k,front,geo){
       ctx.globalAlpha=.68+.28*fvH(i+431);ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();
     }
   }else{
-    /* player water splash droplets arcing up from puddles & wet cleats */
+    /* water splash droplets kicked up by wet cleats and tackles */
     if(ws&&px&&py&&ws.splashes.length){
       for(let i=0;i<ws.splashes.length;i++){
         const sp=ws.splashes[i],u=clamp((now-sp.born)/sp.dur,0,1),el=(now-sp.born)/1000;
