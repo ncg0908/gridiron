@@ -512,7 +512,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-skip{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:3;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);color:#FFFFFF;font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px)}
 .lt-hd{text-align:center;margin:8px 0 14px}
 .lt-hd .lg{width:52px;height:52px;margin:0 auto 6px;filter:drop-shadow(0 4px 14px rgba(255,226,122,.35))}.lt-hd .lg svg{width:100%;height:100%}
-.lt-hd small{display:block;font:800 12px var(--display);letter-spacing:.32em;text-transform:uppercase;color:#FFE27A}
+.lt-hd small{display:block;font:800 12px var(--display);letter-spacing:.32em;text-transform:uppercase;color:#FFFFFF}
 .lt-hd h1{margin:2px 0 0;font:900 40px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(180deg,#FFFFFF,#C9D4E6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lt-hd p{margin:6px 0 0;font-size:13.5px;opacity:.75}
 .lt-hd.run .lg{margin-bottom:2px}.lt-hd.run p{display:none}
@@ -548,7 +548,6 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-conf{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}.lt-conf i{position:absolute;top:-20px;will-change:transform}
 .lt-p b{display:flex;flex-wrap:wrap;align-items:center;min-width:0}.lt-p b .nm{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.lt-p b span{flex-basis:100%}
 .lt-p b em.via{font:700 12px var(--display);letter-spacing:.06em;margin-left:6px;font-style:normal;opacity:.8}
-.lt-note{text-align:center;font-size:12.5px;opacity:.7;margin:12px 0 0;line-height:1.4}
 /* ONE SCREEN, NO SCROLLING. The lottery always fits the screen it is on, at every stage: the page is a column the height of the
    screen, the header scales with the screen's height, and the rows share whatever height is left (--rh, measured by lotFit) so all
    of them show, all the way down to the last team, on the smallest phone. Room for the closing line is kept from the start, so
@@ -580,8 +579,6 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 /* the record line sits right under the team name: tight line boxes so the two read as one block, centred in the card */
 .lt-p b{line-height:1.05;row-gap:2px;align-content:center}.lt-p b .nm,.lt-p b em.via{line-height:1.05}.lt-p b span{line-height:1.15;margin-top:-1px}
 .lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));padding:2px 6px}
-#ltEnd{flex:none}.lt-note{margin:clamp(4px,1vh,10px) 0 0;font-size:clamp(11px,1.45vh,12.5px);line-height:1.35}
-.lt-note.wait{visibility:hidden}
 @media (max-height:600px){.lt-hd p{display:none}}
 
 .ch{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#FFFFFF;animation:spfade .45s ease-out}
@@ -3708,6 +3705,24 @@ main:has(>.wb){padding-bottom:0}
 .mu3-wx.wx-snow .wx-fx b:nth-child(7){left:91%;width:2px;height:2px;animation-duration:1.65s;animation-delay:-.95s}
 @keyframes wxSnowFall{0%{transform:translate3d(0,-7px,0);opacity:0}18%{opacity:.95}50%{transform:translate3d(2.6px,8px,0);opacity:.9}84%{opacity:.78}100%{transform:translate3d(-2.2px,23px,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mu3-wx .wx-fx b{animation:none!important;opacity:.45;top:50%}}
+/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week pulses red and blue; Division is split between
+   the two teams' colors, and the line between them shoves back and forth as if the halves were fighting for the middle */
+.mu3-gw,.mu3-dv{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.mu3-gw em,.mu3-dv em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.mu3-gw{padding-left:8px;background:#B3122E;animation:mu3Gw 1.5s ease-in-out infinite}
+.mu3-gw svg{position:relative;z-index:2;width:11px;height:11px;fill:#FFFFFF;stroke:none;flex:none}
+@keyframes mu3Gw{0%,100%{background-color:#C8102E;box-shadow:0 0 0 0 rgba(200,16,46,.55),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
+  25%{transform:scale(1.07)}
+  50%{background-color:#1D4FB8;box-shadow:0 0 12px 2px rgba(29,79,184,.65),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
+  75%{transform:scale(1.07)}}
+.mu3-dv{background:var(--db);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 8px rgba(0,0,0,.4)}
+.mu3-dv::before{content:'';position:absolute;z-index:1;top:-4px;bottom:-4px;left:-30%;width:80%;background:var(--da);transform:translateX(0) skewX(-18deg);box-shadow:1.5px 0 0 rgba(255,255,255,.85);animation:mu3Dv 2.6s ease-in-out infinite}
+@keyframes mu3Dv{0%,100%{transform:translateX(0) skewX(-18deg)}
+  14%{transform:translateX(13%) skewX(-18deg)}22%{transform:translateX(9%) skewX(-18deg)}
+  36%{transform:translateX(-12%) skewX(-18deg)}44%{transform:translateX(-7%) skewX(-18deg)}
+  60%{transform:translateX(16%) skewX(-18deg)}68%{transform:translateX(11%) skewX(-18deg)}
+  84%{transform:translateX(-14%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.mu3-gw,.mu3-dv::before{animation:none!important}}
 .mu3 .btns{margin-top:14px}
 /* story tags: one solid colour per type, grouped by family */
 .pill.t-game-of-the-week{background:#6D28D9!important;color:#FFFFFF!important;box-shadow:none!important}
@@ -9624,7 +9639,7 @@ const moraleOf=p=>clamp(moraleParts(p).reduce((a,x)=>a+x[1],0),-100,100);
 const moraleEnd=p=>p.moS!=null?p.moS:moraleOf(p);
 function morOutlook(p,m){const t=morTier(m).k,ex=p.yrs<=1,pre=ex?'':'Next deal: ';
   const s={loyal:'will re-sign at a discount',happy:'easy to re-sign at a fair price',ok:'will negotiate normally',fr:'leaning to free agency, wants more to stay',out:'will leave in free agency'}[t];
-  return (pre?pre+s:s[0].toUpperCase()+s.slice(1))+(t==='out'&&p.ovr>=78&&p.yrs>0&&!p.req?'. He may ask for a trade.':'.');}
+  return (pre?pre+s:s[0].toUpperCase()+s.slice(1))+(t==='out'&&p.ovr>=78&&p.yrs>0&&!p.req?', may ask for a trade.':'.');}
 function moodEvent(p,v,why){(p.moH=p.moH||[]).unshift([G.relN||0,v,why]);if(p.moH.length>3)p.moH.length=3;}
 /* weekly (and once per offseason phase): events fade, clashes start and end, the room reacts to who comes and goes, the unhappiest ask out */
 function relTick(stage){
@@ -9668,7 +9683,7 @@ const oneLine=(html,cls,fx,k,style)=>`<div class="one-w ${cls||''}"${style?` sty
 function relRowHTML({p,m}){const parts=moraleParts(p).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])),t=morTier(m);
   return `<button class="lr-mr" data-act="player" data-v="${p.id}"><span class="lr-av">${faceSVG(p)}</span><span class="lr-mi"><span class="lr-mt"><b>${fname(p)}</b><small>${p.pos} • ${p.ovr} OVR • ${p.yrs>0?`${p.yrs} yr left`:'expiring'}</small></span>
     <span class="mo2-top"><span class="mo2-t" style="--c:${t.c}">${t.l}</span>${morMeter(m)}<b class="mo2-n" style="color:${t.c}">${morScore(m)}</b></span>
-    <span class="mo2-fs">${parts.slice(0,4).map(morFactor).join('')}</span><span class="mo2-o" style="color:${t.c}">${morOutlook(p,m)}</span></span></button>`;}
+    <span class="mo2-fs">${parts.slice(0,4).map(morFactor).join('')}</span>${(()=>{const o=morOutlook(p,m);return `<span class="one-w mo2-o" style="display:block;color:${t.c}"><span class="one" style="--n:${o.length};--fx:12.5px;--k:2.1">${o}</span></span>`;})()}</span></button>`;}   /* (the outlook stays on one line: its type comes down a little on a narrow phone instead of wrapping) */
 function relationsView(){return cached(()=>{
   const all=roster(G.user).filter(p=>relMatters(p)||p.yrs<=1&&p.ovr>=60).map(p=>({p,m:moraleOf(p)})),neg=all.filter(x=>x.p.yrs<=1&&x.m<=MOR_LO).sort((a,b)=>a.m-b.m),pos=all.filter(x=>x.p.yrs<=1&&x.m>=MOR_HI).sort((a,b)=>b.m-a.m);   /* only deals that end this season: that's when morale decides anything */
   const v=UI.relV==='pos'?'pos':'neg',L=v==='pos'?pos:neg;
@@ -10255,9 +10270,6 @@ function lotOddsView(el){const L=G.lot,n=L.pre.length;
 function lotOwn(orig){const pk=(G.picks||[]).find(p=>p.y===G.year&&p.rd===1&&p.orig===orig);return pk?pk.own:orig;}
 function lotRow(t,k,cls){const L=G.lot,tm=T(t),own=lotOwn(t),ot=T(own),from=L.pre.indexOf(t)+1,mv=from-k;
   return `<div class="lt-p${own===G.user?' me':''}${cls?' '+cls:''}" style="--tc:${ot.color};--tp:${teamPop(ot)}"><span class="k">${k}</span><span class="lg">${logoSVG(ot)}</span><b><i class="nm">${/small/.test(cls||'')?ot.name:ot.city+' '+ot.name}</i>${own!==t?`<em class="via">(via ${tm.abbr})</em>`:''}<span>${tm.w}–${tm.l} · was No. ${from}</span></b><span class="lt-mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲ '+mv:mv<0?'▼ '+(-mv):'—'}</span></div>`;}
-/* the closing line under the draw (known before the draw starts, so its room is kept from the first frame) */
-function lotSub(){const L=G.lot,w=L.ord[0],own=lotOwn(w),wt=T(own),from=L.pre.indexOf(w)+1,od=L.odds[from-1];
-  return `${wt.city} ${wt.name} pick first${own!==w?` (via ${T(w).abbr})`:''} · ${from===1?'kept the top spot':`jumped from No. ${from}`} · ${(od*100).toFixed(1)}% odds. Playoff teams pick ${L.ord.length+1}–${G.teams.length} by how far they went.`;}
 /* every row gets an equal share of the height that is left on this screen (picks 1 to 3 a little more), so the whole board
    always shows: nothing to scroll, on any phone, at any stage of the draw */
 function lotFit(el){if(!el||!el.isConnected||!G.lot)return;const L=G.lot,fill=el.querySelector('.lt-fill'),li=el.querySelector('.lt-list');let rh=null;
@@ -10269,7 +10281,7 @@ function lotFit(el){if(!el||!el.isConnected||!G.lot)return;const L=G.lot,fill=el
 function lotAnnFit(x){const b=x&&x.querySelector('b');if(!b)return;b.style.fontSize='';let fs=parseFloat(getComputedStyle(b).fontSize)||26;
   for(let k=0;k<14&&b.scrollWidth>b.clientWidth+1&&fs>13;k++){fs-=1;b.style.fontSize=fs+'px';}}
 function lotRun(el){lotStop(el);const L=G.lot,n=L.ord.length,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,sp=calm?.5:1;
-  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann" id="ltAnn"><small>&nbsp;</small><b>&nbsp;</b></div><div class="lt-list" id="ltList"></div><div id="ltEnd"><p class="lt-note wait" aria-hidden="true">${lotSub()}</p></div></div>`;lotBtn(el,'skip');lotFit(el);
+  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann" id="ltAnn"><small>&nbsp;</small><b>&nbsp;</b></div><div class="lt-list" id="ltList"></div></div>`;lotBtn(el,'skip');lotFit(el);
   const ann=(a,b)=>{const x=el.querySelector('#ltAnn');x.className='lt-ann';void x.offsetWidth;x.className='lt-ann pop';x.innerHTML=`<small>${a}</small><b>${b}</b>`;lotAnnFit(x);};
   const list=el.querySelector('#ltList');let t=300;
   /* quick at the bottom, slower as the picks climb; the last three get a beat of suspense first */
@@ -10280,14 +10292,11 @@ function lotRun(el){lotStop(el);const L=G.lot,n=L.ord.length,calm=window.matchMe
       if(k<=3||mine)ann('Pick No. '+k,`${ot.city} ${ot.name}${mine?' (you)':''}`);else if(k===n)ann('The draw','Picks '+n+' to 1');});
     t+=gap(k)*sp+(mine&&k>3?700*sp:0);}
   lotAt(el,t-gap(1)*sp+900*sp,()=>lotFinal(el,true,true));}
-function lotFinal(el,party,keep){lotStop(el);const L=G.lot,w=L.ord[0],own=lotOwn(w),wt=T(own);
-  const sub=lotSub();
-  if(keep){const x=el.querySelector('#ltAnn');if(x){x.innerHTML=`<small>First pick</small><b>${wt.city} ${wt.name}${own===G.user?' (you)':''}</b>`;lotAnnFit(x);}
-    const f=el.querySelector('#ltList .lt-p');if(f)f.classList.add('win1');
-    el.querySelector('#ltEnd').innerHTML=`<p class="lt-note">${sub}</p>`;lotFit(el);}
-  else{el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann"><small>First pick</small><b>${wt.city} ${wt.name}${own===G.user?' (you)':''}</b></div>
-    <div class="lt-list">${L.ord.map((t,i)=>lotRow(t,i+1,(i>2?'small':'')+(i===0?' win1':''))).join('')}</div>
-    <div id="ltEnd"><p class="lt-note">${sub}</p></div></div>`;el.scrollTop=0;lotFit(el);lotAnnFit(el.querySelector('.lt-ann'));}
+/* once the draw is over the board speaks for itself: no announcement line above it and no note under it, so the rows get the room */
+function lotFinal(el,party,keep){lotStop(el);const L=G.lot,wt=T(lotOwn(L.ord[0]));
+  if(keep){const x=el.querySelector('#ltAnn');if(x)x.remove();
+    const f=el.querySelector('#ltList .lt-p');if(f)f.classList.add('win1');lotFit(el);}
+  else{el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-list">${L.ord.map((t,i)=>lotRow(t,i+1,(i>2?'small':'')+(i===0?' win1':''))).join('')}</div></div>`;el.scrollTop=0;lotFit(el);}
   lotBtn(el,'done');
   if(party){const b=document.createElement('div');b.className='lt-conf';el.appendChild(b);const cols=[wt.color,teamPop(wt),'#FFE27A','#FFFFFF'],W=innerWidth,H=innerHeight;
     for(let i=0;i<60;i++){const p=document.createElement('i'),s=5+Math.random()*6;p.style.cssText=`left:${Math.random()*W}px;width:${s}px;height:${s*(Math.random()<.4?1:1.8)}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.3?'50%':'1px'}`;b.appendChild(p);
@@ -10590,7 +10599,7 @@ function lastResultCard(){
 }
 
 /* a bubble in the user's team color (the second color when the main one is too dark to read) */
-const tagStyle=t=>{const c=lumOf(t.color)<.11?t.c2:t.color;return `background:${c};color:${lumOf(c)>.42?'#10141A':'#FFFFFF'}`;};
+const tagCol=t=>lumOf(t.color)<.11?t.c2:t.color,tagStyle=t=>{const c=tagCol(t);return `background:${c};color:${lumOf(c)>.42?'#10141A':'#FFFFFF'}`;};
 function muCard(g,eb,btns){
   const t=T(G.user),home=g.h===G.user,o=T(home?g.a:g.h),ur=teamRatings(G.user),or=teamRatings(o.id),po=G.phase==='playoffs',prm=po?null:Object.fromEntries(powerRank().map((x,i)=>[x.id,i+1]));
   const sub=x=>po?`${x.w}–${x.l} · ${ordn(seedNo(x.id))} seed`:`${x.w}–${x.l} · #${prm[x.id]} power`;
@@ -10603,7 +10612,7 @@ function muCard(g,eb,btns){
     <div class="mu3-hd"><span class="mu3-pa"></span><span class="mu3-pb"></span>
       <div class="mu3-top"><span class="mu3-eb">${eb}</span>${G.phase==='regular'&&G.week===DEADLINE-1?`<button class="dl-tag" data-act="deadlineGo">Trade deadline</button>`:''}<button class="odds-btn" data-act="book" data-v="${g.id}">See the odds ›</button></div>
       <div class="mu3-row"><div class="mu3-s">${side(t,ur)}</div>
-      <div class="mu3-mid"><span class="mu3-up">${(()=>{try{return wxTag(wxOf(g));}catch(e){return '';}})()}</span><span class="mu3-vs">${home?'VS':'AT'}</span><span class="mu3-dn">${gotw?`<span class="gw-tag">${gwIc('star')}GOTW</span>`:''}${dv?`<span class="rv-tag" style="${tagStyle(t)}">Division</span>`:''}</span></div>
+      <div class="mu3-mid"><span class="mu3-up">${(()=>{try{return wxTag(wxOf(g));}catch(e){return '';}})()}${gotw?`<span class="mu3-gw">${gwIc('star')}<em>GOTW</em></span>`:''}${dv?`<span class="mu3-dv" style="--da:${tagCol(t)};--db:${tagCol(o)}"><em>Division</em></span>`:''}</span><span class="mu3-vs">${home?'VS':'AT'}</span><span class="mu3-dn"></span></div>
       <button class="mu3-s" data-act="team" data-v="${o.id}">${side(o,or)}</button></div>
     </div>
     ${issueHTML(rosterIssue(false))}
@@ -13439,6 +13448,8 @@ function playerSheet(s){
       :`${tradeOpen()&&tradedNow(p)?tradedNote(p):''}<div class="btns">${extOK(p)?`<button class="btn primary" data-act="extOpen" data-v="${p.id}">Negotiate an extension</button>`:''}${tradeOpen()&&!tradedNow(p)?`<button class="btn" data-act="offer" data-v="${p.id}">Put in a trade offer</button>`:''}${tradeOpen()&&!tradedNow(p)?`<button class="btn" data-act="getOffers" data-v="${p.id}">Get trade offers</button>`:''}<button class="btn" data-act="release" data-v="${p.id}">Release</button></div>`;
   }else if(G.user<0)act='';
   else if(!own&&!fa&&tradeOpen()&&p.yrs>0)act=tradedNow(p)?tradedNote(p):`<div class="btns"><button class="btn primary" data-act="ask" data-v="${p.id}">Trade for him</button></div>`;
+  /* past the deadline the button stays where it was, greyed out, so it is clear why you can't trade for him */
+  else if(!own&&!fa&&p.yrs>0&&(G.phase==='regular'||G.phase==='playoffs'))act=`<div class="btns"><button class="btn" disabled aria-disabled="true">Past the trade deadline</button></div>`;
   else if(fa&&!prospect&&G.phase==='fa'&&G.fae&&G.fae.stage==='offer'){
     const mineO=G.fae.offers.find(o=>o.tid===G.user&&o.pid===p.id),offs=faOffers(p.id).filter(o=>o.tid!==G.user);
     act=`<div class="offer"><div class="card-h" style="margin:0"><span class="eyebrow">Make an offer</span><span class="eyebrow">${offs.length} rival offer${offs.length===1?'':'s'}</span></div>
