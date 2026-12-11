@@ -20,6 +20,7 @@ Saves are kept in the browser's local storage on each device.
 | `logos/special/` | League, conference, All-Star and Honors logos. |
 | `tools/build.py` | Puts the logos into `src/gridiron_base.html` and writes `index.html`. |
 | `tools/cut_logo.py` | Trims a new logo along its white outline: `python3 tools/cut_logo.py in.jpg logos/cut/ABC.webp preview.png`. |
+| `tools/make_icons.py` | Rebuilds the app icons (home screen, browser tab, install) from the league logo in `logos/special/cut/GFL.webp`. |
 | `tools/make_editor_copy.py` | Makes a smaller copy without app-icon images, for editors with upload limits. |
 
 ## Making changes
