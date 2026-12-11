@@ -1,0 +1,1 @@
+(()=>{const B=()=>document.body;window.scrollTo=function(x,y){if(x&&typeof x==='object')B().scrollTo(x);else B().scrollTo(x||0,y||0);};window.scrollBy=function(x,y){if(x&&typeof x==='object')B().scrollBy(x);else B().scrollBy(x||0,y||0);};})();
