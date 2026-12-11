@@ -308,7 +308,6 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .bkg .lose{opacity:.5}
 .bkg .wg-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .bkg .wg-tags .gw-tag{margin:0}
-.wg-dtag{display:inline-flex;align-items:center;font:800 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:var(--ink);background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
 .bkg .s.wg-rec{font-family:var(--body,inherit);font-size:13px;font-weight:600;color:var(--muted)}
 .bkg .wg-ln{grid-column:1/-1;margin-top:4px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .bz-t.asg-wait .bz-lg{opacity:.4;filter:grayscale(1)}
@@ -530,11 +529,6 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 
 /* the board: picks land from the bottom of the lottery up */
 
-.lt-ann{text-align:center;margin:4px 0 12px;min-height:46px}
-.lt-ann small{display:block;font:800 12px var(--display);letter-spacing:.28em;text-transform:uppercase;color:#FFE27A}
-.lt-ann b{display:block;font:900 26px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
-.lt-ann.pop b{animation:ltpop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes ltpop{from{transform:scale(.6);opacity:0}}
 .lt-list{display:flex;flex-direction:column;gap:6px}
 .lt-p{display:grid;grid-template-columns:40px 34px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,var(--tc),rgba(0,0,0,.35) 85%);border:1px solid rgba(255,255,255,.12);animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both;position:relative;overflow:hidden}
 .lt-p .k{font:900 22px var(--display);text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}.lt-p .lg svg{width:100%;height:100%}
@@ -559,7 +553,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-hd small{font-size:clamp(10.5px,1.4vh,12px)}
 .lt-hd h1{font-size:clamp(26px,4.6vh,40px);font-size:clamp(26px,4.6dvh,40px)}
 .lt-hd p{font-size:clamp(11.5px,1.6vh,13.5px);margin-top:clamp(2px,.6vh,6px)}
-.lt-hd.run{margin:0 0 4px}.lt-hd.run .lg{width:clamp(24px,3.8vh,34px);height:clamp(24px,3.8vh,34px)}.lt-hd.run h1{font-size:clamp(19px,2.8vh,24px)}
+.lt-hd.run{margin:0 0 clamp(12px,2.2vh,20px)}.lt-hd.run .lg{width:clamp(24px,3.8vh,34px);height:clamp(24px,3.8vh,34px)}.lt-hd.run h1{font-size:clamp(19px,2.8vh,24px)}
 .lt-fill{flex:1 1 0;min-height:0;overflow:hidden}
 .lt-odds{max-height:100%}
 .lt-cap{padding:clamp(4px,.9vh,8px) 10px clamp(2px,.5vh,4px)}
@@ -567,9 +561,6 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-o .n,.lt-o .pc{font-size:min(13px,calc(var(--rh,34px)*.48))}
 .lt-o .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}
 .lt-o b{font-size:min(14px,calc(var(--rh,34px)*.52))}.lt-o b em{font-size:min(12px,calc(var(--rh,34px)*.44))}
-.lt-ann{flex:none;margin:2px 0 clamp(4px,1vh,10px);min-height:0}
-.lt-ann small{font-size:clamp(10.5px,1.4vh,12px)}
-.lt-ann b{font-size:clamp(19px,3vh,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lt-list{flex:1 1 0;min-height:0;overflow:hidden;gap:calc(var(--rh,34px)*.1)}
 .lt-p{flex:none;box-sizing:border-box;height:calc(var(--rh,34px)*1.4);padding:0 12px;gap:10px}
 .lt-p .k{font-size:min(22px,calc(var(--rh,34px)*.78))}.lt-p .lg{width:min(32px,calc(var(--rh,34px)*1.02));height:min(32px,calc(var(--rh,34px)*1.02))}
@@ -3705,24 +3696,30 @@ main:has(>.wb){padding-bottom:0}
 .mu3-wx.wx-snow .wx-fx b:nth-child(7){left:91%;width:2px;height:2px;animation-duration:1.65s;animation-delay:-.95s}
 @keyframes wxSnowFall{0%{transform:translate3d(0,-7px,0);opacity:0}18%{opacity:.95}50%{transform:translate3d(2.6px,8px,0);opacity:.9}84%{opacity:.78}100%{transform:translate3d(-2.2px,23px,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mu3-wx .wx-fx b{animation:none!important;opacity:.45;top:50%}}
-/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week pulses red and blue; Division is split between
-   the two teams' colors, and the line between them shoves back and forth as if the halves were fighting for the middle */
-.mu3-gw,.mu3-dv{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px;white-space:nowrap}
-.mu3-gw em,.mu3-dv em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
-.mu3-gw{padding-left:8px;background:#B3122E;animation:mu3Gw 1.5s ease-in-out infinite}
+/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week pulses red and blue */
+.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:#B3122E;animation:mu3Gw 1.5s ease-in-out infinite}
+.mu3-gw em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .mu3-gw svg{position:relative;z-index:2;width:11px;height:11px;fill:#FFFFFF;stroke:none;flex:none}
 @keyframes mu3Gw{0%,100%{background-color:#C8102E;box-shadow:0 0 0 0 rgba(200,16,46,.55),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
   25%{transform:scale(1.07)}
   50%{background-color:#1D4FB8;box-shadow:0 0 12px 2px rgba(29,79,184,.65),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
   75%{transform:scale(1.07)}}
-.mu3-dv{background:var(--db);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 2px 8px rgba(0,0,0,.4)}
-.mu3-dv::before{content:'';position:absolute;z-index:1;top:-4px;bottom:-4px;left:-30%;width:80%;background:var(--da);transform:translateX(0) skewX(-18deg);box-shadow:1.5px 0 0 rgba(255,255,255,.85);animation:mu3Dv 2.6s ease-in-out infinite}
-@keyframes mu3Dv{0%,100%{transform:translateX(0) skewX(-18deg)}
-  14%{transform:translateX(13%) skewX(-18deg)}22%{transform:translateX(9%) skewX(-18deg)}
-  36%{transform:translateX(-12%) skewX(-18deg)}44%{transform:translateX(-7%) skewX(-18deg)}
-  60%{transform:translateX(16%) skewX(-18deg)}68%{transform:translateX(11%) skewX(-18deg)}
-  84%{transform:translateX(-14%) skewX(-18deg)}}
-@media (prefers-reduced-motion:reduce){.mu3-gw,.mu3-dv::before{animation:none!important}}
+/* a division game: the division's name, red for the AGC and blue for the NGC, with a shine running through the letters and sparkles twinkling around them */
+.dv-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 11px;white-space:nowrap;background:rgba(8,12,17,.78);box-shadow:inset 0 0 0 1px var(--dl),0 0 10px var(--dg),0 2px 8px rgba(0,0,0,.4)}
+.dv-tag.dv-a{--dc:#FF5566;--dl:rgba(255,85,102,.6);--dg:rgba(255,60,80,.28)}
+.dv-tag.dv-n{--dc:#5FA0FF;--dl:rgba(95,160,255,.6);--dg:rgba(60,130,255,.3)}
+.dv-tag em{position:relative;z-index:2;font-style:normal;color:var(--dc);background:linear-gradient(100deg,var(--dc) 0 38%,#FFFFFF 50%,var(--dc) 62% 100%) 0 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 3px var(--dg));animation:dvShine 2.6s linear infinite}
+@keyframes dvShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+.dv-tag .dv-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+.dv-tag .dv-fx b{position:absolute;width:6px;height:6px;background:#FFFFFF;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px var(--dc));opacity:0;animation:dvSpark 1.9s ease-in-out infinite}
+.dv-tag .dv-fx b:nth-child(1){left:6%;top:12%;animation-delay:0s}
+.dv-tag .dv-fx b:nth-child(2){left:30%;top:58%;width:4px;height:4px;animation-delay:-.7s}
+.dv-tag .dv-fx b:nth-child(3){left:55%;top:8%;width:5px;height:5px;animation-delay:-1.3s}
+.dv-tag .dv-fx b:nth-child(4){left:78%;top:55%;animation-delay:-.35s}
+.dv-tag .dv-fx b:nth-child(5){left:91%;top:14%;width:4px;height:4px;animation-delay:-1s}
+@keyframes dvSpark{0%,60%,100%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1) rotate(45deg)}}
+.bkg .wg-tags>.dv-tag{background:rgba(8,12,17,.78);color:var(--dc)}
+@media (prefers-reduced-motion:reduce){.mu3-gw,.dv-tag em,.dv-tag .dv-fx b{animation:none!important}.dv-tag em{background:none;-webkit-text-fill-color:var(--dc)}}
 .mu3 .btns{margin-top:14px}
 /* story tags: one solid colour per type, grouped by family */
 .pill.t-game-of-the-week{background:#6D28D9!important;color:#FFFFFF!important;box-shadow:none!important}
@@ -3765,6 +3762,11 @@ main:has(>.wb){padding-bottom:0}
 /* draft lottery: only your pick is ringed, in your colour; the winner just gets the bigger row */
 .lt-p.win1{box-shadow:none;animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both}
 .lt-p.me,.lt-p.win1.me{box-shadow:0 0 0 2px var(--tp),0 0 22px color-mix(in srgb,var(--tp) 45%,transparent)}
+.lt-p.lt-slot,.lt-p.win1.lt-slot{animation:none;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);box-shadow:none}
+.lt-p.lt-slot .k{color:rgba(255,255,255,.28);text-shadow:none}
+.lt-p.rev,.lt-p.win1.rev{animation:ltrev .5s ease-out both}
+@keyframes ltrev{from{filter:grayscale(1) brightness(.55);transform:scale(.97)}60%{transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){.lt-p.rev,.lt-p.win1.rev{animation:none}}
 .lt-o.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tpu) 20%,transparent),transparent)}
 .lt-o.me b{color:var(--tpu)}
 .lt-skip{border-color:transparent;background:var(--tu,rgba(0,0,0,.35));color:var(--tui,#FFFFFF)}
@@ -10276,26 +10278,19 @@ function lotFit(el){if(!el||!el.isConnected||!G.lot)return;const L=G.lot,fill=el
   if(fill){const cap=fill.querySelector('.lt-cap'),n=L.pre.length||1;rh=(fill.clientHeight-(cap?cap.offsetHeight:0)-2)/n;}
   else if(li){const n=L.ord.length||1,big=Math.min(3,n);rh=li.clientHeight/((n-big)+1.4*(big-1)+1.7+(n-1)*.1);}
   if(rh==null||!(rh>0))return;rh=Math.max(11,Math.min(38,Math.floor(rh*10)/10));el.style.setProperty('--rh',rh+'px');
-  if(!lotFit.on){lotFit.on=1;window.addEventListener('resize',()=>{const e=$('lot');if(e){lotFit(e);e.querySelectorAll('.lt-ann').forEach(lotAnnFit);}});}}
-/* a long team name in the announcement stays on one line: its type comes down until it fits */
-function lotAnnFit(x){const b=x&&x.querySelector('b');if(!b)return;b.style.fontSize='';let fs=parseFloat(getComputedStyle(b).fontSize)||26;
-  for(let k=0;k<14&&b.scrollWidth>b.clientWidth+1&&fs>13;k++){fs-=1;b.style.fontSize=fs+'px';}}
+  if(!lotFit.on){lotFit.on=1;window.addEventListener('resize',()=>{const e=$('lot');if(e)lotFit(e);});}}
+/* a grey slot for a pick that hasn't been revealed yet (pick 1 already has the winner's taller size, so nothing moves when it fills) */
+function lotSlot(k){return `<div class="lt-p lt-slot${k>3?' small':''}${k===1?' win1':''}"><span class="k">${k}</span><span class="lg"></span><b></b><span class="lt-mv"></span></div>`;}
+/* the draw: the whole board is there from the start in grey, and the picks fill in one at a time from the bottom up, at one even pace */
 function lotRun(el){lotStop(el);const L=G.lot,n=L.ord.length,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,sp=calm?.5:1;
-  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann" id="ltAnn"><small>&nbsp;</small><b>&nbsp;</b></div><div class="lt-list" id="ltList"></div></div>`;lotBtn(el,'skip');lotFit(el);
-  const ann=(a,b)=>{const x=el.querySelector('#ltAnn');x.className='lt-ann';void x.offsetWidth;x.className='lt-ann pop';x.innerHTML=`<small>${a}</small><b>${b}</b>`;lotAnnFit(x);};
-  const list=el.querySelector('#ltList');let t=300;
-  /* quick at the bottom, slower as the picks climb; the last three get a beat of suspense first */
-  const gap=k=>k>12?550:k>8?850:k>5?1250:k>3?1700:2300;
-  for(let k=n;k>=1;k--){const tid=L.ord[k-1],own=lotOwn(tid),ot=T(own),mine=own===G.user;
-    if(k<=3){lotAt(el,t,()=>ann('Pick No. '+k,k===1?'And the first pick goes to…':'The pick goes to…'));t+=(k===1?2200:1500)*sp;}
-    lotAt(el,t,()=>{list.insertAdjacentHTML('afterbegin',lotRow(tid,k,k>3?'small':''));
-      if(k<=3||mine)ann('Pick No. '+k,`${ot.city} ${ot.name}${mine?' (you)':''}`);else if(k===n)ann('The draw','Picks '+n+' to 1');});
-    t+=gap(k)*sp+(mine&&k>3?700*sp:0);}
-  lotAt(el,t-gap(1)*sp+900*sp,()=>lotFinal(el,true,true));}
-/* once the draw is over the board speaks for itself: no announcement line above it and no note under it, so the rows get the room */
+  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-list" id="ltList">${L.ord.map((t,i)=>lotSlot(i+1)).join('')}</div></div>`;lotBtn(el,'skip');lotFit(el);
+  const list=el.querySelector('#ltList'),step=620*sp;let t=600*sp;
+  for(let k=n;k>=1;k--){const tid=L.ord[k-1];
+    lotAt(el,t,()=>{const s=list.children[k-1];if(s)s.outerHTML=lotRow(tid,k,(k>3?'small':'')+(k===1?' win1':'')+' rev');});t+=step;}
+  lotAt(el,t-step+700*sp,()=>lotFinal(el,true,true));}
+/* once the draw is over the board speaks for itself: no note under it, so the rows get the room */
 function lotFinal(el,party,keep){lotStop(el);const L=G.lot,wt=T(lotOwn(L.ord[0]));
-  if(keep){const x=el.querySelector('#ltAnn');if(x)x.remove();
-    const f=el.querySelector('#ltList .lt-p');if(f)f.classList.add('win1');lotFit(el);}
+  if(keep){const f=el.querySelector('#ltList .lt-p');if(f)f.classList.add('win1');lotFit(el);}
   else{el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-list">${L.ord.map((t,i)=>lotRow(t,i+1,(i>2?'small':'')+(i===0?' win1':''))).join('')}</div></div>`;el.scrollTop=0;lotFit(el);}
   lotBtn(el,'done');
   if(party){const b=document.createElement('div');b.className='lt-conf';el.appendChild(b);const cols=[wt.color,teamPop(wt),'#FFE27A','#FFFFFF'],W=innerWidth,H=innerHeight;
@@ -10586,10 +10581,11 @@ function weekGames(){
   const wk=G.sched[G.week]||[];if(G.phase!=='regular'||!wk.length)return `<div class="card"><div class="empty">No games left this regular season.</div></div>`;
   /* order: your game, then your division's games, then the Game of the Week, then everyone else */
   const me=T(G.user),inDiv=tid=>{const t=T(tid);return t.conf===me.conf&&t.div===me.div;},mine=g=>g.h===G.user||g.a===G.user,div=g=>!mine(g)&&(inDiv(g.h)||inDiv(g.a)),rank=g=>mine(g)?0:div(g)?1:isGotw(g)?2:3,L=wk.slice().sort((x,y)=>rank(x)-rank(y));
+  const dvG=g=>{const h=T(g.h),a=T(g.a);return h.conf===a.conf&&h.div===a.div;};   /* (the division tag marks a game between two division rivals, yours included) */
   const row=g=>{let ln='';try{const b=bookOf(g),fav=T(b.sp>=0?g.h:g.a);ln=`${fav.abbr} −${Math.abs(b.sp)} · O/U ${b.tot}`;}catch(e){}
     let wx='';try{wx=wxTag(wxOf(g),'wx-sm');}catch(e){}
     const line=tid=>{const t=T(tid);return `<div class="t">${badge(t,'sm')}${t.city} ${t.name}</div><div class="s wg-rec">${t.w}–${t.l}</div>`;};
-    return `<button class="bkg wg" data-act="book" data-v="${g.id}">${mine(g)||div(g)||isGotw(g)?`<span class="wg-tags">${mine(g)?`<span class="wg-me-tag" style="${tagStyle(me)}">Your game</span>`:''}${div(g)?`<span class="wg-dtag">${divName(me)}</span>`:''}${isGotw(g)?`<span class="gw-tag gw-bk">${gwIc('star')}Game of the Week</span>`:''}</span>`:''}${line(g.a)}${line(g.h)}<div class="wg-ln"><span>${ln}</span>${wx}</div></button>`;};
+    return `<button class="bkg wg" data-act="book" data-v="${g.id}">${mine(g)||dvG(g)||isGotw(g)?`<span class="wg-tags">${mine(g)?`<span class="wg-me-tag" style="${tagStyle(me)}">Your game</span>`:''}${dvG(g)?dvTag(T(g.h)):''}${isGotw(g)?`<span class="gw-tag gw-bk">${gwIc('star')}Game of the Week</span>`:''}</span>`:''}${line(g.a)}${line(g.h)}<div class="wg-ln"><span>${ln}</span>${wx}</div></button>`;};
   return `<div class="card"><div class="board-grid">${L.map(row).join('')}</div></div>`;
 }
 function lastResultCard(){
@@ -10599,7 +10595,9 @@ function lastResultCard(){
 }
 
 /* a bubble in the user's team color (the second color when the main one is too dark to read) */
-const tagCol=t=>lumOf(t.color)<.11?t.c2:t.color,tagStyle=t=>{const c=tagCol(t);return `background:${c};color:${lumOf(c)>.42?'#10141A':'#FFFFFF'}`;};
+const tagStyle=t=>{const c=lumOf(t.color)<.11?t.c2:t.color;return `background:${c};color:${lumOf(c)>.42?'#10141A':'#FFFFFF'}`;};
+/* a division game's tag: the division's name, red (AGC) or blue (NGC), sparkling */
+const dvTag=t=>`<span class="dv-tag ${t.conf?'dv-n':'dv-a'}"><i class="dv-fx" aria-hidden="true">${'<b></b>'.repeat(5)}</i><em>${divName(t)}</em></span>`;
 function muCard(g,eb,btns){
   const t=T(G.user),home=g.h===G.user,o=T(home?g.a:g.h),ur=teamRatings(G.user),or=teamRatings(o.id),po=G.phase==='playoffs',prm=po?null:Object.fromEntries(powerRank().map((x,i)=>[x.id,i+1]));
   const sub=x=>po?`${x.w}–${x.l} · ${ordn(seedNo(x.id))} seed`:`${x.w}–${x.l} · #${prm[x.id]} power`;
@@ -10612,7 +10610,7 @@ function muCard(g,eb,btns){
     <div class="mu3-hd"><span class="mu3-pa"></span><span class="mu3-pb"></span>
       <div class="mu3-top"><span class="mu3-eb">${eb}</span>${G.phase==='regular'&&G.week===DEADLINE-1?`<button class="dl-tag" data-act="deadlineGo">Trade deadline</button>`:''}<button class="odds-btn" data-act="book" data-v="${g.id}">See the odds ›</button></div>
       <div class="mu3-row"><div class="mu3-s">${side(t,ur)}</div>
-      <div class="mu3-mid"><span class="mu3-up">${(()=>{try{return wxTag(wxOf(g));}catch(e){return '';}})()}${gotw?`<span class="mu3-gw">${gwIc('star')}<em>GOTW</em></span>`:''}${dv?`<span class="mu3-dv" style="--da:${tagCol(t)};--db:${tagCol(o)}"><em>Division</em></span>`:''}</span><span class="mu3-vs">${home?'VS':'AT'}</span><span class="mu3-dn"></span></div>
+      <div class="mu3-mid"><span class="mu3-up">${(()=>{try{return wxTag(wxOf(g));}catch(e){return '';}})()}${gotw?`<span class="mu3-gw">${gwIc('star')}<em>GOTW</em></span>`:''}${dv?dvTag(t):''}</span><span class="mu3-vs">${home?'VS':'AT'}</span><span class="mu3-dn"></span></div>
       <button class="mu3-s" data-act="team" data-v="${o.id}">${side(o,or)}</button></div>
     </div>
     ${issueHTML(rosterIssue(false))}
