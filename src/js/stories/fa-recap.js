@@ -38,7 +38,7 @@ function faRecapStory(){
   if(mine&&myRk>=NT-2)H.push(`a rough market for ${cn(meT)}`);
   const h=`Free agency recap: ${Pk(H)}`;
   /* body */
-  L.p(`${Pk([`The market has cleared.`,`The bidding is over.`,`Free agency is done, and the money is spent.`,`The phones have gone quiet.`])} In all, ${res.length} players signed for a combined ${money(tot)} a year. ${a?`The biggest name, ${a.pos} ${fname(anyP(a.pid))} (${a.ovr}), ${why(a,1)} and signed with ${cn(ta)} for ${money(a.amt)} a year over ${plz(a.yrs,'year')}${a.offers.length>1?`, turning down ${nWord(a.offers.length-1)} other offer${a.offers.length===2?'':'s'}`:''}.`:''}${divSteal?` And there was intra-division drama: ${cn(T(divSteal.tid))} poached ${divSteal.pos} ${fname(anyP(divSteal.pid))} straight off ${CONF_S[T(divSteal.tid).conf]} ${DIV_N[T(divSteal.tid).div]} rival ${cn(T(divSteal.from))}.`:''}`);
+  L.p(`${Pk([`The market has cleared.`,`The bidding is over.`,`Free agency is done, and the money is spent.`,`The phones have gone quiet.`])} In all, ${res.length} players signed for a combined ${moneyW(tot)} a year. ${a?`The biggest name, ${posW(a.pos)} ${fname(anyP(a.pid))} (${a.ovr}), ${why(a,1)} and signed with ${cn(ta)} for ${moneyW(a.amt)} a year over ${plzW(a.yrs,'year')}${a.offers.length>1?`, turning down ${nWord(a.offers.length-1)} other offer${a.offers.length===2?'':'s'}`:''}.`:''}${divSteal?` And there was intra-division drama: ${cn(T(divSteal.tid))} poached ${posW(divSteal.pos)} ${fname(anyP(divSteal.pid))} straight off ${CONF_S[T(divSteal.tid).conf]} ${DIV_N[T(divSteal.tid).div]} rival ${cn(T(divSteal.from))}.`:''}`);
   L.b('frtop');
   if(a)L.b('q0');
   const secs=[];
@@ -46,19 +46,19 @@ function faRecapStory(){
     L.p(`${less.length?`${less.slice(0,2).map(x=>`${fname(anyP(x.pid))} left money on the table to join ${cn(T(x.tid))} (he ${why(x,2)})`).join('. ')}. `:''}${homes.length?`${cap1(nWord(homes.length))} player${homes.length===1?'':'s'} rated 72 or better chose to go home${homes[0]?`, led by ${fname(anyP(homes[0].pid))} with ${cn(T(homes[0].tid))}`:''}. `:''}${rings.length?`${cap1(nWord(rings.length))} chose ${rings.length===1?'a contender':'contenders'} over richer deals elsewhere. `:''}${(()=>{const w=whyL.find(z=>z[0]!=='luck'&&z[0]!=='only');return w?`Across the market, the reason that decided the most deals: ${FA_WHY[w[0]][0].toLowerCase()} (${w[1]}).`:'';})()}`);
     L.b('frwhy');});
   secs.push(()=>{L.h(Pk([`Who got better`,`The winners`,`Best offseasons`]));
-    L.p(`${best.slice(0,3).map((x,i)=>{const t=T(x.t);return `${i?'':'At the top: '}${cn(t)} (${x.d>=0?'+':''}${x.d} overall${x.best?`, led by ${fname(anyP(x.best.pid))}`:''})`;}).join('; ')}. ${Pk([`We grade every team on how much its roster improved since the season ended, signings and losses together.`,`The grade is simple: how much better is the roster than it was when the season ended?`])}`);
+    L.p(`${best.slice(0,3).map((x,i)=>{const t=T(x.t);return `${i?'':'At the top: '}${cn(t)} (${x.d>=0?'+':'−'}${Math.abs(x.d)} overall${x.best?`, led by ${fname(anyP(x.best.pid))}`:''})`;}).join('; ')}. ${Pk([`We grade every team on how much its roster improved since the season ended, signings and losses together.`,`The grade is simple: how much better is the roster than it was when the season ended?`])}`);
     L.b(r()<.5?'frbars':'frgrid');L.b('q1');});
   secs.push(()=>{L.h(Pk([`Who got worse`,`The losers`,`Rough offseasons`]));
-    L.p(`${worst.slice(0,3).map(x=>{const t=T(x.t),l=x.lost[0];return `${cn(t)} (${x.d>=0?'+':''}${x.d})${l?` lost ${fname(anyP(l.pid))} to ${cn(T(l.tid))}`:x.n?` signed ${nWord(x.n)} and still slipped`:` barely spent`}`;}).join('; ')}.`);
+    L.p(`${worst.slice(0,3).map(x=>{const t=T(x.t),l=x.lost[0];return `${cn(t)} (${x.d>=0?'+':'−'}${Math.abs(x.d)})${l?` lost ${fname(anyP(l.pid))} to ${cn(T(l.tid))}`:x.n?` signed ${nWord(x.n)} and still slipped`:` barely spent`}`;}).join('; ')}.`);
     L.b('frworst');});
   if(mine)secs.push(()=>{L.h(Pk([`${cn(meT)}`,`Your offseason`,`How ${cn(meT)} did`]));
-    L.p(`${cn(meT)} ${vb(meT,'ranks','rank')} ${ordn(myRk)} of ${NT} (grade ${mine.g}, ${mine.d>=0?'+':''}${mine.d} overall). ${mine.n?`${cn(meT)} signed ${nWord(mine.n)} player${mine.n===1?'':'s'} for ${money(mine.sp)} a year${mine.best?`, the best of them ${fname(anyP(mine.best.pid))} (${mine.best.ovr})`:''}.`:`${cn(meT)} did not sign anyone.`} ${mine.lost.length?`${cn(meT)} lost ${mine.lost.slice(0,2).map(x=>`${fname(anyP(x.pid))} to ${cn(T(x.tid))}`).join(' and ')}.`:''}`);
+    L.p(`${cn(meT)} ${vb(meT,'ranks','rank')} ${ordW(myRk)} of ${NT} (grade ${mine.g}, ${mine.d>=0?'+':'−'}${Math.abs(mine.d)} overall). ${mine.n?`${cn(meT)} signed ${nWord(mine.n)} player${mine.n===1?'':'s'} for ${moneyW(mine.sp)} a year${mine.best?`, the best of them ${fname(anyP(mine.best.pid))} (${mine.best.ovr})`:''}.`:`${cn(meT)} did not sign anyone.`} ${mine.lost.length?`${cn(meT)} lost ${mine.lost.slice(0,2).map(x=>`${fname(anyP(x.pid))} to ${cn(T(x.tid))}`).join(' and ')}.`:''}`);
     L.b('frmine');});
   const tail=[];
   const val=res.filter(x=>x.ovr>=74&&x.pos!=='K'&&x.pos!=='P').map(x=>({x,v:(x.ovr-68)/Math.max(.8,x.amt)})).sort((p,q)=>q.v-p.v).slice(0,3).map(z=>z.x);
   const pricey=res.slice().sort((p,q)=>q.amt*q.yrs-p.amt*p.yrs).slice(0,3);
-  if(val.length)tail.push(()=>{L.h(Pk([`Bargains`,`Best value`,`Money well spent`]));L.p(`${val.map(x=>`${fname(anyP(x.pid))} (${x.pos}, ${x.ovr}) to ${cn(T(x.tid))} for ${money(x.amt)}`).join('; ')}.`);L.b('frval');});
-  if(pricey.length)tail.push(()=>{L.h(Pk([`The biggest checks`,`Big money`,`Top dollar`]));L.p(`${pricey.map(x=>`${cn(T(x.tid))} committed ${money(x.amt*x.yrs)} to ${fname(anyP(x.pid))}`).join('; ')}. ${Pk([`Time will tell who overpaid.`,`Not all of it will age well.`])}`);L.b('frbig');});
+  if(val.length)tail.push(()=>{L.h(Pk([`Bargains`,`Best value`,`Money well spent`]));L.p(`${val.map(x=>`${fname(anyP(x.pid))} (${x.pos}, ${x.ovr}) to ${cn(T(x.tid))} for ${moneyW(x.amt)}`).join('; ')}.`);L.b('frval');});
+  if(pricey.length)tail.push(()=>{L.h(Pk([`The biggest checks`,`Big money`,`Top dollar`]));L.p(`${pricey.map(x=>`${cn(T(x.tid))} committed ${moneyW(x.amt*x.yrs)} to ${fname(anyP(x.pid))}`).join('; ')}. ${Pk([`Time will tell who overpaid.`,`Not all of it will age well.`])}`);L.b('frbig');});
   /* order varies: the motives section moves, and one of the two closers is picked */
   const order=r()<.5?[0,1,2,3]:[1,2,0,3];order.forEach(i=>secs[i]&&secs[i]());
   tail.map(f=>({f,z:r()})).sort((p,q)=>p.z-q.z).slice(0,1).forEach(o=>o.f());
@@ -69,11 +69,11 @@ function faRecapStory(){
     body:L.body,lay:L.lay,quotes,
     fx:{top:top.map(x=>[x.pid,x.tid,x.from,x.amt,x.yrs,x.why||'luck',x.offers.length,x.ovr,x.pos]),rows:rows.map(x=>[x.t,x.d,x.g,x.n,x.best?x.best.pid:null,x.lost[0]?x.lost[0].pid:null]),
       why:whyL,val:val.map(x=>[x.pid,x.tid,x.amt,x.yrs]),big:pricey.map(x=>[x.pid,x.tid,x.amt,x.yrs]),av:Math.floor(r()*3)},
-    facts:[['Signed',res.length],['Spent',money(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordn(myRk):'—']],pid:a?a.pid:null,act:null});
+    facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordW(myRk):'—']],pid:a?a.pid:null,act:null});
 }
 function axFrSign(m,big){const [pid,tid,from,amt,yrs,why,no,ovr,pos]=m,p=anyP(pid),t=G.teams[tid]?T(tid):null,f=from!=null&&G.teams[from]?T(from):null;if(!p||!t)return '';
   return `<button class="fx-card ax-frs${big?' big':''}${tid===G.user?' me':''}" data-act="player" data-v="${pid}" style="--tc:${fxCol(t)}"><span class="ax-frf">${faceSVG(p)}</span>
-    <span class="ax-frm"><small>${pos} · ${ovr} OVR · age ${p.age}</small><b>${fname(p)}</b><span class="ax-frmv">${f?`<i>${logoSVG(f)}</i><em>→</em>`:'<em class="fa0">FA</em><em>→</em>'}<i>${logoSVG(t)}</i><span>${money(amt)} × ${yrs}</span></span>
+    <span class="ax-frm"><small>${pos} · ${ovr} OVR · age ${p.age}</small><b>${fname(p)}</b><span class="ax-frmv">${f?`<i>${logoSVG(f)}</i><em>→</em>`:'<em class="fa0">FA</em><em>→</em>'}<i>${logoSVG(t)}</i><span>${moneyW(amt)} × ${yrs}</span></span>
     <span class="ax-frw w-${why}">${FA_WHY[why][0]}${no>1?` · ${no} offers`:''}</span></span></button>`;}
 function frBlock(x,k){const F=x.fx||{};if(x.k!=='farecap'||!F.rows)return null;
   const row=(m,show)=>{const [tid,d,g,n,bp,lp]=m,t=T(tid),p=show==='lost'?anyP(lp):anyP(bp);return `<button class="fx-pk${tid===G.user?' me':''}" data-act="team" data-v="${tid}">${badge(t,'sm')}<span class="fx-pkt"><b>${cn(t)}</b><small>${d>=0?'+':''}${d} team overall · ${n} signing${n===1?'':'s'}</small>${p?`<small class="ar-note">${show==='lost'?'Lost':'Top signing'}: ${fname(p)} (${p.pos})</small>`:''}</span><span class="ar-g ${axGradeC(g)}">${g}</span></button>`;};
@@ -86,6 +86,6 @@ function frBlock(x,k){const F=x.fx||{};if(x.k!=='farecap'||!F.rows)return null;
   if(k==='frmine'){const m=F.rows.find(z=>z[0]===G.user);if(!m)return '';const mine=F.top.filter(z=>z[1]===G.user);
     return `<div class="fx-card fx-room" style="--tc:${fxCol(T(G.user))}"><div class="fx-eb"><span>${cn(T(G.user))}</span></div><div class="ax-bigg"><span class="ar-g ${axGradeC(m[2])}">${m[2]}</span><small>${m[1]>=0?'+':''}${m[1]} team overall</small></div>${row(m)}${row(m,'lost')}${mine.map(z=>axFrSign(z)).join('')}</div>`;}
   if(k==='frval')return axCard('Best value','Rating per dollar',F.val.map(([pid,tid,amt,yrs])=>axFaRow(pid,T(tid).abbr)).join(''));
-  if(k==='frbig')return axCard('Biggest commitments','Total value',F.big.map(([pid,tid,amt,yrs])=>axFaRow(pid,money(amt*yrs))).join(''));
+  if(k==='frbig')return axCard('Biggest commitments','Total value',F.big.map(([pid,tid,amt,yrs])=>axFaRow(pid,moneyW(amt*yrs))).join(''));
   return null;}
 

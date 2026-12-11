@@ -143,11 +143,11 @@ function seasonRank(p,k){const L=G.players.filter(q=>(q.s[k]||0)>0).sort((a,b)=>
    if he was a backup, it is the next man on the depth chart below him */
 function backupOf(p,tid){tid=tid!=null?tid:p.tid;if(tid==null)return null;const L=roster(tid).filter(q=>q.pos===p.pos&&q.id!==p.id&&!out(q)).sort((a,b)=>b.ovr-a.ovr);
   const st=(POS[p.pos]&&POS[p.pos].start)||1,rk=L.filter(q=>q.ovr>p.ovr).length;return L[Math.max(rk,st-1)]||null;}
-function perfLine(o,pos){const z0=k=>o[k]||0,z=k=>{const v=z0(k);return Math.abs(v)>=1000?v.toLocaleString():v;},b=[];
+function perfLine(o,pos){const z0=k=>o[k]||0,z=k=>{const v=z0(k),a=Math.abs(v)>=1000?Math.abs(v).toLocaleString():Math.abs(v);return v<0?'−'+a:a;},b=[];
   if(z0('att'))b.push(`${z('cmp')}-of-${z('att')}, ${z('pY')} yards${z0('pT')?`, ${z('pT')} TD`:''}${z0('pI')?`, ${z('pI')} INT`:''}`);
   if(z0('car')>=6||z0('rT'))b.push(`${z('car')} carr${z0('car')===1?'y':'ies'} for ${z('rY')} yard${Math.abs(z0('rY'))===1?'':'s'}${z0('rT')?` and ${z('rT')} TD`:''}`);
   if(z0('c')>=3||z0('cT'))b.push(`${z('c')} catch${z0('c')===1?'':'es'} for ${z('cY')} yard${Math.abs(z0('cY'))===1?'':'s'}${z0('cT')?` and ${z('cT')} TD`:''}`);
-  if(z0('sk')||z0('dI'))b.push([z0('sk')?`${z('sk')} sack${z0('sk')>1?'s':''}`:'',z0('dI')?`${z('dI')} INT`:'',z0('tk')?`${z('tk')} tackle${z0('tk')===1?'':'s'}`:''].filter(Boolean).join(', '));
+  if(z0('sk')||z0('dI'))b.push([z0('sk')?`${z('sk')} sack${z0('sk')>1?'s':''}`:'',z0('dI')?`${z('dI')} interception${z0('dI')===1?'':'s'}`:'',z0('tk')?`${z('tk')} tackle${z0('tk')===1?'':'s'}`:''].filter(Boolean).join(', '));
   if(z0('fga'))b.push(`${z('fg')} of ${z('fga')} field goals${z0('xpa')?`, ${z('xpm')} of ${z('xpa')} extra points`:''}`);
   if(!b.length&&z0('tk'))b.push(`${z('tk')} tackle${z0('tk')===1?'':'s'}`);
   return b.join('; ');}

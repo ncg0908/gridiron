@@ -2,6 +2,44 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Stories write correct English themselves
+
+- The story templates now produce correct grammar directly instead of relying on a clean-up pass afterwards. That
+  pass used to rewrite about 1 line in 11 (330 of 3,663 in three seasons); it is now a spacing tidy (stray spaces,
+  doubled full stops, empty brackets) and changes 0 lines of grammar. A second repair pass and the separate
+  "position word" pass were removed too.
+  - Counts agree with their nouns ("1 interception", "two 2028 first-round picks").
+  - Small numbers, ordinals and money read as words in prose ("a two-year deal", "fifth in the power rankings",
+    "$60,000"); tables and cards keep figures.
+  - Positions are full words in running text ("safety Darren Santana", "13 defensive linemen went in the first
+    round", "Only two quarterbacks make more"); headlines and tables keep the short form.
+  - Stat lines in prose read as words ("3,877 yards, 32 touchdowns, 13 interceptions").
+  - Names ending in s take a bare apostrophe everywhere ("Hastings' run").
+  - Teams: a city is singular ("Denver has"), a plural nickname is plural ("LA Comets have", "NY Skyliners get").
+    One small helper decides the verb when the sentence is written, so a story can no longer mix the two.
+- To prove nothing was lost, the old repair passes were run in the background on every story of four seasons in
+  several simulated leagues (about 1,000 stories on the final version): they would no longer change a single line.
+  The few lines they still caught along the way were fixed in the templates (and some of what the old pass did was
+  itself wrong, like "two straight LA Comets win").
+- Fewer stock phrases: lines that came up again and again now have several wordings ("a team built to win now",
+  "more ammunition for the draft", "the best player on the field", "flipped the game with a pick-six").
+  Same league, same seed, three seasons:
+
+  | Season | Repeated phrases (before → after) | Times a repeated phrase appears | Most-repeated phrase |
+  |---|---|---|---|
+  | 1 | 206 → 185 | 820 → 626 | 9 → 6 times |
+  | 2 | 305 → 262 | 1,097 → 881 | 7 → 6 times |
+  | 3 | 279 → 236 | 1,026 → 776 | 8 → 6 times |
+
+  (A repeated phrase is any six-word run, names aside, that turns up in three or more stories in one season.)
+- Story bodies already read as paragraphs: runs of one-line paragraphs only remain in the Game of the Week's
+  labelled fact cards, which are meant to be short.
+- Game results are unchanged: the same seed still plays out exactly as before.
+- The bad-text test now also fails on a position abbreviation in a story's running text, a possessive like
+  "Hastings's", or a plural team name with a singular verb.
+- The only screen that looks different is the home page's news ticker, which now shows the new wording (and,
+  with more wordings to rotate through, sometimes a different story first). Its saved snapshots were updated.
+
 ## Errors are no longer hidden
 
 - The code had 133 places that caught an error and silently ignored it, so a real bug could go unnoticed. Each one

@@ -2,47 +2,13 @@
 const lgAge=()=>(G.history||[]).filter(h=>h.year<G.year).length;   /* completed seasons on record */
 const histP=()=>{const a=lgAge();return a>=5?'in league history':a>=1?`in the league's ${nWord(a+1)}-season history`:'so far in the league\'s first season';};
 const possT=t=>{const n=cn(t);return /s$/.test(n)?n+"'":n+"'s";};
-let TEAM_S_RE=null,TEAM_PL_RE=null,TEAM_IN_RE=null,TEAM_AND_RE=null;
-const PL_VERB={wins:'win',loses:'lose',gets:'get',goes:'go',needs:'need',looks:'look',keeps:'keep',plays:'play',hosts:'host',visits:'visit',leads:'lead',sits:'sit',holds:'hold',comes:'come',makes:'make',takes:'take',owns:'own',opens:'open',
-  finishes:'finish',drops:'drop',moves:'move',stays:'stay',remains:'remain',wants:'want',gives:'give',starts:'start',ends:'end',clinches:'clinch',falls:'fall',climbs:'climb',enters:'enter',heads:'head',travels:'travel',returns:'return',faces:'face',
-  trails:'trail',hits:'hit',snaps:'snap',runs:'run',rolls:'roll',survives:'survive',escapes:'escape',pulls:'pull',puts:'put',picks:'pick',trades:'trade',signs:'sign',adds:'add',lands:'land',sends:'send',cuts:'cut',extends:'extend',scores:'score',allows:'allow',turns:'turn',begins:'begin',becomes:'become',gains:'gain',earns:'earn',locks:'lock',rides:'ride',brings:'bring',lets:'let',says:'say',knows:'know',controls:'control',hangs:'hang',stands:'stand',ranks:'rank',ships:'ship',swings:'swing',jumps:'jump',grabs:'grab',acquires:'acquire',clings:'cling',boasts:'boast',walks:'walk',rallies:'rally',carries:'carry',tries:'try',pushes:'push',reaches:'reach',catches:'catch',watches:'watch',misses:'miss',passes:'pass'};
-function fixTxt(s,lite){if(typeof s!=='string'||!s)return s;let o=s;
-  if(!TEAM_S_RE){const ns=[...new Set(G.teams.flatMap(t=>[t.name,cn(t)]).filter(n=>/s$/.test(n)))].map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));TEAM_S_RE=ns.length?new RegExp(`\\b(${ns.join('|')})'s\\b`,'g'):/$^/;}
-  o=o.replace(TEAM_S_RE,"$1'");
-  if(TEAM_PL_RE==null){const esc=n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),ns=G.teams.filter(t=>cn(t)!==t.city&&/s$/.test(t.name)).map(t=>esc(cn(t))),dn=G.teams.filter(t=>cn(t)!==t.city).map(t=>esc(cn(t)));
-    TEAM_AND_RE=ns.length?new RegExp(`\\b(${ns.join('|')}) ([a-z]+)\\b([^.!?]*?) and (gets|sends|takes|keeps|adds|gives|picks|lands)\\b`,'g'):/$^/;TEAM_PL_RE=ns.length?new RegExp(`\\b(${ns.join('|')}) (is|has|was|does|isn't|hasn't|wasn't|doesn't|${Object.keys(PL_VERB).join('|')})(?![\\w'])`,'g'):/$^/;
-    TEAM_IN_RE=dn.length?new RegExp(`\\b([Ii])n (${dn.join('|')})(?![\\w'])`,'g'):/$^/;}
-  o=o.replace(TEAM_PL_RE,(m,n,v)=>`${n} ${({is:'are',has:'have',was:'were',does:'do',"isn't":"aren't","hasn't":"haven't","wasn't":"weren't","doesn't":"don't"})[v]||PL_VERB[v]||v}`);
-  o=o.replace(TEAM_AND_RE,(m,n,v,mid,v2)=>`${n} ${v}${mid} and ${PL_VERB[v2]||v2}`);
-  o=o.replace(TEAM_IN_RE,(m,i,n)=>`${i==='I'?'With':'with'} the ${n}`);
-  o=o.replace(/\b([Aa]) (?=(?:eight|eleven|eighteen|elite|[aei](?![uw])[a-z]|o(?!ne\b|ne-|nce\b)[a-z]|u(?:p|g|l|n(?!i))[a-z]))/g,'$1n ');
-  o=o.replace(/\b(\d{4,6})(?=(?: (?:passing|rushing|receiving|total|scrimmage))? yards\b)/g,m=>(+m).toLocaleString('en-US'));
-  o=o.replace(/\b(1|one|One) (catch|pass|rush|loss)es\b/g,'$1 $2').replace(/\b(1|one|One) (tackle|reception|completion|rookie|team|player|pick|trade|drive|snap|score|field goal|first down|punt|return|target|hit)s\b/g,'$1 $2');
-  o=o.replace(/(?<![\d.,])\b(1|one|One) losses\b/g,'$1 loss').replace(/(?<![\d.,])\b(1|one|One) (game|season|year|week|win|touchdown|sack|interception|yard|point|title|start|lead|carry|catch|reception|attempt|turnover)s\b/g,'$1 $2').replace(/(?<![\d.,])\b(1|one|One) (carr|catch)ies\b/g,(m,a,b)=>`${a} ${b==='carr'?'carry':'catch'}`);
-  o=o.replace(/\b([Aa]) (8\d*|11|18)(?=[^\d]|$)/g,'$1n $2');
-  /* house style: an before an acronym said with a vowel sound (an AGC game, an MVP), spelled-out draft rounds, small dollar amounts in plain money, a real minus sign */
-  o=o.replace(/\b([Aa]) (?=[AEFHILMNORSX][A-Z]{1,4}\b)/g,'$1n ');
-  o=o.replace(/\b(1st|2nd|3rd|4th|5th|6th|7th)(?=[- ]round)/g,m=>({'1st':'first','2nd':'second','3rd':'third','4th':'fourth','5th':'fifth','6th':'sixth','7th':'seventh'})[m]).replace(/\b(1st|2nd|3rd)-rounder/g,m=>({'1st':'first','2nd':'second','3rd':'third'})[m.slice(0,3)]+'-rounder');
-  o=o.replace(/\ba (\d{4}) (\w+)-round pick and a \1 \2-round pick\b/g,'two $1 $2-round picks');
-  o=o.replace(/\$0\.00M\b/g,'$0').replace(/\$0\.(\d\d)M\b/g,(m,d)=>'$'+(+d*10000).toLocaleString('en-US'));
-  o=o.replace(/(^|[\s(])-(\d+(?:\.\d+)?)(?![\d–-])/g,'$1−$2');
-  {const PWD={QB:'quarterback',RB:'running back',WR:'receiver',TE:'tight end',OL:'offensive lineman',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety',K:'kicker',P:'punter'};
-    o=o.replace(/\b([Tt]he) (QB|RB|WR|TE|OL|DL|LB|CB|S|K|P)(?= (?:out of|was|is|went|at No\.|\d{1,3}(?:st|nd|rd|th)\b))/g,(m,t,p)=>`${t} ${PWD[p]}`).replace(/\b(had|have|has) the (QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (\d)/g,(m,v,p,d)=>`${v} the ${PWD[p]} ${d}`)
-      .replace(/\b([A-Z]?[a-z]+) (QB|RB|WR|TE|OL|DL|LB|CB)s (went|were|are|signed|came)\b/g,(m,n,p,v)=>`${n} ${({QB:'quarterbacks',RB:'running backs',WR:'receivers',TE:'tight ends',OL:'offensive linemen',DL:'defensive linemen',LB:'linebackers',CB:'cornerbacks'})[p]} ${v}`);}
-  if(!lite)o=o.replace(/\b(\d[\d,]*) rec, (\d[\d,]*) yds\b/g,'$1 catches for $2 yards').replace(/\b(\d[\d,]*) (pass |rush |rec )?yds\b/g,(m,n,k)=>`${n} ${k?{'pass ':'passing ','rush ':'rushing ','rec ':'receiving '}[k]:''}yards`).replace(/\b(\d+) INT, (\d+) tackles\b/g,'$1 interceptions, $2 tackles');
-  if(!lite){const PWD2={QB:'quarterback',RB:'running back',WR:'receiver',TE:'tight end',OL:'offensive lineman',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety',K:'kicker',P:'punter'},C2=['zero','one','two','three','four','five','six','seven','eight','nine'];
-    o=o.replace(/\b(\d+) tkl\b/g,'$1 tackles').replace(/\b1-year\b/g,'one-year').replace(/\b1 year at\b/g,'one year at').replace(/\bover ([2-9]) years\b/g,(m,d)=>`over ${C2[+d]} years`).replace(/\bfor ([2-9]) games\b/g,(m,d)=>`for ${C2[+d]} games`)
-      .replace(/-rated (QB|RB|WR|TE|OL|DL|LB|CB|S|K|P)\b/g,(m,p)=>`-rated ${PWD2[p]}`).replace(/\b(Only one|No other|No) (QB|RB|WR|TE|OL|DL|LB|CB|K|P) (makes|earns|is paid)\b/g,(m,a,p,v)=>`${a} ${PWD2[p]} ${v}`);}
-  if(!lite){const OW=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth'],CW=['zero','one','two','three','four','five','six','seven','eight','nine'];
-    o=o.replace(/(?<![(\d.#])\b([1-9])(st|nd|rd|th)\b(?![)\d])(?!-(?:of|for))/g,(m,d)=>OW[+d]);
-    o=o.replace(/\bby as many as ([2-9])\b/g,(m,d)=>`by as many as ${CW[+d]}`).replace(/\b([1-9]) (weeks?|games?) (left|remaining|to spare|to play)\b/g,(m,d,u,w)=>`${CW[+d]} ${u} ${w}`).replace(/\b([2-9])-(year|game|week|season)\b/g,(m,d,u)=>`${CW[+d]}-${u}`).replace(/\bfor ([2-9]) (years|seasons|weeks)\b/g,(m,d,u)=>`for ${CW[+d]} ${u}`);}
-  o=o.replace(/\s+([.,;:!?])/g,'$1').replace(/([.!?])\s*\.(?!\.)/g,'$1').replace(/,\s*\./g,'.').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^\s*[.,;:]\s*/,'').trim();
-  return o;}
-/* in running text (not headlines), a position before a full name reads as a word: "re-signed safety Jermaine Dooley" */
-const POSX_W={QB:'quarterback',RB:'running back',WR:'receiver',TE:'tight end',OL:'offensive lineman',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety',K:'kicker',P:'punter'};
-const posX=s=>typeof s==='string'?s.replace(/(^|[^\w(])(QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (?=[A-Z][a-z'’-]+ [A-Z])/g,(m,b,p)=>b+POSX_W[p]+' '):s;
-function cleanStory(x){if(!x||x._c)return x;try{x.h=fixTxt(x.h);x.dek=posX(fixTxt(x.dek));if(x.body){const bs=x.bs,B=[],S=[];x.body.forEach((b,i)=>{b=posX(fixTxt(b));if(b&&/[A-Za-z0-9]/.test(b)){B.push(b);S.push(bs?bs[i]||'':'');}});x.body=B;if(bs)x.bs=S;}
-  if(x.quotes)x.quotes=x.quotes.filter(q=>q&&q[2]).map(q=>q[3]?[q[0],q[1],fixTxt(q[2]),q[3]]:[q[0],q[1],fixTxt(q[2])]);if(x.facts)x.facts=x.facts.map(f=>[f[0],typeof f[1]==='string'?fixTxt(f[1],1):f[1]]);x._c=1;}catch(e){softErr('fixTxt',e);}return x;}
+/* last-mile tidy on every story line: stray spaces before punctuation, doubled full stops, empty brackets.
+   Grammar (number agreement, a/an, position words, team verbs, spelled-out counts) is written by the templates themselves;
+   the text test suite fails if a slip gets through. */
+function fixTxt(s){if(typeof s!=='string'||!s)return s;
+  return s.replace(/\s+([.,;:!?])/g,'$1').replace(/([.!?])\s*\.(?!\.)/g,'$1').replace(/,\s*\./g,'.').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^\s*[.,;:]\s*/,'').trim();}
+function cleanStory(x){if(!x||x._c)return x;try{x.h=fixTxt(x.h);x.dek=fixTxt(x.dek);if(x.body){const bs=x.bs,B=[],S=[];x.body.forEach((b,i)=>{b=fixTxt(b);if(b&&/[A-Za-z0-9]/.test(b)){B.push(b);S.push(bs?bs[i]||'':'');}});x.body=B;if(bs)x.bs=S;}
+  if(x.quotes)x.quotes=x.quotes.filter(q=>q&&q[2]).map(q=>q[3]?[q[0],q[1],fixTxt(q[2]),q[3]]:[q[0],q[1],fixTxt(q[2])]);if(x.facts)x.facts=x.facts.map(f=>[f[0],typeof f[1]==='string'?fixTxt(f[1]):f[1]]);x._c=1;}catch(e){softErr('fixTxt',e);}return x;}
 /* shared quote pools, added to each story's own lines so the same few don't keep repeating */
 const QB={
  gmRetire:[`I got to do the job I dreamed about for a long time. That's more than most people get.`,`The hardest part is the people. You spend more time with them than your own family.`,`I'll be watching on Sundays like everybody else now. Probably yelling at the TV.`,`I made plenty of mistakes. I hope I made a few more good calls than bad ones.`,`Leave it better than you found it. That was always the goal.`,`I'm proud of the players who came through here. The wins were theirs.`],
@@ -118,12 +84,8 @@ function qpick(r,pool){pool=(pool||[]).filter(Boolean);if(!pool.length)return ''
    (matched on its shape, names and numbers aside, so "X beat Y 24–17" and "A beat B 31–3" count as the same line) */
 const lShape=q=>qHash(q.replace(/\d+/g,'#').replace(/[A-Z][\w'’.-]*/g,'X'));
 function lpick(r,pool){pool=(pool||[]).filter(Boolean);if(!pool.length)return '';const R=G.lRecent||(G.lRecent=[]),av=pool.filter(q=>!R.includes(lShape(q))),c=pickS(r,av.length?av:pool);R.push(lShape(c));if(R.length>600)R.splice(0,R.length-600);return c;}
-/* last-mile copy edit on every story: number agreement, negative rushing, house style for possessives (Skyliners', Adkins'), stray spacing */
-const UNIT1={yards:'yard',games:'game',weeks:'week',sacks:'sack',touchdowns:'touchdown',interceptions:'interception',seasons:'season',points:'point',catches:'catch',receptions:'reception',tackles:'tackle',carries:'carry',years:'year',picks:'pick',wins:'win',losses:'loss',starts:'start',titles:'title',times:'time'};
-function storyFix(t){if(typeof t!=='string')return t;
-  return t.replace(/(^|[^\d.,-])1 (yards|games|weeks|sacks|touchdowns|interceptions|seasons|points|catches|receptions|tackles|carries|years|picks|wins|losses|starts|titles|times)\b/g,(m,a,u)=>a+'1 '+UNIT1[u])
-    .replace(/\b(\d+) carries for -(\d+) yards?/g,(m,n,y)=>`${n} carries for a loss of ${y}`).replace(/\b1 carry for -(\d+) yards?/g,(m,y)=>`1 carry for a loss of ${y}`)
-    .replace(/\b([A-Z][a-zA-Z]+s)'s\b/g,"$1'").replace(/ {2,}/g,' ').replace(/ ([,.;:!?])/g,'$1').replace(/([^.])\.\.(?!\.)/g,'$1.');}
+/* the same spacing tidy at the moment a story is written (fixTxt repeats it when the story is shown) */
+function storyFix(t){return typeof t==='string'?t.replace(/ {2,}/g,' ').replace(/ ([,.;:!?])/g,'$1').replace(/([^.])\.\.(?!\.)/g,'$1.'):t;}
 /* a writer may tag a body line with its section ([tag,text]): the tags are kept beside the text in x.bs, one per line */
 function storyEdit(o){if(!o)return o;['h','dek'].forEach(k=>{if(typeof o[k]==='string')o[k]=storyFix(o[k]);});
   if(Array.isArray(o.body)&&o.body.some(Array.isArray)){const B=o.body.filter(b=>Array.isArray(b)?b[1]:b);o.bs=B.map(b=>Array.isArray(b)?b[0]||'':'');o.body=B.map(b=>Array.isArray(b)?b[1]:b);}

@@ -231,14 +231,14 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
         return {by,lane,dy,s,kRec,rec:recv,snapT:Math.round(snapT*100)/100,reach:Math.round((avg(rush.map(rq))-avg(prot.map(pq)))*10)/10};})();
       if(PB){const b=PB;add(pu,'pbk',1);add(b.by,'pblk',1);type='punt';dur=ri(6,10);
         if(b.kRec){
-          if(b.s>=yl+togo){txt=`${pname(pu)}'s punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}, first down`;down=1;yl=b.s;togo=Math.min(10,100-yl);meta={pb:{by:b.by.id,rec:b.rec.id,k:1,dy:b.dy,lane:b.lane,s:b.s,fd:1}};}
-          else{txt=`${pname(pu)}'s punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}, ${ab(1-pos)} takes over`;meta={pb:{by:b.by.id,rec:b.rec.id,k:1,dy:b.dy,lane:b.lane,s:b.s}};turnover(100-b.s);}}
+          if(b.s>=yl+togo){txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}, first down`;down=1;yl=b.s;togo=Math.min(10,100-yl);meta={pb:{by:b.by.id,rec:b.rec.id,k:1,dy:b.dy,lane:b.lane,s:b.s,fd:1}};}
+          else{txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}, ${ab(1-pos)} takes over`;meta={pb:{by:b.by.id,rec:b.rec.id,k:1,dy:b.dy,lane:b.lane,s:b.s}};turnover(100-b.s);}}
         else{
           /* the defense gets it: a scoop-and-score is likelier the closer it is to the goal line and the faster the man who has it */
           const sp=av(b.rec,'spd')+(av(b.rec,'ret')-55)*.25,pT=clamp((b.s<=12?.52:b.s<=30?.22:.07)+(sp-75)*.004,.02,.7),td=R()<pT;let ret=td?b.s:Math.max(0,Math.min(b.s-1,Math.round(Math.max(0,R()*8-1+(sp-75)*.04))));
           meta={pb:{by:b.by.id,rec:b.rec.id,k:0,dy:b.dy,lane:b.lane,s:b.s,ret,td:td?1:0}};inv.push([b.by,.5]);
-          if(td){txt=`${pname(pu)}'s punt is BLOCKED by ${pname(b.by)} — scooped up by ${pname(b.rec)}`;turnover(100-b.s);retTD={s:pos,p:b.rec,y:b.s,k:'blocked punt'};}
-          else{txt=`${pname(pu)}'s punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}${ret>0?`, returned ${ret}`:''}`;turnover(100-b.s+ret);
+          if(td){txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — scooped up by ${pname(b.rec)}`;turnover(100-b.s);retTD={s:pos,p:b.rec,y:b.s,k:'blocked punt'};}
+          else{txt=`${possN(pname(pu))} punt is BLOCKED by ${pname(b.by)} — recovered by ${pname(b.rec)} at the ${spot(pos,b.s)}${ret>0?`, returned ${ret}`:''}`;turnover(100-b.s+ret);
             const cv2=[...S.OL,S.RB[0],S.TE[0],pu].filter(x=>x&&x.id>=0);if(ret>0&&cv2.length)add(wpick(cv2,cv2.map(x=>Math.pow((av(x,'spd')*.5+av(x,'str')*.5)/65,2))),'tk',1);}}}
       else if(sh){txt=`${pname(pu)} shanks a punt, just ${net} yards`;add(pu,'pnY',Math.min(net,99-yl));turnover(100-Math.min(land,99));}
       else if(land<95&&rt){

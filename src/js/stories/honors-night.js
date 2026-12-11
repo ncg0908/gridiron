@@ -10,7 +10,7 @@ function awardsStory(A){
     const vd=!best||rw>=best.v+.12?'lock':rw>=best.v-.04?'close':best.v-rw>=.12?'robbed':'debate',rep=prevWin(a.k)===w.pid,wp=pm.get(w.pid),isRk=wp&&wp.rk===G.year&&a.k!=='roy';
     const wl=w.n.split(' ').slice(-1)[0];let txt=vd==='lock'?rot('lock',[`A no-doubter. Nobody else was close to ${wl}.`,`The right call, and an easy one: ${wl} by a distance.`,`${wl} won it the way he played all year, without much argument.`,`${wl} had this wrapped up by Thanksgiving.`])
       :vd==='close'?rot('close',[`Deserved, but ${best.c.n} made ${wl} sweat.`,`${wl} wins a photo finish with ${best.c.n}.`,`We would have voted for ${wl} too, though ${best.c.n} deserves a mention.`,`Fair result. ${best.c.n} would have won it most years, but ${wl} was a little better.`])
-      :vd==='robbed'?`We think the voters got this one wrong. ${best.c.n} put up ${best.c.line.replace(/ · /g,', ')} for ${cn(T(best.c.tid))} and walked away empty-handed. Call it a robbery.`
+      :vd==='robbed'?`We think the voters got this one wrong. ${best.c.n} put up ${best.c.prose||best.c.line.replace(/ · /g,', ')} for ${cn(T(best.c.tid))} and walked away empty-handed. Call it a robbery.`
       :`Debatable. ${best.c.n} had a real case, and you will hear about it in ${T(best.c.tid).city} all offseason.`;
     if(rep)txt=`${Pk([`Back-to-back.`,`That is two in a row.`,`He keeps the trophy.`])} ${txt}`;
     if(isRk)txt+=` Doing it as a rookie makes it one of the rare seasons in league history.`;
@@ -39,7 +39,7 @@ function awardsStory(A){
   L.p(robbed.length>1?`That makes ${nWord(robbed.length)} awards we would have voted differently. Expect the debate to rage.`:robbed.length?`One miss on the night. Otherwise, the voters got it right.`:Pk([`A clean sweep for the voters. Every winner earned it.`,`No complaints from this desk. The right names were called all night.`]));
   L.b('hnteams');
   const quotes=[],mvpT=mvpW?T(mvpW.tid):null;
-  quotes.push(mvpW?[mvpW.n,`${mvpW.pos}, ${cn(mvpT)}`,pickS(r,[G.champ===mvpT.id?`An MVP and a ${CUP} in the same year — you dream about nights like this in ${mvpT.city}.`:`I'll enjoy it tonight. Tomorrow I want the ${CUP} back in ${mvpT.city}.`,`This belongs to the whole building in ${mvpT.city}. I just happened to be holding the ball.`,`I've wanted this since I was a kid. Thank my teammates in ${cn(mvpT)} — every single one of them.`])]:['','','']);
+  quotes.push(mvpW?[mvpW.n,`${mvpW.pos}, ${cn(mvpT)}`,pickS(r,[G.champ===mvpT.id?`An MVP and a ${CUP} in the same year — you dream about nights like this in ${mvpT.city}.`:`I'll enjoy it tonight. Tomorrow I want the ${CUP} back in ${mvpT.city}.`,`This belongs to the whole building in ${mvpT.city}. I just happened to be holding the ball.`,`I've wanted this since I was a kid. Thank my teammates ${cn(mvpT)!==mvpT.city?`with the ${cn(mvpT)}`:`in ${mvpT.city}`} — every single one of them.`])]:['','','']);
   if(rb)quotes.push([rb.b.n,`${rb.b.pos}, ${cn(T(rb.b.tid))}`,pickS(r,[`I'll let the tape from ${G.year} speak for itself. ${T(rb.b.tid).city} knows what I did.`,`Congrats to ${rb.w.n.split(' ').slice(-1)[0]}. I'll be back next year, and I'll be louder.`,`I don't vote. I just play. And I played well enough to win ${AWARD_SHORT[rb.a.k]}.`])]);
   return mkStory({k:'awards',tag:'Awards',s:105,h,dek:rb?`Every winner, every finalist, and the voters' biggest miss.`:Pk([`Every winner, every finalist, and whether they truly earned it.`,`The trophies, the finalists and our grades for the voters.`]),
     body:L.body,lay:L.lay,quotes,

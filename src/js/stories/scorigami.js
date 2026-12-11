@@ -49,9 +49,9 @@ function scorStory(g){
   const F=[];
   if(quirks.length)F.push({s:36,g:'how',t:`How do you get to ${hi}–${lo}? Start with ${andList(quirks.slice(0,3))}, the exact football oddities that bend a scoreboard into uncharted territory.`});
   if(nb.length){const [a,b]=nb[0],c=cnt(a+'-'+b);F.push({s:28,t:pickS(r,[`The league has seen ${a}–${b} ${c===1?'once':c===2?'twice':nWord(c)+' times'}. Never ${hi}–${lo}.`,`One point away sits ${a}–${b}, a score that has come up ${c===1?'once':c===2?'twice':nWord(c)+' times'}. ${hi}–${lo} had never happened.`])});}
-  F.push({s:16,t:`It is the ${ordn((S[hi+'-'+lo]||{}).f||n)} unique final score out of ${tot.toLocaleString()} games logged since ${G.scorY||G.recStart}.`});   /* f is its place in line: a later new score the same week does not count */
+  F.push({s:16,t:`It is the ${ordW((S[hi+'-'+lo]||{}).f||n)} unique final score out of ${tot.toLocaleString()} games logged since ${G.scorY||G.recStart}.`});   /* f is its place in line: a later new score the same week does not count */
   if(sameHi>=0)F.push({s:14,t:sameHi===0?`It is also the first time any team has won with exactly ${hi} points.`:`Teams have won with ${hi} points in ${nWord(sameHi)} other way${sameHi===1?'':'s'}, but never by this margin.`});
-  if(thisYr>=2)F.push({s:12,t:`It is the ${ordn(thisYr)} new final score of the ${G.year} season.`});
+  if(thisYr>=2)F.push({s:12,t:`It is the ${ordW(thisYr)} new final score of the ${G.year} season.`});
   else if(thisYr===1)F.push({s:12,t:`It is the first new final score of the ${G.year} season.`});
   if(prev&&prev.y<G.year)F.push({s:18,t:`The last Scorigami came in ${prev.y}${prev.lab?` (${prev.lab})`:''}, when a game ended ${prev.k.replace('-','–')}.`});
   F.push({s:10,g:'how',t:`By quarter, ${cn(W)} scored ${path}.`});

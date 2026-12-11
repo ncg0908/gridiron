@@ -247,7 +247,7 @@ function txView(){
 function txSheet(s){
   const x=(G.tx||[]).find(y=>y.id===s.id);if(!x||x.k!=='trade')return '';
   const pm=new Map(G.players.map(p=>[p.id,p]));
-  const side=(tid,got)=>`<div class="card"><div class="card-h"><span class="tteam">${badge(T(tid))}<h3>${cn(T(tid))} gets</h3></span></div><div class="list">
+  const side=(tid,got)=>`<div class="card"><div class="card-h"><span class="tteam">${badge(T(tid))}<h3>${cn(T(tid))} ${tv(cn(T(tid)),'gets')}</h3></span></div><div class="list">
     ${got.pl.map(q=>{const p=pm.get(q.id);return `<button class="row" ${p?`data-act="player" data-v="${q.id}"`:''} style="grid-template-columns:46px minmax(0,1fr) auto">${p?ph(p):''}<div style="min-width:0"><div class="nm">${q.n}</div><div class="meta">${q.pos} · age ${q.age} at the trade</div></div><span class="ovr ${ovrCls(q.ovr)}">${ovrS(q)}</span></button>`;}).join('')}
     ${got.pk.map(k=>`<div class="row" style="grid-template-columns:46px minmax(0,1fr)"><span class="pkb big">R${k.rd}</span><div class="nm">${k.lbl}</div></div>`).join('')}${!got.pl.length&&!got.pk.length?'<div class="empty">Nothing</div>':''}</div></div>`;
   return `<div class="eyebrow">Trade · ${x.y}${x.ph==='regular'?' · Week '+x.wk:''}</div><h2>${cn(T(x.a))} – ${cn(T(x.b))}</h2>${side(x.a,x.gb)}${side(x.b,x.ga)}`;

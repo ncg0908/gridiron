@@ -121,7 +121,6 @@ const leagueOvr=()=>{const r=G.players.filter(p=>p.tid!=null);return r.length?r.
 const talentDrift=()=>(G.ovrNow??leagueOvr())-(G.ovrBase||64.4)-2.5*clamp((G.year-(G.rlY??G.year))/8,0,1);
 function resetCaches(){
   GIQ_C=null;lgODc=null;PO_ODDS={k:null};DORD={k:null};SMC={k:null};_oxY=null;asgOvrC=null;_gdC=null;_NREF=null;WX_CAP=null;MO_LAST=null;MO_SEEN=null;MOR_CTX.n=-1;
-  TEAM_S_RE=TEAM_PL_RE=TEAM_IN_RE=TEAM_AND_RE=null;
   logoCache.clear();tghC.clear();ATC.clear();GM_LEAN.clear();ORG_LEAN.clear();FV_LU.clear();PCV_SEEN.clear();SEG_LAST.clear();_popC.clear();PBI.clear();_faPr.clear();_faF.clear();faceCache.clear();
   if(FV&&FV.sc){FV.sc.clear();FV.gid=-1;}
 }
