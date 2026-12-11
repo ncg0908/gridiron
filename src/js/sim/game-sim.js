@@ -46,7 +46,8 @@ const ORD=['','1st','2nd','3rd','4th'];
 let SIM_K=.3,SIM_FORM=2.85,SIM_QB=.36,SIM_PR=.3,SIM_MU=.55;
 /* calibration for the attribute systems added later (returns, penalties, reads, pressure, coverage help): each one is centred so a
    league of ordinary players plays to the same averages as before, and only the players' own ratings tilt it */
-let LBCOV0=-1.2,RBPRO0=65.2,KR0=31,PG0=46,PR0=8,PZ0=.104,HUR0=.24,FS0=.0165,OFS0=.013,HLP0=.025,HLR0=.016,DHL0=.0095,DPI0=1.5,UR0=.003;   /* how much rating gaps count on any one play, and each team's game-day swing */
+/* PZ0, the base chance the rush gets home on a dropback: raised from .104 so a team is sacked about 2.4 times a game, as in the pros (it was 1.9) */
+let LBCOV0=-1.2,RBPRO0=65.2,KR0=31,PG0=46,PR0=8,PZ0=.137,HUR0=.24,FS0=.0165,OFS0=.013,HLP0=.025,HLR0=.016,DHL0=.0095,DPI0=1.5,UR0=.003;   /* how much rating gaps count on any one play, and each team's game-day swing */
 const WX_CL={BOS:'c',BUF:'c',CLE:'c',PIT:'c',DET:'c',CHI:'c',GBL:'c',MIN:'c',DEN:'c',NYS:'m',NYE:'m',PHI:'m',BAL:'m',CIN:'m',IND:'m',KCT:'m',WAS:'m',
   ATL:'s',CLT:'s',NAS:'s',DAL:'s',HOU:'s',NOL:'s',MIA:'f',JAX:'f',TBC:'f',PHX:'d',LVH:'d',LAS:'d',LAC:'d',SEA:'p',SFF:'b'};
 /* typical kickoff temperature by climate for September, October, November, December and January */

@@ -24,17 +24,18 @@
     "seasons": 2,
     "seeds": {
      "7": {
-      "results": 1470461246,
-      "full": -787384322
+      "results": 1722202367,
+      "full": -1902435147
      },
      "2024": {
-      "results": 2119680149,
-      "full": -2059290577
+      "results": 1437458827,
+      "full": 2074634292
      }
     }
    },
    "seconds": 60,
-   "title": "Same seed gives the same league"
+   "title": "Same seed gives the same league",
+   "note": "same-seed results updated after the step 7 sack tuning (an intended change to how games play out); all other figures are from the original baseline"
   },
   "boxscore": {
    "pass": true,
