@@ -371,7 +371,7 @@ function renderSheet(){
   const paint=anim=>{const k=svgKey(h);if(anim||panel._s!==s||panel.__k!==k||!panel.firstChild){panel.innerHTML=`<div class="wrap">${h}</div>`;panel.__k=k;}panel._s=s;   /* an unchanged sheet is left alone */
     panel.classList.toggle('bkp',s.type==='book');el.classList.toggle('stay',!anim);el.classList.toggle('keepbg',wasOpen);
     if(anim){panel.classList.remove('out');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';}el.hidden=false;document.body.style.overflow='hidden';};
-  if(!wasOpen){try{const tp=$('top'),hb=tp&&!tp.hidden?Math.round(tp.getBoundingClientRect().bottom):0;el.style.setProperty('--sheetTop',hb+'px');}catch(e){}   /* pages open just under the header, measured as they open */
+  if(!wasOpen){try{const tp=$('top'),hb=tp&&!tp.hidden?Math.round(tp.getBoundingClientRect().bottom):0;el.style.setProperty('--sheetTop',hb+'px');}catch(e){softErr('sheet position',e);}   /* pages open just under the header, measured as they open */
     clearTimeout(sheetSwapT);sheetSwapT=null;panel.classList.remove('out','over');paint(true);panel.scrollTop=0;paintUnder();fitOver();return;}
   if(same){if(!sheetSwapT)paint(false);return;}
   if(back){ /* slide the top sheet away; the one underneath is already showing */

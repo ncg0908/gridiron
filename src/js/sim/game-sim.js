@@ -66,7 +66,7 @@ function wxOf(g){
 const wxTag=(w,cls='')=>{const k=typeof w==='string'?w:(w&&w.k);if(k!=='rain'&&k!=='snow')return '';
   const n=k==='rain'?6:7;return `<span class="mu3-wx wx-${k}${cls?' '+cls:''}"><i class="wx-fx" aria-hidden="true">${'<b></b>'.repeat(n)}</i><em class="wx-txt">${k==='snow'?'Snow':'Rain'}</em></span>`;};
 /* what the weather does to a game: harder to throw (deep most of all), harder to kick, easier to drop the ball, a few more runs */
-function wxFx(g){let w={k:'clear',t:70};try{w=wxOf(g);g.wx=[w.k,w.t];}catch(e){}
+function wxFx(g){let w={k:'clear',t:70};try{w=wxOf(g);g.wx=[w.k,w.t];}catch(e){softErr('wxOf',e);}
   return w.k==='snow'?{cmp:.04,deep:.06,fum:1.3,fg:.05,pp:.05}:w.k==='rain'?{cmp:.025,deep:.04,fum:1.35,fg:.03,pp:.03}:{cmp:0,deep:0,fum:1,fg:0,pp:0};}
 /* normalize weights and cap any one share, handing the excess to the rest (keeps one receiver or tackler from hogging the ball) */
 const capW=(w,cap)=>{let v=w.map(x=>Math.max(0,x));for(let k=0;k<4;k++){const s=v.reduce((a,b)=>a+b,0)||1;v=v.map(x=>x/s);if(v.every(x=>x<=cap+1e-9))break;const over=v.reduce((a,x)=>a+Math.max(0,x-cap),0),free=v.reduce((a,x)=>a+(x<cap?x:0),0)||1;v=v.map(x=>x>=cap?cap:x+over*x/free);}return v;};

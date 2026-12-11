@@ -45,7 +45,7 @@ function fvUnitPl(L,tid,key){const u=FV_UNITOF[key];if(!u)return null;let M=L.un
 const FV_LU=new Map();
 /* a game's lineup at a given play: the men who started it, less anyone hurt earlier in the game (the next man at his position in) */
 /* the healthy men a team had for this game (today's roster outside a game) */
-const fvRos=tid=>{const C=FV.lc;if(C&&C.g&&C.g.dc&&C.g.dc[tid])try{return fvLineup(tid).ros;}catch(e){}return roster(tid).filter(p=>!out(p));};
+const fvRos=tid=>{const C=FV.lc;if(C&&C.g&&C.g.dc&&C.g.dc[tid])try{return fvLineup(tid).ros;}catch(e){softErr('fvLineup',e);}return roster(tid).filter(p=>!out(p));};
 function fvLineupAt(tid,g,i){const D0=g.dc[tid],P=g.plays||[],hurt=[];let nst=null;for(let j=0;j<i&&j<P.length;j++)if(P[j].inj&&P[j].ip!=null){hurt.push(P[j].ip);if(P[j].nst&&P[j].nsT===tid)nst=P[j].nst;}const D=nst?{...D0,st:nst}:D0;
   const k='dc|'+g.id+'|'+tid+'|'+hurt.join(',');let L=FV_LU.get(k);if(L)return L;const H=new Set(hurt),ok=p=>!!p&&!H.has(p.id);
   const ros=D.ros.map(fvPl).filter(ok),st={},used=new Set();
@@ -56,7 +56,7 @@ function fvLineupAt(tid,g,i){const D0=g.dc[tid],P=g.plays||[],hurt=[];let nst=nu
   const dl4=ros.filter(p=>p.pos==='DL'&&!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||st.DL[0];
   const bk={};ros.forEach(p=>{if(!used.has(p.id))(bk[p.pos]=bk[p.pos]||[]).push(p);});Object.values(bk).forEach(l=>l.sort((a,b)=>b.ovr-a.ovr));
   if(FV_LU.size>40)FV_LU.clear();L={st,bench,dl4,bk,ros,used,units:{}};FV_LU.set(k,L);return L;}
-function fvLineup(tid){{const C=FV.lc;if(C&&C.g&&C.g.dc&&C.g.dc[tid])try{return fvLineupAt(tid,C.g,C.i);}catch(e){}}const k=tid+'|'+G.players.length+'|'+(G.year||0)+'|'+(G.week||0)+'|'+(G.phase||'');let L=FV_LU.get(k);if(L)return L;
+function fvLineup(tid){{const C=FV.lc;if(C&&C.g&&C.g.dc&&C.g.dc[tid])try{return fvLineupAt(tid,C.g,C.i);}catch(e){softErr('fvLineupAt',e);}}const k=tid+'|'+G.players.length+'|'+(G.year||0)+'|'+(G.week||0)+'|'+(G.phase||'');let L=FV_LU.get(k);if(L)return L;
   const st=teamRatings(tid).st1,ros=roster(tid).filter(p=>!out(p)),used=new Set(Object.values(st).flat().map(p=>p.id));
   const bench=['LB','S','CB','TE','RB','WR'].flatMap(ps=>ros.filter(p=>p.pos===ps&&!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr));
   const dl4=ros.filter(p=>p.pos==='DL'&&!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0]||st.DL[0];
@@ -95,13 +95,13 @@ function fvScript(g,i,ko,rt=fvRT()){
   const ck=i+':'+(ko===2?2:ko?1:0)+(rt?':rt':'');let S=FV.sc.get(ck);
   if(!S){
     S=fvCast(g,i,ko,rt);
-    try{fvBallSane(S);}catch(e){}
-    try{fvNames(S,g,i,ko);fvOobFinish(S,g,i,ko);}catch(e){}
-    try{fvNoOverrun(S);}catch(e){}
-    try{fvTkClose(S,g,i,ko);}catch(e){}
-    try{fvHitTouch(S);}catch(e){}
-    try{fvNoJump(S);}catch(e){}
-    try{fvStartEase(S);}catch(e){}
+    try{fvBallSane(S);}catch(e){softErr('fvBallSane',e);}
+    try{fvNames(S,g,i,ko);fvOobFinish(S,g,i,ko);}catch(e){softErr('fvNames',e);}
+    try{fvNoOverrun(S);}catch(e){softErr('fvNoOverrun',e);}
+    try{fvTkClose(S,g,i,ko);}catch(e){softErr('fvTkClose',e);}
+    try{fvHitTouch(S);}catch(e){softErr('fvHitTouch',e);}
+    try{fvNoJump(S);}catch(e){softErr('fvNoJump',e);}
+    try{fvStartEase(S);}catch(e){softErr('fvStartEase',e);}
     try{fvImpact(S);}catch(e){console.warn(e);}
     try{fvRushThrough(S);}catch(e){console.warn(e);}
     try{for(let r=0;r<3;r++){S.deOv=0;fvDeOverlap(S,g,i,ko);if(!S.deOv)break;}}catch(e){console.warn(e);}
@@ -661,9 +661,9 @@ function fvStartEase(S){if(!S||!S.act||!(S.dur>0))return S;const R=t=>S.fwd?S.fw
 function fvRunOne(g,i,ko,rt,cast){
   let S=null;FV.cast=cast||null;const lc0=FV.lc;FV.lc={g,i};try{
     if(rt){let B0=null;FV.rtB=true;try{B0=fvBuild(g,i,ko);if(B0){fvThrows(B0,g,i,ko);fvReceivers(B0,g,i,ko);fvRush(B0,g,i,ko);fvManCover(B0,g,i,ko);try{fvHelp(B0,g,i,ko);}catch(e){console.warn(e);}fvCover(B0,g,i,ko);fvFlow(B0,g,i,ko);fvLine(B0,g,i,ko);fvRunBlocks(B0,g,i,ko);fvSpecial(B0,g,i,ko);fvPursue(B0,g,i,ko);fvMoves(B0,g,i,ko);}}catch(e){console.warn(e);B0=null;}FV.rtB=false;S=B0||fvRunOne(g,i,ko,false,cast);try{S=fvWarp(S,g,i,ko);if(B0)fvSmooth(S);if(B0)try{fvContinue(S,g,i,ko);fvSeparate(S);}catch(e){console.warn(e);}fvGuard(S,g,i);if(B0)try{fvLeash(S);fvAlignHits(S);}catch(e){console.warn(e);}if(B0)try{fvPace(S);}catch(e){console.warn(e);}if(B0)try{fvLife(S,g,i,ko);fvEscape(S,g,i,ko);}catch(e){console.warn(e);}if(B0)try{fvRunOn(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvPursuitFix(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvReach(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvTackle(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvBallAware(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvExchange(S);}catch(e){console.warn(e);}if(B0)try{fvNoFlee(S);}catch(e){console.warn(e);}if(B0)try{fvHitClose(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);}catch(e){console.warn(e);}if(B0)try{fvSpeedCap(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);fvSpeedCap(S);}catch(e){console.warn(e);}   /* (the speed solver evens out the linemen's fighting, which can close the gap the first pass made: once more, then the solver again so the small shifts are still a path a man can run) */if(ko!==2)try{fvFlag(S,g,i,ko);}catch(e){console.warn(e);}}catch(e){console.warn(e);}}
-    else{try{S=fvBuild(g,i,ko);}catch(e){S=null;try{console.error('fvBuild failed on play '+i,e);}catch(_){}}if(!S)S={dur:600,act:[],ball:[],fx:[],P0:50,dir:1,by:26.67,ot:0,z0:1,lead:0,bad:1};}
-    if(!ko)try{fvKickFoulPose(S,g,i);}catch(e){}   /* (a kickoff or a try is staged from the play that follows it: that play's principals are not on this field) */
-    if(!cast)try{fvDedupe(S,g,i,ko);if(!ko){fvCvIdentity(S,g,i);fvTkIdentity(S,g,i);fvDedupe(S,g,i);}}catch(e){}
+    else{try{S=fvBuild(g,i,ko);}catch(e){S=null;softErr('fvBuild (play '+i+')',e);}if(!S)S={dur:600,act:[],ball:[],fx:[],P0:50,dir:1,by:26.67,ot:0,z0:1,lead:0,bad:1};}
+    if(!ko)try{fvKickFoulPose(S,g,i);}catch(e){softErr('fvKickFoulPose',e);}   /* (a kickoff or a try is staged from the play that follows it: that play's principals are not on this field) */
+    if(!cast)try{fvDedupe(S,g,i,ko);if(!ko){fvCvIdentity(S,g,i);fvTkIdentity(S,g,i);fvDedupe(S,g,i);}}catch(e){softErr('fvDedupe',e);}
   }finally{FV.cast=null;FV.lc=lc0;}
   return S;
 }
@@ -787,7 +787,7 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
     const tDr0=Math.max(ts+rs(380),Math.min(tR-rs(560),ts+rs(920)));
     if(tR-tDr0>rs(240)){
       const qDr0=fvAt(QB.k,tDr0),qDr1=fvAt(QB.k,tR);
-      try{fvSplice(QB,tDr0,tR,t=>{const f=sm3(clamp((t-tDr0)/Math.max(1,tR-tDr0),0,1));return [qDr0[0]+(qDr1[0]-qDr0[0])*f,clamp(qDr0[1]+(qDr1[1]-qDr0[1])*f,1.5,FV_FW-1.5)];},0,true);}catch(e){}
+      try{fvSplice(QB,tDr0,tR,t=>{const f=sm3(clamp((t-tDr0)/Math.max(1,tR-tDr0),0,1));return [qDr0[0]+(qDr1[0]-qDr0[0])*f,clamp(qDr0[1]+(qDr1[1]-qDr0[1])*f,1.5,FV_FW-1.5)];},0,true);}catch(e){softErr('fvSplice',e);}
     }
   }
   /* on a scramble, the QB starts escaping cleanly slightly BEFORE tR so the winning rusher flushes him out rather than standing next to a stationary QB */
@@ -801,7 +801,7 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
       /* launch the QB cleanly out of the pocket at real burst speed away from the collapsing side BEFORE the rusher arrives */
       const qMid=[qF0[0]+(qAfter[0]-qF0[0])*.45+S.dir*.35,clamp(qF0[1]+scrEs*Math.max(2.3,Math.abs(qAfter[1]-qF0[1])*.6),1.2,FV_FW-1.2)];
       try{fvSplice(QB,tFlush,tAfter,t=>{const f=clamp((t-tFlush)/Math.max(1,tAfter-tFlush),0,1),u1=1-f;
-        return [u1*u1*qF0[0]+2*u1*f*qMid[0]+f*f*qAfter[0],clamp(u1*u1*qF0[1]+2*u1*f*qMid[1]+f*f*qAfter[1],1.2,FV_FW-1.2)];},rs(200),false);}catch(e){}
+        return [u1*u1*qF0[0]+2*u1*f*qMid[0]+f*f*qAfter[0],clamp(u1*u1*qF0[1]+2*u1*f*qMid[1]+f*f*qAfter[1],1.2,FV_FW-1.2)];},rs(200),false);}catch(e){softErr('fvSplice',e);}
     }else qFlushPos=q0.slice();
   }
   const Q=fvAt(QB.k,tR),pocY=fvAt(OL[2].k,ts)[1],refY=isRO?pocY:Q[1];
@@ -1016,14 +1016,14 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
 
   /* splice blitzers & their assigned blockers (with blocker locked directly between blitzer and real QB(t)) */
   bzPlans.forEach(bp=>{
-    try{fvSplice(bp.bzA,ts,tE,bp.pos,400,!hasLateFix(bp.bzA));}catch(e){}
+    try{fvSplice(bp.bzA,ts,tE,bp.pos,400,!hasLateFix(bp.bzA));}catch(e){softErr('fvSplice',e);}
     if(bp.blk){
       try{fvSplice(bp.blk,ts,tR,t=>{
         const z=bp.pos(t),q=fvAt(QB.k,t),u=n2(q[0]-z[0],q[1]-z[1]),e=sm3(clamp((t-ts)/rs(380),0,1));
         const dq=Math.hypot(q[0]-z[0],q[1]-z[1]),fo=Math.min(.86,Math.max(.55,dq*.48));
         const want=[z[0]+u[0]*fo,z[1]+u[1]*fo];
         return [bp.o0[0]+(want[0]-bp.o0[0])*e,clamp(bp.o0[1]+(want[1]-bp.o0[1])*e,.8,FV_FW-.8)];
-      },380,!hasLateFix(bp.blk));}catch(e){}
+      },380,!hasLateFix(bp.blk));}catch(e){softErr('fvSplice',e);}
     }
   });
 
@@ -1031,7 +1031,7 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
   if(chip&&chip.P){const P=chip.P,TE=chip.TE,old=TE.k.slice(),dly=rs(340);
     const contact=t=>{const z=P.finalPos(t),q0=fvAt(old,ts),u=n2(q0[0]-z[0],q0[1]-z[1]);return [z[0]+u[0]*.9,z[1]+u[1]*.9];};
     try{fvSplice(TE,ts,tR,t=>{if(t<=chip.tc1){const f=sm3(clamp((t-ts)/rs(280),0,1)),p0=fvAt(old,ts),c=contact(t);return [p0[0]+(c[0]-p0[0])*f,p0[1]+(c[1]-p0[1])*f];}
-      const ch=contact(chip.tc1),r=fvAt(old,Math.max(ts,t-dly)),f=sm3(clamp((t-chip.tc1)/rs(280),0,1));return [ch[0]+(r[0]-ch[0])*f,ch[1]+(r[1]-ch[1])*f];},rs(280),false);S.chip=1;}catch(e){}}
+      const ch=contact(chip.tc1),r=fvAt(old,Math.max(ts,t-dly)),f=sm3(clamp((t-chip.tc1)/rs(280),0,1));return [ch[0]+(r[0]-ch[0])*f,ch[1]+(r[1]-ch[1])*f];},rs(280),false);S.chip=1;}catch(e){softErr('fvSplice',e);}}
 
   /* center helps on the more dangerous interior rusher when not picking up an interior blitzer */
   if(!centerBusy){const c=OL[2],P=plans.filter(x=>x.j===1||x.j===2).sort((x,y)=>(y.win?1:0)-(x.win?1:0)||y.r(tR)-x.r(tR))[0];
@@ -1068,7 +1068,7 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
         const tSprint=clamp(dS/Math.max(1e-4,vSack*.88),rs(340),tH-ts-rs(110));
         T0=Math.max(ts+rs(100),tH-tSprint);
         zStart=creep;
-        try{fvSplice(skA,ts,T0,t=>{const f=sm3(clamp((t-ts)/Math.max(1,T0-ts),0,1));return [b0[0]+(creep[0]-b0[0])*f,b0[1]+(creep[1]-b0[1])*f];},rs(80),false);}catch(e){}
+        try{fvSplice(skA,ts,T0,t=>{const f=sm3(clamp((t-ts)/Math.max(1,T0-ts),0,1));return [b0[0]+(creep[0]-b0[0])*f,b0[1]+(creep[1]-b0[1])*f];},rs(80),false);}catch(e){softErr('fvSplice',e);}
       }
       const uImp=n2(qHit[0]-zStart[0],qHit[1]-zStart[1]),sd=Math.sign(zStart[1]-qHit[1])||1;
       const pHit=[qHit[0]-uImp[0]*.45,clamp(qHit[1]-uImp[1]*.45,.8,FV_FW-.8)];
@@ -1080,9 +1080,9 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
         if(t<=tH){const f=clamp((t-T0)/Math.max(1,tH-T0),0,1),e=Math.pow(f,1.06);return [zStart[0]+(pHit[0]-zStart[0])*e,clamp(zStart[1]+(pHit[1]-zStart[1])*e,.8,FV_FW-.8)];}
         const f=clamp((t-tH)/Math.max(1,tEnd-tH),0,1),go=f*(2-f)*impDist;
         return [pHit[0]+uImp[0]*go,clamp(pHit[1]+uImp[1]*go,.8,FV_FW-.8)];
-      },rs(180),true);}catch(e){}
-      if(!p.m.sf){const tQEnd=Math.min(S.dur,tH+rs(360));try{fvSplice(QB,tH,tQEnd,t=>{const f=clamp((t-tH)/Math.max(1,tQEnd-tH),0,1),go=f*(2-f)*(impDist*.58);return [qHit[0]+uImp[0]*go,clamp(qHit[1]+uImp[1]*go,1.2,FV_FW-1.2)];},0,true);}catch(e){}}
-      {const P=plans.find(x=>x.d===skA);if(P)try{fvSplice(P.ol,T0,tEnd,t=>{const z=fvAt(skA.k,t),q=fvAt(QB.k,t),u=n2(q[0]-z[0],q[1]-z[1]),e=sm3(clamp((t-T0)/rs(240),0,1)),o=fvAt(P.ol.k,t),want=[z[0]-u[0]*.55-u[1]*.8*sd,z[1]-u[1]*.55+u[0]*.8*sd];return [o[0]+(want[0]-o[0])*e,clamp(o[1]+(want[1]-o[1])*e,.8,FV_FW-.8)];},rs(240),true);}catch(e){}}
+      },rs(180),true);}catch(e){softErr('fvSplice',e);}
+      if(!p.m.sf){const tQEnd=Math.min(S.dur,tH+rs(360));try{fvSplice(QB,tH,tQEnd,t=>{const f=clamp((t-tH)/Math.max(1,tQEnd-tH),0,1),go=f*(2-f)*(impDist*.58);return [qHit[0]+uImp[0]*go,clamp(qHit[1]+uImp[1]*go,1.2,FV_FW-1.2)];},0,true);}catch(e){softErr('fvSplice',e);}}
+      {const P=plans.find(x=>x.d===skA);if(P)try{fvSplice(P.ol,T0,tEnd,t=>{const z=fvAt(skA.k,t),q=fvAt(QB.k,t),u=n2(q[0]-z[0],q[1]-z[1]),e=sm3(clamp((t-T0)/rs(240),0,1)),o=fvAt(P.ol.k,t),want=[z[0]-u[0]*.55-u[1]*.8*sd,z[1]-u[1]*.55+u[0]*.8*sd];return [o[0]+(want[0]-o[0])*e,clamp(o[1]+(want[1]-o[1])*e,.8,FV_FW-.8)];},rs(240),true);}catch(e){softErr('fvSplice',e);}}
     }
   }
 
@@ -1101,12 +1101,12 @@ function fvEscape(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m||!p.m.scr||!/
     const tm=clamp(distEst/Math.max(1e-4,vRush*.82),rs(320),rs(600)),T0=tH-tm;
     const z0=fvAt(oldS,T0),Q0=Qa(T0),side=Math.sign(z0[1]-Q0[1])||(R()<.5?-1:1),sd=side;Tm.s='shed';Tm.tc=Math.round(tH*K);
     const t0=tH-rs(150),t1=tH+rs(380),away=-sd;
-    try{fvSplice(QB,t0,t1,t=>{const q=fvAt(QB.k,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],clamp(q[1]+away*1.15*sm3(f),1.2,FV_FW-1.2)];},0,true);}catch(e){}
+    try{fvSplice(QB,t0,t1,t=>{const q=fvAt(QB.k,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],clamp(q[1]+away*1.15*sm3(f),1.2,FV_FW-1.2)];},0,true);}catch(e){softErr('fvSplice',e);}
     const Qn=t=>fvAt(QB.k,t),Qs0=Qn(T0),a0=Math.atan2((z0[1]-Qs0[1])*sd,(z0[0]-Qs0[0])*sdr),r0=Math.min(9,Math.hypot(z0[0]-Qs0[0],z0[1]-Qs0[1]));
     const off=(ang,r)=>[sdr*Math.cos(ang)*r,sd*Math.sin(ang)*r],rEnd=.72,tEnd=Math.min(S.dur,tH+rs(460));
     const fnA=t=>{const f=clamp((t-T0)/Math.max(1,tH-T0),0,1),q=Qn(t),r=r0+(rEnd-r0)*Math.pow(f,1.08),o=off(a0,r);return [q[0]+o[0],q[1]+o[1]];};
     const pHit=fnA(tH),pPre=fnA(tH-rs(60)),uStum=(()=>{const dx=pHit[0]-pPre[0],dy=pHit[1]-pPre[1],n=Math.hypot(dx,dy)||1;return [dx/n,dy/n];})();
-    try{fvSplice(skA,T0,tEnd,t=>{let z;if(t<=tH)z=fnA(t);else{const f=clamp((t-tH)/Math.max(1,tEnd-tH),0,1),go=f*(2-f)*1.8;z=[pHit[0]+uStum[0]*go,pHit[1]+uStum[1]*go];}return [z[0],clamp(z[1],.8,FV_FW-.8)];},rs(360),false);}catch(e){}
+    try{fvSplice(skA,T0,tEnd,t=>{let z;if(t<=tH)z=fnA(t);else{const f=clamp((t-tH)/Math.max(1,tEnd-tH),0,1),go=f*(2-f)*1.8;z=[pHit[0]+uStum[0]*go,pHit[1]+uStum[1]*go];}return [z[0],clamp(z[1],.8,FV_FW-.8)];},rs(360),false);}catch(e){softErr('fvSplice',e);}
   }
   return S;}
 /* ---- pass defense: the help that is not a man on a man ----
@@ -1127,7 +1127,7 @@ function fvHelp(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||S.bad)return S;const
     for(let t=tA;t<=tB;t+=dt){const w=wantAt(Math.max(ts,t-tau)),dx=w[0]-px,dy=w[1]-py;let wx=dx/rs(380),wy=dy/rs(380);const n=Math.hypot(wx,wy);if(n>vmax){wx*=vmax/n;wy*=vmax/n;}
       let ax=wx-vx,ay=wy-vy;const an=Math.hypot(ax,ay),lim=amx*dt;if(an>lim){ax*=lim/an;ay*=lim/an;}vx+=ax;vy+=ay;px+=vx*dt;py=clamp(py+vy*dt,.8,FV_FW-.8);pts.push([t,px,py]);}
     return t=>{if(!pts.length)return fvAt(a.k,t);const j=clamp(Math.floor((t-tA)/dt),0,pts.length-1),q=pts[j],q2=pts[Math.min(pts.length-1,j+1)],f=clamp((t-q[0])/dt,0,1);return [q[1]+(q2[1]-q[1])*f,q[2]+(q2[2]-q[2])*f];};};
-  const apply=(a,tA,fn)=>{try{fvSplice(a,tA,tB,t=>{const q=fn(t),old=fvAt(a.k,t),e=clamp((t-tA)/rs(300),0,1);return [old[0]+(q[0]-old[0])*e,old[1]+(q[1]-old[1])*e];},rs(350),false);(S.cvd=S.cvd||new Set()).add(a);}catch(e){}};
+  const apply=(a,tA,fn)=>{try{fvSplice(a,tA,tB,t=>{const q=fn(t),old=fvAt(a.k,t),e=clamp((t-tA)/rs(300),0,1);return [old[0]+(q[0]-old[0])*e,old[1]+(q[1]-old[1])*e];},rs(350),false);(S.cvd=S.cvd||new Set()).add(a);}catch(e){softErr('fvSplice',e);}};
   /* safeties */
   const deepest=rcv.map(a=>({a,d:dep(fvAt(a.k,t0))})).sort((x,y)=>y.d-x.d);
   dfs.filter(a=>/^dS/.test(a.key.slice(1))&&a!==near).forEach(a=>{const pl=fvActPl(S,a),z0=fvAt(a.k,ts),side=deepest.filter(r=>r.d>=11&&Math.abs(fvAt(r.a.k,t0)[1]-z0[1])<15).sort((x,y)=>y.d-x.d)[0];
@@ -1745,7 +1745,7 @@ function fvContinue(S,g,i,ko){
         pts.push({t:t+st,x:pos[0],y:pos[1]});}
       const at=t=>{if(t<=pts[0].t)return [pts[0].x,pts[0].y];for(let j=1;j<pts.length;j++)if(t<=pts[j].t){const a0=pts[j-1],b0=pts[j],f=(t-a0.t)/(b0.t-a0.t);return [a0.x+(b0.x-a0.x)*f,a0.y+(b0.y-a0.y)*f];}const l=pts[pts.length-1];return [l.x,l.y];};
       const holdEnd=ht==null&&!hs.some(b=>b.a===a&&b.t0>ua)&&va>=tE-st*2;
-      try{fvSplice(a,ua,va,at,rs(420),holdEnd);}catch(e){}}}
+      try{fvSplice(a,ua,va,at,rs(420),holdEnd);}catch(e){softErr('fvSplice',e);}}}
   return S;}
 /* receivers: a release off the line. A man with a defender up on him at the snap does not just run his route from his stance: he
    jabs to the side the defender is not shading, sized by his release rating. (The routes' own cuts already carry a plant: the
@@ -1757,7 +1757,7 @@ function fvReceivers(S,g,i,ko){
   if(!th){/* a punt: each gunner has a jammer in his face and works free of him */
     for(const a of S.act.filter(x=>/^pG\d/.test(x.key.slice(1)))){const jm=S.act.filter(x=>x.tm!==a.tm&&/^qJ/.test(x.key.slice(1))).sort((x,y)=>{const A=fvAt(a.k,ts),X=fvAt(x.k,ts),Y=fvAt(y.k,ts);return Math.hypot(X[0]-A[0],X[1]-A[1])-Math.hypot(Y[0]-A[0],Y[1]-A[1]);})[0];if(!jm)continue;
       const q0=fvAt(a.k,ts),cq=fvAt(jm.k,ts),pl=fvActPl(S,a),side=-(Math.sign(cq[1]-q0[1])||(R()<.5?1:-1)),amp=clamp(.55+((pl?av(pl,'rls'):70)-70)*.014,.3,1),t0=ts+rs(40),t1=ts+rs(380),kk=a.k.slice();
-      try{fvSplice(a,t0,t1,t=>{const q=fvAt(kk,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],q[1]+side*amp*Math.sin(Math.PI*f)*(1-.2*f)];},rs(200),false);}catch(e){}}
+      try{fvSplice(a,t0,t1,t=>{const q=fvAt(kk,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],q[1]+side*amp*Math.sin(Math.PI*f)*(1-.2*f)];},rs(200),false);}catch(e){softErr('fvSplice',e);}}
     return S;}
   const rcv=S.act.filter(a=>a.tm===S.ot&&/^o(W\d|TE|RB)$/.test(a.key.slice(1))),dfs=S.act.filter(a=>a.tm!==S.ot);
   {const T=p.m&&p.m.tg!=null?rcv.find(a=>a.pl&&a.pl.id===p.m.tg&&!/RB/.test(a.key)):null;
@@ -1772,10 +1772,10 @@ function fvReceivers(S,g,i,ko){
     /* (1) the release */
     const q0=fvAt(a.k,ts);let cov=null,cd=1e9;for(const d of dfs){if(/^(dL|dS)/.test(d.key.slice(1)))continue;const q=fvAt(d.k,ts),dd=Math.hypot(q[0]-q0[0],q[1]-q0[1]);if(dd<cd){cd=dd;cov=d;}}
     if(cov&&cd<2.8&&!/RB/.test(a.key)){const cq=fvAt(cov.k,ts),side=-(Math.sign(cq[1]-q0[1])||(R()<.5?1:-1)),amp=clamp(.5+((pl?av(pl,'rls'):70)-70)*.014,.28,.95)*(cd<1.6?1:.75),t0=ts+rs(50),t1=ts+rs(300);
-      const kk=a.k.slice();try{fvSplice(a,t0,t1,t=>{const q=fvAt(kk,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],q[1]+side*amp*Math.sin(Math.PI*f)*(1-.15*f)];},rs(160),false);}catch(e){}
+      const kk=a.k.slice();try{fvSplice(a,t0,t1,t=>{const q=fvAt(kk,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],q[1]+side*amp*Math.sin(Math.PI*f)*(1-.15*f)];},rs(160),false);}catch(e){softErr('fvSplice',e);}
       /* the press: a corner who jams him at the line (press rating against his release) holds him up for a beat */
       const cpl=fvActPl(S,cov),jam=clamp(((cpl?av(cpl,'prs'):70)-(pl?av(pl,'rls'):70))*.012,0,.45)*(cd<1.8?1:.5);
-      if(jam>.04){const j0=ts+rs(40),j1=ts+rs(560),jk=a.k.slice();try{fvSplice(a,j0,j1,t=>{const f=clamp((t-j0)/(j1-j0),0,1);return fvAt(jk,ts+(t-ts)*(1-jam*(1-f*f)));},rs(260),false);}catch(e){}}}
+      if(jam>.04){const j0=ts+rs(40),j1=ts+rs(560),jk=a.k.slice();try{fvSplice(a,j0,j1,t=>{const f=clamp((t-j0)/(j1-j0),0,1);return fvAt(jk,ts+(t-ts)*(1-jam*(1-f*f)));},rs(260),false);}catch(e){softErr('fvSplice',e);}}}
   }
   return S;}
 /* the run game up front: combination blocks and the second level, and the defense reading and reacting. Where the game has the
@@ -1790,8 +1790,8 @@ function fvRunBlocks(S,g,i,ko){
   const hole=by+(rc.vg||0),tEnd=Math.max(rc.te||0,ts+rs(1100)),pull=new Set(rc.pullers||[]);if(OL.length<5)return S;
   /* the defense reads: linebackers step to the play and flow with it, safeties come down */
   for(const a of LB){if(hit.has(a))continue;const q=fvAt(a.k,ts+rs(200)),t0=ts+rs(180),t1=ts+rs(620),old=a.k.slice(),sg=Math.sign(hole-q[1])||1,lat=Math.min(1.3,Math.abs(hole-q[1])*.25);
-    try{fvSplice(a,t0,t1,t=>{const o=fvAt(old,t),f=clamp((t-t0)/(t1-t0),0,1),e=f*f*(3-2*f);return [o[0]+dir*-.3*e,o[1]+sg*lat*e];},rs(260),false);}catch(e){}}
-  for(const a of SF){if(hit.has(a))continue;const t0=ts+rs(250),t1=ts+rs(700),old=a.k.slice();try{fvSplice(a,t0,t1,t=>{const o=fvAt(old,t),f=clamp((t-t0)/(t1-t0),0,1),e=f*f*(3-2*f);return [o[0]-dir*.9*e,o[1]];},rs(260),false);}catch(e){}}
+    try{fvSplice(a,t0,t1,t=>{const o=fvAt(old,t),f=clamp((t-t0)/(t1-t0),0,1),e=f*f*(3-2*f);return [o[0]+dir*-.3*e,o[1]+sg*lat*e];},rs(260),false);}catch(e){softErr('fvSplice',e);}}
+  for(const a of SF){if(hit.has(a))continue;const t0=ts+rs(250),t1=ts+rs(700),old=a.k.slice();try{fvSplice(a,t0,t1,t=>{const o=fvAt(old,t),f=clamp((t-t0)/(t1-t0),0,1),e=f*f*(3-2*f);return [o[0]-dir*.9*e,o[1]];},rs(260),false);}catch(e){softErr('fvSplice',e);}}
   /* receivers block: the man on the play side stalks the corner, getting into him and driving him off the edge; the man on the
      far side cracks back on the nearest linebacker or safety coming down. The runner's lane is what the pair works to keep open */
   {const car=B.filter(b=>b.k==='h'&&b.a&&b.t1-b.t0>rs(300)).map(b=>b.a).find(a=>a.tm===S.ot&&!/^oQB/.test(a.key.slice(1)))||null;
@@ -2333,7 +2333,7 @@ function fvSeparateLocal(S){
   const W=10;A.forEach((a,m)=>{let k0=-1,k1=-1;for(let k=0;k<n;k++)if(D[m][k][0]||D[m][k][1]){if(k0<0)k0=k;k1=k;}if(k0<0)return;
     const a0=Math.max(0,k0-W),a1=Math.min(n-1,k1+W),smC=new Array(n),sm=k=>smC[k]||(smC[k]=sm0(k)),sm0=k=>{let bx=0,by=0,bm=0;for(let j=Math.max(0,k-W);j<=Math.min(n-1,k+W);j++){const w=1-Math.abs(j-k)/(W+1),x=D[m][j][0]*w,y=D[m][j][1]*w,mm=Math.hypot(x,y);if(mm>bm){bm=mm;bx=x;by=y;}}return [bx,by];};
     const old=a.k.slice(),fn=t=>{const f=t/st,k=Math.floor(f),u=f-k,o0=sm(clamp(k,0,n-1)),o1=sm(clamp(k+1,0,n-1)),q=fvAt(old,t),pf=pinF(a,t);return [q[0]+(o0[0]+(o1[0]-o0[0])*u)*pf,clamp(q[1]+(o0[1]+(o1[1]-o0[1])*u)*pf,.8,FV_FW-.8)];};
-    try{fvSplice(a,a0*st,Math.min(S.dur,a1*st),fn,60,false);}catch(e){}});
+    try{fvSplice(a,a0*st,Math.min(S.dur,a1*st),fn,60,false);}catch(e){softErr('fvSplice',e);}});
   return S;}
 
 /* PURSUIT AS FOOTBALL. The game says where the run ends and who is credited with the stop; the field has to make that believable.
@@ -2398,7 +2398,7 @@ function fvPursuitFix(S,g,i){
         let ax=(wx-vx)/dtm,ay=(wy-vy)/dtm;const an=Math.hypot(ax,ay);if(an>am*(t<downUntil?2.5:1)){ax*=am*(t<downUntil?2.5:1)/an;ay*=am*(t<downUntil?2.5:1)/an;}vx+=ax*dtm;vy+=ay*dtm;px+=vx*dtm;py+=vy*dtm;}
       const fn=t=>{const f=(t-tS)/dtm,k=clamp(Math.floor(f),0,tab.length-2),u=clamp(f-k,0,1);return [tab[k][0]+(tab[k+1][0]-tab[k][0])*u,clamp(tab[k][1]+(tab[k+1][1]-tab[k][1])*u,.8,FV_FW-.8)];};
       return {fn,tab,tS,tStop,missT};};
-    const apply=(a,r)=>{try{fvSplice(a,r.tS,r.tStop,r.fn,0,true);}catch(e){}};
+    const apply=(a,r)=>{try{fvSplice(a,r.tS,r.tStop,r.fn,0,true);}catch(e){softErr('fvSplice',e);}};
     const react=a=>sg.t0+rs(clamp((fvRead(fvActPl(S,a))-.1)*1000,60,300));
     /* 1. the men who were running away from him are run as pursuers; a man the runner passes gets his chance and misses */
     const redone=new Set();
@@ -2424,11 +2424,11 @@ function fvPursuitFix(S,g,i){
                 const off=dist(fvAt(a.k,tc),cEnd);if(!pick||off<pick.off)pick={a,ta,p0,off,swap:pass===0};}
               if(pick)break;}
             if(pick){const A=pick.a,dE=dist(pick.p0,cEnd),u=dE>1e-6?[(cEnd[0]-pick.p0[0])/dE,(cEnd[1]-pick.p0[1])/dE]:[0,0],tg=[cEnd[0]-u[0]*.72,cEnd[1]-u[1]*.72];
-              try{fvSplice(A,pick.ta,tc,t=>{const f=clamp((t-pick.ta)/Math.max(1,tc-pick.ta),0,1),e=f*f*(3-2*f)*.25+f*.75;return [pick.p0[0]+(tg[0]-pick.p0[0])*e,pick.p0[1]+(tg[1]-pick.p0[1])*e];},rs(240),false);}catch(e){}
+              try{fvSplice(A,pick.ta,tc,t=>{const f=clamp((t-pick.ta)/Math.max(1,tc-pick.ta),0,1),e=f*f*(3-2*f)*.25+f*.75;return [pick.p0[0]+(tg[0]-pick.p0[0])*e,pick.p0[1]+(tg[1]-pick.p0[1])*e];},rs(240),false);}catch(e){softErr('fvSplice',e);}
               if(A!==T2&&pick.swap){const pl2=fvActPl(S,T2),pA=fvActPl(S,A);fvRename(S,T2,pA);fvRename(S,A,pl2);fvTraded(S,T2,A);}
               hit.a=A;T2=A;}}}
         /* the last stretch: he closes cleanly into contact without ever slowing the runner */
-        const gap0=dist(fvAt(T2.k,tc),fvAt(car.k,tc)),top2=fvTop(fvActPl(S,T2)),t0=Math.max(best.r.tS||sg.t0,tc-Math.max(rs(1050),gap0/(top2*.35*K/1000))),old=T2.k.slice();try{fvSplice(T2,t0,tc,t=>{const o=fvAt(old,t),c=fvAt(car.k,t),f=sm(clamp((t-t0)/Math.max(1,tc-t0),0,1)),dx=o[0]-c[0],dy=o[1]-c[1],dd=Math.hypot(dx,dy)||1,tg=[c[0]+dx/dd*.72,c[1]+dy/dd*.72];return [o[0]+(tg[0]-o[0])*f,o[1]+(tg[1]-o[1])*f];},rs(280),false);}catch(e){}
+        const gap0=dist(fvAt(T2.k,tc),fvAt(car.k,tc)),top2=fvTop(fvActPl(S,T2)),t0=Math.max(best.r.tS||sg.t0,tc-Math.max(rs(1050),gap0/(top2*.35*K/1000))),old=T2.k.slice();try{fvSplice(T2,t0,tc,t=>{const o=fvAt(old,t),c=fvAt(car.k,t),f=sm(clamp((t-t0)/Math.max(1,tc-t0),0,1)),dx=o[0]-c[0],dy=o[1]-c[1],dd=Math.hypot(dx,dy)||1,tg=[c[0]+dx/dd*.72,c[1]+dy/dd*.72];return [o[0]+(tg[0]-o[0])*f,o[1]+(tg[1]-o[1])*f];},rs(280),false);}catch(e){softErr('fvSplice',e);}
         if(T2!==T){const eng=engagedOf(T,tA,tEnd);if(!eng)apply(T,simulate(T,react(T),tEnd,true,true));}}}
   }
   return S;}
@@ -2478,7 +2478,7 @@ function fvReach(S,g,i){
     if(f2){f2.a=T;   /* the man who was at the stop anyway takes the first hit; the one who could not be there takes his later one, or none if he cannot reach that either */
       if(demand(T,f2.t)>.97){const k=hx.indexOf(f2);if(k>=0)hx.splice(k,1);}}
     else{const p0=best.p0,to=[spot[0],spot[1]];
-      try{fvSplice(D,ta,tc,t=>{const u=clamp((t-ta)/(tc-ta),0,1),e=u*u*(3-2*u)*.35+u*.65;return [p0[0]+(to[0]-p0[0])*e,p0[1]+(to[1]-p0[1])*e];},rs(260),false);}catch(e){}}
+      try{fvSplice(D,ta,tc,t=>{const u=clamp((t-ta)/(tc-ta),0,1),e=u*u*(3-2*u)*.35+u*.65;return [p0[0]+(to[0]-p0[0])*e,p0[1]+(to[1]-p0[1])*e];},rs(260),false);}catch(e){softErr('fvSplice',e);}}
     }
   return S;}
 /* a path sampled at j*st for j<n, in one pass (the same Hermite curve fvAt draws, without searching the keys for every sample) */
@@ -2546,7 +2546,7 @@ function fvHitClose(S){
   for(const f of S.fx||[]){if(!f.a)continue;const sg=hs.filter(s=>s.a.tm!==f.a.tm&&s.t0<=f.t+rs(300)&&f.t<=s.t1+rs(300)).pop();if(!sg)continue;const c0=sg.a;
     const q=fvAt(f.a.k,f.t),c=fvAt(c0.k,f.t),d=Math.hypot(q[0]-c[0],q[1]-c[1]);if(d<=1.3)continue;
     const top=fvTop(fvActPl(S,f.a)),win=Math.max(rs(700),(d-.75)/(top*.35*K/1000)),t0=Math.max(0,f.t-win),old=f.a.k.slice(),cold=c0.k.slice();
-    try{fvSplice(f.a,t0,f.t,t=>{const o=fvAt(old,t),cc=fvAt(cold,t),w=sm(clamp((t-t0)/(f.t-t0),0,1)),dx=o[0]-cc[0],dy=o[1]-cc[1],dd=Math.hypot(dx,dy)||1,tg=[cc[0]+dx/dd*.75,cc[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},rs(300),false);}catch(e){}}
+    try{fvSplice(f.a,t0,f.t,t=>{const o=fvAt(old,t),cc=fvAt(cold,t),w=sm(clamp((t-t0)/(f.t-t0),0,1)),dx=o[0]-cc[0],dy=o[1]-cc[1],dd=Math.hypot(dx,dy)||1,tg=[cc[0]+dx/dd*.75,cc[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},rs(300),false);}catch(e){softErr('fvSplice',e);}}
   return S;}
 
 /* A ball in the air is a thing a defender can get a hand on. The play engine decides who makes the play (an interception, a
@@ -2566,7 +2566,7 @@ function fvBallAware(S,g,i){
         if(d0){if(d0!==named&&named&&p.m.cv!=null){const pn=fvActPl(S,named),pd=fvActPl(S,d0);if(pn&&pd){fvRename(S,d0,pn);fvRename(S,named,pd);fvTraded(S,d0,named);}}
         const q1=fvAt(d0.k,th.t1),gap=dist(q1,E0);
         if(gap>1.0){const old=d0.k.slice(),tg=[E0[0]+((q1[0]-E0[0])/(gap||1))*.55,E0[1]+((q1[1]-E0[1])/(gap||1))*.55],q1o=fvAt(old,th.t1);let sh=[tg[0]-q1o[0],tg[1]-q1o[1]];{const ml=Math.hypot(sh[0],sh[1]),lim=fvTop(fvActPl(S,d0))*.7*(th.t1-tA)*K/1000;if(ml>lim&&ml>0)sh=[sh[0]*lim/ml,sh[1]*lim/ml];}   /* (about 0.9 of his top speed at the fastest point of the closing) */
-          try{fvSplice(d0,Math.max(0,tA-120),th.t1,t=>{const o=fvAt(old,t),f=clamp((t-tA)/(th.t1-tA),0,1),e=.5*f*f*(3-2*f)+.5*f;return [o[0]+sh[0]*e,o[1]+sh[1]*e];},rs(1100),false);}catch(e){}}
+          try{fvSplice(d0,Math.max(0,tA-120),th.t1,t=>{const o=fvAt(old,t),f=clamp((t-tA)/(th.t1-tA),0,1),e=.5*f*f*(3-2*f)+.5*f;return [o[0]+sh[0]*e,o[1]+sh[1]*e];},rs(1100),false);}catch(e){softErr('fvSplice',e);}}
         if(!S.mv.some(m=>m.kind==='lift'&&m.a===d0&&Math.abs(m.t1-th.t1)<rs(400)))S.mv.push({kind:'lift',a:d0,t0:th.t1-rs(250),t1:th.t1+rs(220),h:4.2});}}}
     const E=th.B||(th.to?fvAt(th.to.k,th.t1):null);if(!E)continue;
     const D=S.act.filter(a=>a.tm!==S.ot);
@@ -2581,7 +2581,7 @@ function fvBallAware(S,g,i){
         const nx=(()=>{const b2=fvBall(S,bt+rs(60),bt+rs(60));return b2?[b2.x-bb[0],b2.y-bb[1]]:[1,0];})(),nn=Math.hypot(nx[0],nx[1])||1,perp=[-nx[1]/nn,nx[0]/nn];
         let sgn=((bq[0]-bb[0])*perp[0]+(bq[1]-bb[1])*perp[1])>=0?1:-1;const need=1.75-bd,old=d.k.slice(),tA=Math.max(0,bt-rs(1300)),tB=bt+rs(700),top=fvTop(pl);
         const lim=top*.3*(bt-tA)*K/1000,mag=Math.min(need,lim);
-        try{fvSplice(d,Math.max(0,tA-140),tB,t=>{const o=fvAt(old,t),f1=clamp((t-tA)/(bt-tA),0,1),f2=clamp((t-bt)/(tB-bt),0,1),e=(t<=bt?f1*f1*(3-2*f1):1-f2*f2*(3-2*f2));return [o[0]+perp[0]*sgn*mag*e,o[1]+perp[1]*sgn*mag*e];},rs(500),false);}catch(e){}}
+        try{fvSplice(d,Math.max(0,tA-140),tB,t=>{const o=fvAt(old,t),f1=clamp((t-tA)/(bt-tA),0,1),f2=clamp((t-bt)/(tB-bt),0,1),e=(t<=bt?f1*f1*(3-2*f1):1-f2*f2*(3-2*f2));return [o[0]+perp[0]*sgn*mag*e,o[1]+perp[1]*sgn*mag*e];},rs(500),false);}catch(e){softErr('fvSplice',e);}}
       if(pl&&av(pl,'awr')>=55&&bd<2.2)S.mv.push({kind:'lift',a:d,t0:bt-rs(230),t1:bt+rs(200),h:3.6});}
   }
   return S;}
@@ -2597,7 +2597,7 @@ function fvExchange(S){
   const bring=(a,t0,t1,to)=>{const old=a.k.slice(),top=fvTop(fvActPl(S,a)),p1=fvAt(old,t1),dd=dist(p1,to),off=[to[0]-p1[0],to[1]-p1[1]];t0=Math.min(t0,t1-dd/(Math.max(5,top)*.3*K/1000));t0=Math.max(t0,5);
     const tail=Math.min(rs(1300),Math.max(rs(380),dd/2*1000/K)),tE=Math.min(S.dur,t1+tail);
     try{fvSplice(a,t0,tE,t=>{const q=fvAt(old,t);if(t<=t1){const f=sm(clamp((t-t0)/(t1-t0),0,1));return [q[0]+off[0]*f,q[1]+off[1]*f];}   /* (the correction is carried along WITH him: pulling him toward the fixed meeting point instead had him arrive early, stall there and set off again) */
-      const g=1-sm(clamp((t-t1)/Math.max(1,tE-t1),0,1));return [q[0]+off[0]*g,q[1]+off[1]*g];},rs(260));}catch(e){}};
+      const g=1-sm(clamp((t-t1)/Math.max(1,tE-t1),0,1));return [q[0]+off[0]*g,q[1]+off[1]*g];},rs(260));}catch(e){softErr('fvSplice',e);}};
   const ins=[];
   for(let j=1;j<B.length;j++){const a=B[j-1],c=B[j];let tb=c.t0;
     if(a.k==='h'&&c.k==='h'&&a.a!==c.a&&a.a.tm===c.a.tm&&!c.down&&!a.down&&!c.fumble){

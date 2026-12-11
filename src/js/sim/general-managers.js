@@ -114,7 +114,7 @@ function gmResume(g){const r=gmRecord(g),n=g.yrs.length;if(!n)return clamp(Math.
 const secLabel=s=>s==null?'':s>=75?'Secure':s>=55?'Stable':s>=35?'Warm seat':'Hot seat';
 const secCls=s=>s>=75?'q1':s>=55?'q3':s>=35?'q5':'q6';
 /* ---- season end: record the year, nudge ratings, age, retire ---- */
-function gmSeasonEnd(){(G.gms||[]).forEach(g=>{try{gmTrack(g);}catch(e){}});   /* credit picks who reached 90 before anyone retires */
+function gmSeasonEnd(){(G.gms||[]).forEach(g=>{try{gmTrack(g);}catch(e){softErr('gmTrack',e);}});   /* credit picks who reached 90 before anyone retires */
 
   ensureGMs();const P=G.po,Y=G.year-1;
   const poW=tid=>P?P.rounds.flat().filter(g=>g.played&&g.w===tid).length:0,poL=tid=>P?P.rounds.flat().filter(g=>g.played&&g.l===tid).length:0;
@@ -131,7 +131,7 @@ function gmSeasonEnd(){(G.gms||[]).forEach(g=>{try{gmTrack(g);}catch(e){}});   /
   /* retirements: GMs last far longer than players */
   G.gms.forEach(g=>{if(g.ret||g.user)return;
     const p=g.tid!=null?(g.age>=72?.6:g.age>=66?(g.age-64)*.1:0):(g.age>=62||g.idle>=4?.5:g.ovr<55&&g.idle>=2?.4:0);
-    if(R()<p){g.ret=G.year;if(g.tid!=null){(G.wkEv=G.wkEv||[]).push({k:'gmret',gid:g.id,tid:g.tid});g.tidOld=g.tid;g.tid=null;}try{gmHofConsider(g);}catch(e){}}});
+    if(R()<p){g.ret=G.year;if(g.tid!=null){(G.wkEv=G.wkEv||[]).push({k:'gmret',gid:g.id,tid:g.tid});g.tidOld=g.tid;g.tid=null;}try{gmHofConsider(g);}catch(e){softErr('gmHofConsider',e);}}});
 }
 /* ---- the offseason carousel: fire, then hire from a competitive pool ---- */
 function gmCarousel(){

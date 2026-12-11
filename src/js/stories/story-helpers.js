@@ -42,7 +42,7 @@ function fixTxt(s,lite){if(typeof s!=='string'||!s)return s;let o=s;
 const POSX_W={QB:'quarterback',RB:'running back',WR:'receiver',TE:'tight end',OL:'offensive lineman',DL:'defensive lineman',LB:'linebacker',CB:'cornerback',S:'safety',K:'kicker',P:'punter'};
 const posX=s=>typeof s==='string'?s.replace(/(^|[^\w(])(QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (?=[A-Z][a-z'’-]+ [A-Z])/g,(m,b,p)=>b+POSX_W[p]+' '):s;
 function cleanStory(x){if(!x||x._c)return x;try{x.h=fixTxt(x.h);x.dek=posX(fixTxt(x.dek));if(x.body){const bs=x.bs,B=[],S=[];x.body.forEach((b,i)=>{b=posX(fixTxt(b));if(b&&/[A-Za-z0-9]/.test(b)){B.push(b);S.push(bs?bs[i]||'':'');}});x.body=B;if(bs)x.bs=S;}
-  if(x.quotes)x.quotes=x.quotes.filter(q=>q&&q[2]).map(q=>q[3]?[q[0],q[1],fixTxt(q[2]),q[3]]:[q[0],q[1],fixTxt(q[2])]);if(x.facts)x.facts=x.facts.map(f=>[f[0],typeof f[1]==='string'?fixTxt(f[1],1):f[1]]);x._c=1;}catch(e){}return x;}
+  if(x.quotes)x.quotes=x.quotes.filter(q=>q&&q[2]).map(q=>q[3]?[q[0],q[1],fixTxt(q[2]),q[3]]:[q[0],q[1],fixTxt(q[2])]);if(x.facts)x.facts=x.facts.map(f=>[f[0],typeof f[1]==='string'?fixTxt(f[1],1):f[1]]);x._c=1;}catch(e){softErr('fixTxt',e);}return x;}
 /* shared quote pools, added to each story's own lines so the same few don't keep repeating */
 const QB={
  gmRetire:[`I got to do the job I dreamed about for a long time. That's more than most people get.`,`The hardest part is the people. You spend more time with them than your own family.`,`I'll be watching on Sundays like everybody else now. Probably yelling at the TV.`,`I made plenty of mistakes. I hope I made a few more good calls than bad ones.`,`Leave it better than you found it. That was always the goal.`,`I'm proud of the players who came through here. The wins were theirs.`],

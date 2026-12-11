@@ -8,7 +8,7 @@ function warn(m){
   if(/save|storage|file|export/i.test(String(m||''))){const el=$('toast');if(!el)return;el.textContent=m;el.classList.remove('out');el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{el.classList.add('out');toastT=setTimeout(()=>{el.hidden=true;el.classList.remove('out');},220);},3200);return;}
   const tp=WARN_TAP;if(!tp)return;
   requestAnimationFrame(()=>{let el=tp.el&&tp.el.isConnected?tp.el:null;
-    if(!el&&tp.act){const q=`[data-act="${tp.act}"]`+(tp.v!=null?`[data-v="${String(tp.v).replace(/"/g,'\\"')}"]`:'');try{el=document.querySelector(q);}catch(e){}}
+    if(!el&&tp.act){const q=`[data-act="${tp.act}"]`+(tp.v!=null?`[data-v="${String(tp.v).replace(/"/g,'\\"')}"]`:'');try{el=document.querySelector(q);}catch(e){/* harmless: a selector that cannot match just means no button to point at */}}
     if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),450);});
 }
 const LOGO_ICONS={

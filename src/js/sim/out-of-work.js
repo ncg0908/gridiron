@@ -19,7 +19,7 @@ function awayRelease(tid,vi){const A=G.away;if(A){A.hold=(A.hold||[]).filter(x=>
     if(!pool.length){const g=mkGM(clamp(66+gauss()*GMX.fsd,GMX.flo,GMX.fhi),ri(34,47));G.gms.push(g);pool=[g];}
     const g=pool.sort((a,b)=>b.ovr-a.ovr)[Math.min(pool.length-1,Math.floor(R()*3))];g.tid=tid;g.y0=G.year;g.idle=0;delete g.firedY;delete g.rookie;gmSync(t);
     (G.wkEv=G.wkEv||[]).push({k:'gm',tid,why:v.why||'fired',old:v.old??null,ten:v.ten||0,rec:v.rec||'',gid:g.id,pur:[]});}
-  if(G.phase==='resign'){if(ECO.opt)aiOption(tid);aiCapCleanup(tid);aiResign(tid);try{aiExtend(tid);}catch(e){}}}
+  if(G.phase==='resign'){if(ECO.opt)aiOption(tid);aiCapCleanup(tid);aiResign(tid);try{aiExtend(tid);}catch(e){softErr('aiExtend',e);}}}
 function awayTake(tid){const A=G.away,g=userGM();if(!A||!g||!(A.hold||[]).includes(tid)||gmOf(tid))return false;
   A.hold.filter(x=>x!==tid).forEach(x=>awayRelease(x));
   const back=G.year>A.y0?{y0:A.y0,y1:G.year-1,from:A.from,cap0:A.cap0||null,old:(A.vac&&A.vac[tid]||{}).old??null,why:(A.vac&&A.vac[tid]||{}).why||''}:null;

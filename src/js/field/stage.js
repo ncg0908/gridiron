@@ -57,7 +57,7 @@ function fvMount(){
   if(FV.fcv.parentNode!==fld)fld.appendChild(FV.fcv);
   /* the canvas's pixels always match its box exactly: any change in the field's size re-measures at once (a stale size
      would stretch the whole picture, every player with it, out of round) */
-  if(FV.roF!==fld&&typeof ResizeObserver!=='undefined'){try{if(FV.ro)FV.ro.disconnect();FV.ro=new ResizeObserver(()=>{FV.mT=0;fvKick();});FV.ro.observe(fld);FV.roF=fld;}catch(e){}}
+  if(FV.roF!==fld&&typeof ResizeObserver!=='undefined'){try{if(FV.ro)FV.ro.disconnect();FV.ro=new ResizeObserver(()=>{FV.mT=0;fvKick();});FV.ro.observe(fld);FV.roF=fld;}catch(e){/* harmless: no ResizeObserver: the field still re-fits on window resize */}}
   const nowM=performance.now();if(FV.W&&FV.mF===fld&&nowM-(FV.mT||0)<500&&fld.clientWidth===FV.W&&fld.clientHeight===FV.H)return fld;FV.mF=fld;FV.mT=nowM;
   const w=fld.clientWidth,h=fld.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1);
   if(w&&h&&(w!==FV.W||h!==FV.H||dpr!==FV.dpr)){FV.W=w;FV.H=h;FV.dpr=dpr;FV.cv.width=Math.round(w*dpr);FV.cv.height=Math.round(h*dpr);[FV.wcv,FV.fcv].forEach(c=>{if(c){c.width=FV.cv.width;c.height=FV.cv.height;}});}

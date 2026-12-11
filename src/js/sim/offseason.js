@@ -7,11 +7,11 @@ function capGrow(){const c0=capNow(),n=G.teams.length,avg=G.teams.reduce((t,x)=>
   (G.wkEv=G.wkEv||[]).push({k:'capup',from:c0,to:G.cap});addNews(`The salary cap ${g>=1?'rises':'dips'} to ${money(G.cap)} for ${G.year+1} (${g>=1?'+':''}${((g-1)*100).toFixed(1)}%).`);}
 function startOffseason(){
   G.players.forEach(p=>{if(p.neg&&p.neg.ext)delete p.neg;});   /* unfinished extension talks never carry into the next contract year */
-  try{capGrow();}catch(e){}
+  try{capGrow();}catch(e){softErr('capGrow',e);}
   syncHistOvr();
   G.year++;G.phase='resign';G.lastGame=null;
   try{runLottery();}catch(e){console.error(e);}
-  try{G.offPre={y:G.year,ovr:Object.fromEntries(G.teams.map(t=>[t.id,teamRatings(t.id).ovr])),st:Object.fromEntries(G.teams.map(t=>[t.id,starterIds(t.id)]))};}catch(e){}G.wkEv=(G.wkEv||[]).filter(e=>e.k==='capup');
+  try{G.offPre={y:G.year,ovr:Object.fromEntries(G.teams.map(t=>[t.id,teamRatings(t.id).ovr])),st:Object.fromEntries(G.teams.map(t=>[t.id,starterIds(t.id)]))};}catch(e){softErr('offseason snapshot',e);}G.wkEv=(G.wkEv||[]).filter(e=>e.k==='capup');
   const gone=[];
   G.players.forEach(p=>{if(p.tid===null)delete p.neg;delete p.spurn;if(p.inj)delete p.inj;progress(p);
     const retire=retireAge(p)||(p.age>=30&&p.ovr<50&&R()<.5)||(p.tid===null&&(p.age>=retFA(p)||p.ovr<45));
@@ -38,7 +38,7 @@ function startOffseason(){
     if(G.user>=0)roster(G.user).filter(p=>p.yrs>0&&p.ovr>=78&&!p.req&&umd(p)<=MOR_BAD).sort((a,b)=>umd(a)-umd(b)).slice(0,1).forEach(p=>{if(R()<.6){p.req=true;
       addNews(`${p.pos} ${fname(p)} is unhappy and has asked you for a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});}});}
   {let n=0;G.teams.forEach(t=>{if(t.id===G.user||n>=2)return;const rm=capRoom(t.id);if(rm<-1&&gsk(t.id,'cap')<-.25){n++;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid:t.id,room:rm});}});}
-  G.teams.forEach(t=>{if(t.id!==G.user&&!(G.away&&(G.away.hold||[]).includes(t.id))&&!jobHeld(t.id)){if(ECO.opt)aiOption(t.id);aiCapCleanup(t.id);aiResign(t.id);try{aiExtend(t.id);}catch(e){}}});   /* a team waiting on your answer leaves its expiring deals for its next GM */
+  G.teams.forEach(t=>{if(t.id!==G.user&&!(G.away&&(G.away.hold||[]).includes(t.id))&&!jobHeld(t.id)){if(ECO.opt)aiOption(t.id);aiCapCleanup(t.id);aiResign(t.id);try{aiExtend(t.id);}catch(e){softErr('aiExtend',e);}}});   /* a team waiting on your answer leaves its expiring deals for its next GM */
   const n=G.user>=0?roster(G.user).filter(p=>p.yrs<=0).length:0;
   addNews(n?`${n} of your contracts expired. Decide who to re-sign.`:'No contracts expired this offseason.');
   jobsWrite();
@@ -185,7 +185,7 @@ function aiExtend(tid){if(tid===G.user||!EXT.on)return;const cs=gsk(tid,'cap'),b
     logTx({k:'sign',tid,pid:p.id,txt:`${cn(T(tid))} extended ${p.pos} ${fname(p)} (${p.ovr}): ${plz(p.yrs,'year')}, ${money(amt)} per season.`});});}
 function aiCapCleanup(tid){
   if(capRoom(tid)>=14+10*gsk(tid,'cap'))return;   /* disciplined GMs clear space early; reckless ones wait until it hurts */
-  if(capRoom(tid)<6)try{salaryDump(tid);}catch(e){}
+  if(capRoom(tid)<6)try{salaryDump(tid);}catch(e){softErr('salaryDump',e);}
   roster(tid).filter(p=>p.yrs>0&&p.age>=31&&p.salary>=4&&p.salary>askSalary(p)*1.6).sort((a,b)=>(b.salary-askSalary(b))-(a.salary-askSalary(a))).slice(0,2).forEach(p=>{
     const best=roster(tid).filter(x=>x.pos===p.pos).sort((a,b)=>b.ovr-a.ovr)[0];if(best===p)return;
     if(cutFree(p)<4||deadLaterOf(p)>cutFree(p))return;   /* not worth it once dead money is counted */

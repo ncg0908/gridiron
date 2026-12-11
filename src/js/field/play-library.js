@@ -284,7 +284,7 @@ function fvTackle(S,g,i){
     if(id==='dive_miss'){/* he goes at the feet: a lunge toward him, then down and sliding along the runner's line */
       const tD=f.t+rs(520),q0=fvAt(oo,f.t),cq0=fvAt(c.k,f.t),P0=[q0[0]+(cq0[0]-d[0]*.2-q0[0])*.35,q0[1]+(cq0[1]-d[1]*.2-q0[1])*.35];
       try{fvSplice(a,t0,tD,t=>{if(t<=f.t){const q=fvAt(oo,t),cq=fvAt(c.k,t),k=sm(clamp((t-t0)/Math.max(1,f.t-t0),0,1))*.35;return [q[0]+(cq[0]-d[0]*.2-q[0])*k,q[1]+(cq[1]-d[1]*.2-q[1])*k];}
-        const u=sm(clamp((t-f.t)/rs(520),0,1));return [P0[0]+d[0]*.9*u,P0[1]+d[1]*.9*u];},rs(200),true);}catch(e){}
+        const u=sm(clamp((t-f.t)/rs(520),0,1));return [P0[0]+d[0]*.9*u,P0[1]+d[1]*.9*u];},rs(200),true);}catch(e){softErr('fvSplice',e);}
       dm.t0=f.t+rs(30);dm.t1=tEnd+rs(400);}
     else if(id==='arm_tackle_shed'){/* he gets his arms on him and is dragged along, then let go. The contact is a collision: his speed changes by about
         half of what the runner has on him in about a tenth of a second (that is the impact), is held there while he has his arms on him, then he
@@ -296,7 +296,7 @@ function fvTackle(S,g,i){
         if(grip){const eta=.5;wx=vp[0]+(vcs[0]-vp[0])*eta;wy=vp[1]+(vcs[1]-vp[1])*eta;}else{const dec=clamp((t-tg)/rs(520),0,1),g2=1-sm(dec)*.8;wx=(vp[0]+(vcs[0]-vp[0])*.5)*g2;wy=(vp[1]+(vcs[1]-vp[1])*.5)*g2;}
         const lim=(grip&&t<f.t+rs(110)?45:12)*Kk*Kk*dtm,ax=wx-vx,ay=wy-vy,an=Math.hypot(ax,ay);if(an>lim){vx+=ax/an*lim;vy+=ay/an*lim;}else{vx+=ax;vy+=ay;}px+=vx*dtm;py+=vy*dtm;}
       const fn2=t=>{if(t<=f.t)return pre(t);const q=(t-f.t)/dtm,k2=clamp(Math.floor(q),0,tab.length-2),u2=clamp(q-k2,0,1);return [tab[k2][0]+(tab[k2+1][0]-tab[k2][0])*u2,clamp(tab[k2][1]+(tab[k2+1][1]-tab[k2][1])*u2,.8,FV_FW-.8)];};
-      try{fvSplice(a,t0,tg+rs(700),fn2,rs(220),true);}catch(e){}
+      try{fvSplice(a,t0,tg+rs(700),fn2,rs(220),true);}catch(e){softErr('fvSplice',e);}
       dm.t0=f.t+rs(300);dm.t1=tEnd;}
   }
   return S;}
@@ -345,9 +345,9 @@ function fvAlignHits(S){
     const q1=fvAt(f.a.k,f.t),c1=fvAt(c0.k,f.t),d1=Math.hypot(q1[0]-c1[0],q1[1]-c1[1]);
     if(d1>(fumH?1.15:1.5)){const plH=fvActPl(S,f.a),topH=plH?fvTop(plH):9,RR=t=>S.fwd?S.fwd(t):t*K,pk=(kk,u0,u1)=>{let m=0,pv=fvAt(kk,u0-20),pr=RR(u0-20);for(let t=u0;t<=u1;t+=20){const z=fvAt(kk,t),r=RR(t),v=Math.hypot(z[0]-pv[0],z[1]-pv[1])/Math.max(1e-6,(r-pr)/1000);if(v>m)m=v;pv=z;pr=r;}return m;};
       let win=Math.min(1100/K,Math.max(500/K,d1/9*1000/K));{const o0=f.a.k.slice(),c00=c0.k.slice();for(const w of [win,d1/6*1000/K,d1/4.5*1000/K,d1/3.5*1000/K,d1/2.8*1000/K,2200/K]){const ww=Math.min(Math.max(w,500/K),f.t-20);if(ww<=0)break;const tt0=f.t-ww,tst=o0.map(k=>({...k}));const Ft=t=>{const o=fvAt(o0,t),c=fvAt(c00,t),wv=sm(clamp((t-tt0)/ww,0,1)),dx=o[0]-c[0],dy=o[1]-c[1],dd=Math.hypot(dx,dy)||1,tg=[c[0]+dx/dd*.75,c[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*wv,o[1]+(tg[1]-o[1])*wv];};
-        const fake={k:tst};try{fvSplice(fake,Math.max(0,tt0),f.t,Ft,300/K,false);}catch(e){}win=ww;if(pk(fake.k,tt0,f.t)<=topH*1.05)break;}}
+        const fake={k:tst};try{fvSplice(fake,Math.max(0,tt0),f.t,Ft,300/K,false);}catch(e){softErr('fvSplice',e);}win=ww;if(pk(fake.k,tt0,f.t)<=topH*1.05)break;}}
       const t0=f.t-win,old=f.a.k.slice(),cold=c0.k.slice();
-      try{fvSplice(f.a,Math.max(0,t0),f.t,t=>{const o=fvAt(old,t),c=fvAt(cold,t),w=sm(clamp((t-t0)/win,0,1)),dx=o[0]-c[0],dy=o[1]-c[1],dd=Math.hypot(dx,dy)||1,tg=[c[0]+dx/dd*.75,c[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},300/K,false);}catch(e){}}}
+      try{fvSplice(f.a,Math.max(0,t0),f.t,t=>{const o=fvAt(old,t),c=fvAt(cold,t),w=sm(clamp((t-t0)/win,0,1)),dx=o[0]-c[0],dy=o[1]-c[1],dd=Math.hypot(dx,dy)||1,tg=[c[0]+dx/dd*.75,c[1]+dy/dd*.75];return [o[0]+(tg[0]-o[0])*w,o[1]+(tg[1]-o[1])*w];},300/K,false);}catch(e){softErr('fvSplice',e);}}}
   /* a tackled man gets up (or doesn't) by his toughness: the tougher, the quicker he is back on his feet, and a man with little of it stays down */
   for(const dn of hs.filter(b=>b.down&&b.t1-b.t0<900/K)){const pl=fvActPl(S,dn.a),tg=pl?av(pl,'tgh'):75,ext=clamp((76-tg)*7,-40,420)/K;if(ext>0){dn.t1+=ext;S.dur=Math.max(S.dur,dn.t1);if(S.rdur!=null)S.rdur=S.dur*K;}}
   /* and a catch is the receiver and the ball in the same place at the same moment */
@@ -355,7 +355,7 @@ function fvAlignHits(S){
   for(let j=1;j<B.length;j++){const b=B[j],pv=B[j-1];if(b.k!=='h'||!b.a||pv.k!=='a'||pv.sp!=='thr'||!pv.B)continue;
     const E=pv.B,q=fvAt(b.a.k,b.t0),d=Math.hypot(q[0]-E[0],q[1]-E[1]);if(d<1.0)continue;
     const win=Math.min(900/K,Math.max(450/K,d/9*1000/K)),t0=b.t0-win,old=b.a.k.slice();
-    try{fvSplice(b.a,Math.max(0,t0),b.t0,t=>{const o=fvAt(old,t),w=sm(clamp((t-t0)/win,0,1));return [o[0]+(E[0]-q[0])*w,o[1]+(E[1]-q[1])*w];},300/K,false);}catch(e){}}
+    try{fvSplice(b.a,Math.max(0,t0),b.t0,t=>{const o=fvAt(old,t),w=sm(clamp((t-t0)/win,0,1));return [o[0]+(E[0]-q[0])*w,o[1]+(E[1]-q[1])*w];},300/K,false);}catch(e){softErr('fvSplice',e);}}
   return S;}
 function fvSpecial(S,g,i,ko){
   const p=ko===1?null:g.plays[i],B=S.ball||[],boot=B.find(b=>b.k==='a'&&b.sp==='boot'),sn=B.find(b=>b.sp==='snap');if(!boot||!sn||S.kret)return S;
@@ -369,10 +369,10 @@ function fvSpecial(S,g,i,ko){
     for(const a of (S.puntRush?[]:rush)){const q0=fvAt(a.k,ts),pr=prot.filter(x=>!used.has(x)).sort((x,y)=>Math.abs(fvAt(x.k,ts)[1]-q0[1])-Math.abs(fvAt(y.k,ts)[1]-q0[1]))[0];if(!pr)continue;used.add(pr);
       const old=a.k.slice(),pold=pr.k.slice(),t0=ts+rs(180),t1=tk+rs(120),win=R()<.5?1:-1;
       const pos=t=>{const o=fvAt(old,t),pp=fvAt(pold,t),f=sm(clamp((t-t0)/rs(320),0,1)),c=[pp[0]+dir*.9+dir*.25*win*sm(clamp((t-t0)/(t1-t0),0,1)),pp[1]];return [o[0]+(c[0]-o[0])*f,o[1]+(c[1]-o[1])*f];};
-      try{fvSplice(a,t0,t1,pos,rs(320),false);}catch(e){}}
+      try{fvSplice(a,t0,t1,pos,rs(320),false);}catch(e){softErr('fvSplice',e);}}
     if(peel.length){const lq=fvAt(rq.k,tk+rs(900))[1],sg=Math.sign(lq-S.by)||1;
       peel.forEach((a,k)=>{const from=fvAt(a.k,tk+rs(120)),wall=[S.P0+dir*(9+R()*3+k*2.5),lq+sg*(2.2+k*3.4)],t0=tk+rs(120),t1=tk+rs(1500);
-        try{fvSplice(a,t0,t1,t=>{const f=sm(clamp((t-t0)/(t1-t0),0,1));return [from[0]+(wall[0]-from[0])*f,from[1]+(wall[1]-from[1])*f];},rs(400),false);}catch(e){}});}
+        try{fvSplice(a,t0,t1,t=>{const f=sm(clamp((t-t0)/(t1-t0),0,1));return [from[0]+(wall[0]-from[0])*f,from[1]+(wall[1]-from[1])*f];},rs(400),false);}catch(e){softErr('fvSplice',e);}});}
     }
   return S;}
 /* the man a team puts back to return kicks: its best returner among the backs, receivers and defensive backs who are healthy */

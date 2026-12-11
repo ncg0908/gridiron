@@ -67,7 +67,7 @@ function awBonus(a,stage){const pm=new Map(G.players.map(p=>[p.id,p])),hit=[];
   if(hit.length&&typeof RC!=='undefined')RC=null;return hit;}
 function finishAwards(){
   const A=G.awards&&G.awards[G.year];if(!A||A.revealed)return;A.revealed=true;
-  try{const st=awardsStory(A),rc=(G.recaps||[])[G.recaps.length-1];if(rc)rc.stories.unshift(st);}catch(e){}
+  try{const st=awardsStory(A),rc=(G.recaps||[])[G.recaps.length-1];if(rc)rc.stories.unshift(st);}catch(e){softErr('awardsStory',e);}
   hofClass(G.year).forEach(h=>{h.unv=true;addNews(`Hall of Fame: ${fname(h.p)} (${h.p.pos}) enshrined with the class of ${G.year}.`);});
   (G.gmHof||[]).filter(h=>h.y===G.year&&!h.unv).forEach(h=>{h.unv=true;const g=gmById(h.gid);if(g)addNews(`Hall of Fame: general manager ${gmName(g)} enshrined with the class of ${G.year}.`);});
   const pm=new Map(G.players.map(p=>[p.id,p]));
@@ -84,7 +84,7 @@ function addRecap(label,games,extra){G.recaps=G.recaps||[];if(G.user<0)return;co
   const sk=x=>x.k+'|'+(x.pid!=null?'p'+x.pid:'t'+((x.tids||[])[0])),prevK=new Set(((G.recaps[G.recaps.length-1]||{}).stories||[]).filter(x=>x.k!=='choice').map(sk));
   const st2=st.filter(x=>!(x.k==='perf'&&keep.has(x.pid))&&!prevK.has(sk(x)));
   /* no players of the week for the title game: two teams is no field */
-  let ch=null;if(!games.some(g=>g.neutral))try{ch=choiceStory(games,label);}catch(e){}
+  let ch=null;if(!games.some(g=>g.neutral))try{ch=choiceStory(games,label);}catch(e){softErr('choiceStory',e);}
   const one=oneEach(recK.concat(st2));
   const stF=(ch?[ch]:[]).concat(one.keep.slice(0,recK.length?6:5)),qF=recQ.concat(one.drop.map(x=>x.h+'.'),st.quick||[]).slice(0,6);
   G.recaps.push({label,ids:games.map(g=>g.id),stories:stF,quick:qF});

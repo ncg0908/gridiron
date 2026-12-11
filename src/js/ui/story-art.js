@@ -93,7 +93,7 @@ function fitTicker(){document.querySelectorAll('.nw-tk .nw-d[data-alts]').forEac
   while(h.scrollHeight>max&&i<alts.length-1)h.textContent=alts[++i];
   const tx=h.parentElement,hl=Math.max(1,Math.min(3,Math.round(h.scrollHeight/lh)));
   const d=tx&&tx.querySelector('.nw-d[data-alts]');if(d){let a;try{a=JSON.parse(d.dataset.alts);}catch(e){a=[d.textContent];}const dn=Math.max(2,5-hl);d.style.webkitLineClamp=dn;const dl=parseFloat(getComputedStyle(d).lineHeight)||17,dm=dl*dn+2;let j=0;d.textContent=a[0];while(d.scrollHeight>dm&&j<a.length-1)d.textContent=a[++j];}});}
-let tkFitBound=false;function fitTickerSoon(){requestAnimationFrame(()=>{try{fitTicker();}catch(e){}});if(!tkFitBound){tkFitBound=true;addEventListener('resize',()=>{try{fitTicker();}catch(e){}});try{document.fonts&&document.fonts.ready.then(()=>{try{fitTicker();}catch(e){}});}catch(e){}}}
+let tkFitBound=false;function fitTickerSoon(){requestAnimationFrame(()=>{try{fitTicker();}catch(e){softErr('fitTicker',e);}});if(!tkFitBound){tkFitBound=true;addEventListener('resize',()=>{try{fitTicker();}catch(e){softErr('fitTicker',e);}});try{document.fonts&&document.fonts.ready.then(()=>{try{fitTicker();}catch(e){softErr('fitTicker',e);}});}catch(e){/* harmless: font loading API missing: the resize check above still fits it */}}}
 function storyCard(x,lead,tk){
   cleanStory(x);
   if(!x.body){// legacy story
@@ -133,7 +133,7 @@ function tkSetup(){requestAnimationFrame(()=>document.querySelectorAll('.nw-tk')
     const el=vp.parentElement;if(!el.__anims)tkInit(el);if(!el.__anims)return;el.__drag=true;tkHold(el,true);   /* a finger on it holds it still */
     Object.assign(D,{el,vp,ts:Date.now(),x:e.clientX,y:e.clientY,t0:tkT(el),dx:0,on:true,horiz:null,id:e.pointerId});});
   document.addEventListener('pointermove',e=>{if(!D.on||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
-    if(D.horiz===null){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;D.horiz=Math.abs(dx)>Math.abs(dy);if(D.horiz){try{D.vp.setPointerCapture(e.pointerId);}catch(_){}}}
+    if(D.horiz===null){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;D.horiz=Math.abs(dx)>Math.abs(dy);if(D.horiz){try{D.vp.setPointerCapture(e.pointerId);}catch(_){/* harmless: pointer capture is a nicety: the drag works without it */}}}
     if(!D.horiz)return;D.dx=dx;tkSeek(D.el,D.t0-dx/TK_SPEED*1000);});
   const end=e=>{if(!D.on||(e&&e.pointerId!==D.id))return;D.on=false;const el=D.el;el.__drag=false;if((D.horiz&&Math.abs(D.dx)>6)||Date.now()-D.ts>450)el.__noClick=Date.now();   /* a drag or a long hold is a grab, not a tap */
     /* let go: keep rolling from exactly where it was left, no catching up */

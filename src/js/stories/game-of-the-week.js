@@ -92,7 +92,7 @@ function gotwPickWeek(wk){
     seenRematch:lb&&Object.values(S.t).some(tt=>tt.includes(lb.champ)&&tt.includes(lb.ru))};
   C.unb=G.teams.filter(t=>t.w>0&&!t.l).length;
   {const byRec=G.teams.slice().sort((a,b)=>gwPct(b)-gwPct(a)||(b.pf-b.pa)-(a.pf-a.pa));const p2=gwPct(byRec[1]);C.best2=gwPct(byRec[2])<p2?[byRec[0].id,byRec[1].id]:null;}
-  C.seedTop={};[0,1].forEach(c=>{try{const o=seedOrder(c);if(o.length>=3&&gwPct(o[2])<gwPct(o[1]))C.seedTop[c]=[o[0].id,o[1].id];}catch(e){}});
+  C.seedTop={};[0,1].forEach(c=>{try{const o=seedOrder(c);if(o.length>=3&&gwPct(o[2])<gwPct(o[1]))C.seedTop[c]=[o[0].id,o[1].id];}catch(e){softErr('seedOrder',e);}});
   C.reun={};{const st=new Set();G.teams.forEach(t=>starterIds(t.id).forEach(id=>st.add(id)));
     G.players.forEach(p=>{if(p.tid==null||p.ovr<80||!st.has(p.id))return;const h=(p.hist||[]).filter(x=>x.y===G.year-1).slice(-1)[0];if(!h)return;const ab=(h.tm||h.t||'').split('/').pop(),from=G.teams.find(t=>t.abbr===ab);
       if(from&&from.id!==p.tid){const k=p.tid+'|'+from.id,o=C.reun[k];if(!o||o.ovr<p.ovr)C.reun[k]={id:p.id,ovr:p.ovr,tid:p.tid,from:from.id};}});}
@@ -1213,7 +1213,7 @@ function ensureMock(){
   return st;
 }
 function mockStory(){
-  const pros=prosNow();if(!pros.length)return null;const me=G.user,meT=T(me);if(me==null||me<0||!meT)return null;try{ensurePicks();}catch(e){}
+  const pros=prosNow();if(!pros.length)return null;const me=G.user,meT=T(me);if(me==null||me<0||!meT)return null;try{ensurePicks();}catch(e){softErr('ensurePicks',e);}
   const ord=draftOrd(),NT=G.teams.length,r=seeded(G.year*523+11),Pk=a=>pickS(r,a.filter(Boolean)),rot=fxRot(r),L=fxLay();
   const own=(rd,orig)=>{const pk=(G.picks||[]).find(p=>p.y===G.year&&p.rd===rd&&p.orig===orig);return pk?pk.own:orig;};
   const val=p=>(p.lo+p.hi)/2*.55+scout(p).mid*.45-((p.pos==='K'||p.pos==='P')?40:0);

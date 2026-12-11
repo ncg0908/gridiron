@@ -39,8 +39,8 @@ function gdCentre(){const k=G.year+'|'+G.week+'|'+G.phase;if(_gdC&&_gdC.k===k)re
   _gdC={k,v};return v;}
 function simGame(g,playoff){
   const c=GAMEDAY.c;if(c>=1)return simGameCore(g,playoff);
-  if(g.fv==null)try{fanVote(g);}catch(e){}   /* the fans' pick is made on the real ratings (it is display only and draws no random numbers) */
-  if(!g.bk&&(g.h===G.user||g.a===G.user||playoff||g.conf!=null||g.neutral))try{bookOf(g);}catch(e){}   /* so is the betting line (its total reads the teams' offense and defense) */
+  if(g.fv==null)try{fanVote(g);}catch(e){softErr('fanVote',e);}   /* the fans' pick is made on the real ratings (it is display only and draws no random numbers) */
+  if(!g.bk&&(g.h===G.user||g.a===G.user||playoff||g.conf!=null||g.neutral))try{bookOf(g);}catch(e){softErr('bookOf',e);}   /* so is the betting line (its total reads the teams' offense and defense) */
   const real=[teamRatings(g.h).ovr,teamRatings(g.a).ovr],C=gdCentre(),L=G.players.filter(p=>p.tid===g.h||p.tid===g.a),sv=L.map(p=>p.ovr),sb=L.map(p=>p.bOvr),pv=L.map(p=>p.pot);
   L.forEach(p=>{const m=C[p.pos]??70,no=clamp(Math.round(m+c*(GD_POS[p.pos]??1)*(p.ovr-m)),35,99);if(p.bOvr!=null)p.bOvr+=no-p.ovr;p.ovr=no;});
   try{return simGameCore(g,playoff);}
@@ -49,8 +49,8 @@ function simGame(g,playoff){
 }
 function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0],[0,0]];
   g.fe=(g.h===G.user||g.a===G.user||g.neutral||g.asg)?1:0;
-  if(g.fv==null)try{fanVote(g);}catch(e){}
-  if(!g.bk&&(g.h===G.user||g.a===G.user||playoff||g.conf!=null||g.neutral))try{bookOf(g);}catch(e){}
+  if(g.fv==null)try{fanVote(g);}catch(e){softErr('fanVote',e);}
+  if(!g.bk&&(g.h===G.user||g.a===G.user||playoff||g.conf!=null||g.neutral))try{bookOf(g);}catch(e){softErr('bookOf',e);}
   const sides=[g.a,g.h].map(tid=>({tid,r:unitRatings(tid)}));
   /* the lineups at kickoff, kept with the game so the field shows the men who played it (not whoever is on the roster when it is watched) */
   let DC0=null;try{DC0={};sides.forEach(s=>{DC0[s.tid]={st:Object.fromEntries(Object.entries(s.r.st1).map(([k,v])=>[k,v.map(p=>p.id)])),ros:roster(s.tid).filter(p=>!out(p)).map(p=>p.id)};});}catch(e){DC0=null;}
@@ -552,11 +552,11 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
     for(const [pl,m] of inv){if(g.asg||!pl||pl.id<0||out(pl))continue;   /* nobody gets hurt in an exhibition */
       if(R()<.0016*m*(1+(75-tghOf(pl))/40)){const j=injure(pl,true),sd=pl.tid===sides[0].tid?0:1;INJN++;
         plays.push({q,clk:Math.max(0,clk),pos,down,togo,yl,type:'note',inj:1,ip:pl.id,txt:`Injury: ${pname(pl)} (${T(pl.tid).abbr} ${pl.pos}) is down with ${an(j.t)}`,sc:sc.slice(),post:[pos,yl,down,togo],d:[]});
-        sides[sd].r=unitRatings(sides[sd].tid);try{const nt=plays[plays.length-1];nt.nsT=sides[sd].tid;nt.nst=Object.fromEntries(Object.entries(sides[sd].r.st1).map(([k,v])=>[k,v.map(p=>p.id)]));}catch(e){}}}
+        sides[sd].r=unitRatings(sides[sd].tid);try{const nt=plays[plays.length-1];nt.nsT=sides[sd].tid;nt.nst=Object.fromEntries(Object.entries(sides[sd].r.st1).map(([k,v])=>[k,v.map(p=>p.id)]));}catch(e){softErr('kickoff tracking',e);}}}
   }
   if(sc[0]===sc[1]){const b=R()<.5?0:1;score(b,3);plays.push({q,clk:0,pos:b,down:1,togo:10,yl:70,type:'fg',txt:`${pname(sides[b].r.st1.K[0])} field goal is GOOD`,sc:sc.slice(),post:[b,70,1,10],d:[],big:1});}
   g.as=sc[0];g.hs=sc[1];g.lines=lines;g.ot=ot;g.played=true;g.w=sc[1]>sc[0]?g.h:g.a;g.l=g.w===g.h?g.a:g.h;
-  if(!g.asg)try{scorRecord(g,playoff);}catch(e){}
+  if(!g.asg)try{scorRecord(g,playoff);}catch(e){softErr('scorRecord',e);}
   g.ovr=[Math.round(sides[0].r.ovr),Math.round(sides[1].r.ovr)];
   const tt=[0,1].map(()=>({pY:0,rY:0,plays:0,to:0,sk:0,fd:0,top:0,pen:0,penY:0}));
   let maxDef=0;const ws=sc[1]>sc[0]?1:0;

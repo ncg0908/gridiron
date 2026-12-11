@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script>/* fetch every weight up front: a weight is otherwise only downloaded the first time a screen uses it, and the text jumps when it arrives */
-try{if(document.fonts&&document.fonts.load){['500','700','800'].forEach(w=>document.fonts.load(w+' 16px "Saira Condensed"','A'));['400','500','600'].forEach(w=>document.fonts.load(w+' 16px Barlow','A'));}}catch(e){}</script>
+try{if(document.fonts&&document.fonts.load){['500','700','800'].forEach(w=>document.fonts.load(w+' 16px "Saira Condensed"','A'));['400','500','600'].forEach(w=>document.fonts.load(w+' 16px Barlow','A'));}}catch(e){/* harmless: the fonts then load when first used */}</script>
 <style><!--@include styles/base.css-->
 <!--@include styles/components.css-->
 <!--@include styles/live-game.css-->
