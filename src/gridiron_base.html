@@ -1734,7 +1734,7 @@ body{-webkit-font-smoothing:antialiased}
 .pg-sim .pg-mr>i{width:2px;height:26px;border-radius:1px;background:var(--c);opacity:1}
 .pg-sim .pg-rec{font-size:30px;font-variant-numeric:tabular-nums}
 .pg-sim .pg-bar{width:220px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
-.pg-sim .pg-bar i{display:block;height:100%;border-radius:3px;background:#F4F1E8;transition:width .14s linear}
+.pg-sim .pg-bar i{display:block;width:100%;height:100%;border-radius:3px;background:#F4F1E8;transition:transform .3s linear;will-change:transform}
 .pg-sim .pg-res{min-height:20px;font:700 15px/1.2 'Saira Condensed',system-ui,sans-serif;letter-spacing:.06em;opacity:.85}
 .pg-sim .pg-res span{display:inline-block;width:20px;border-radius:4px;margin-right:4px;font-weight:800}.pg-sim .pg-res .w{background:#2F9E5B}.pg-sim .pg-res .l{background:#C1272D}
 .pg-ov .pg-c{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
@@ -2464,7 +2464,7 @@ html,body,*{scrollbar-width:none}
 /* rapid taps (quick sim) must not trigger iOS double-tap zoom/scroll or rubber-band the fixed header */
 html,body{overscroll-behavior:none}
 html,button,[data-act]{touch-action:manipulation}
-.gmc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;color:inherit;padding:12px 14px;box-shadow:inset 3px 0 0 var(--tc)}
+.gmc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;color:inherit;padding:12px 14px}
 .gmc-f{width:56px;height:56px;display:block}
 .gmc-f svg{width:100%;height:100%;border-radius:12px;display:block}
 .gmc-b{display:flex;flex-direction:column;min-width:0}
@@ -3412,6 +3412,12 @@ main:has(>.bc){padding-bottom:0}   /* no tab bar here, so none of the room kept 
  .bc-facts{gap:6px 14px;margin-top:10px}.bc-facts b{font-size:19px}.bc-tm{margin-top:6px}}
 .bc-many .bc-scene{display:none}   /* two or more offers at once: the cards need the room */
 @media (max-height:700px){.bc-scene{min-height:52px}.bc-sub{margin-top:2px}.bc{gap:8px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.bc-body{gap:8px}.bc-yr{font-size:44px}}
+/* THE BEACH KEEPS ITS SIZE. It used to take whatever height was left, so when a call or an offer came in (a taller card) the
+   picture shrank. Now it is one fixed size on a given screen, all year: as tall as it can be while the tallest card (an offer)
+   still fits below it, and never taller than the picture itself. */
+.bc-scene{flex:none;min-height:0;max-height:none;--bcn:calc((min(100vw - 16px,640px) - 32px)*236/360);height:clamp(96px,calc(100vh - 685px),var(--bcn));height:clamp(96px,calc(100dvh - 685px),var(--bcn))}
+@media (max-height:760px){.bc-scene{height:clamp(80px,calc(100vh - 600px),var(--bcn));height:clamp(80px,calc(100dvh - 600px),var(--bcn))}}
+@media (max-height:700px){.bc-scene{height:clamp(52px,calc(100vh - 560px),var(--bcn));height:clamp(52px,calc(100dvh - 560px),var(--bcn))}}
 .bc-body{display:flex;flex-direction:column;gap:14px}
 .bc-hd{text-align:center}
 .bc-yr{font:800 72px/0.95 var(--display);letter-spacing:.01em;color:var(--ink);display:flex;justify-content:center}
@@ -3461,7 +3467,7 @@ main:has(>.bc){padding-bottom:0}   /* no tab bar here, so none of the room kept 
 .bc-facts b{font:800 22px var(--display)}
 .bc-facts small{font:600 12px var(--body);color:var(--muted);margin-left:7px}
 .bc-prog{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:14px}
-.bc-prog i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .25s}
+.bc-prog i{display:block;width:100%;height:100%;border-radius:999px;background:var(--accent);transition:transform .25s linear;will-change:transform}
 .bc-off .bc-facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;margin-top:10px}.bc-off .bc-facts b{font-size:19px}.bc-off .bc-facts small{display:block;margin:0;font-size:11px}
 .bc-off .btns{display:grid;grid-template-columns:1fr 1.15fr .8fr;gap:8px}.bc-off .btns .btn{min-width:0;padding-inline:8px;margin:0}
 .bc-wait{margin-top:2px}
@@ -3766,6 +3772,8 @@ main:has(>.wb){padding-bottom:0}
 .lt-o.me b{color:var(--tpu)}
 .lt-skip{border-color:transparent;background:var(--tu,rgba(0,0,0,.35));color:var(--tui,#FFFFFF)}
 .lt-skip.go{background:var(--tu,#FFFFFF);color:var(--tui,#10141A);border-color:transparent}
+/* Skip, while the draw runs, is plain grey and white (Start and Continue keep your team's color) */
+.lt-skip:not(.go){background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.28)}
 /* playoff recap cover: a scoreboard per game, logos out wide and the two scores meeting in the middle */
 .fa-rc2:not(.r1) .rc-w{justify-content:space-between;padding:0 5% 0 3%}
 .fa-rc2:not(.r1) .rc-l{flex-direction:row;justify-content:space-between;padding:0 3% 0 5%}
@@ -3803,6 +3811,8 @@ svg.gbcup.pcup{height:20px;margin-top:-4px}
 /* team history: white title count, a little bigger, with room before the trophy */
 .tt-t{color:#F4F6F9;gap:7px}
 .tt-t b{font-size:25px;color:#F4F6F9}
+/* team history header: the title years next to the trophy in white, a little larger */
+.fr-cups span{color:#F4F6F9;font-size:18px;gap:4px}.fr-cups svg.gbcup{height:23px}
 /* bracket: the bowl winner gets no gold ring or wash */
 .bzb-s.w{box-shadow:none;background:var(--tb)!important}
 </style>
@@ -5717,6 +5727,13 @@ function jobsWalk(){const J=G.jobs,g=userGM();if(!J||!g)return;G.jobs=null;J.off
   g.firedY=G.year;g.lastTid=t.id;g.tid=null;g.idle=0;
   G.away={y0:G.year,from:t.id,rec:`${t.w}–${t.l}`,ten,tot:`${rc.w}–${rc.l}`,po:rc.po,gb:rc.gb,stage:'fired',why:'walk',calls:[],i:0,offers:[],hold:[],vac:{},cap0:capNow()};G.user=-1;
   awayRelease(t.id,{why:'left',old:g.id,ten,rec:`${t.w}–${t.l}`});}
+/* PROGRESS BARS THAT FLOW. The season sim and the year on the beach move the bar in steps (a week, a phase), with the game's work
+   in between, so a bar that jumps to each step looked choppy. Now the bar glides from one step to the next over about the time a
+   step takes (measured as it goes), and it moves by transform, which the browser keeps animating even while the next week is
+   being played. */
+function smoothBar(b,pct){if(!b)return;const now=performance.now(),last=b.__t||0;b.__t=now;
+  const gap=last?Math.min(900,Math.max(60,now-last)):250;b.__e=b.__e?b.__e*.6+gap*.4:gap;
+  b.style.transitionDuration=Math.round(b.__e*1.1)+'ms';b.style.transform=`translateX(${(clamp(pct,0,100)-100).toFixed(2)}%)`;}
 /* a year goes by without you, a piece at a time so the screen can keep up */
 let awayT=null;
 function awayStep(){const ph=G.phase;
@@ -5732,7 +5749,7 @@ function awayStep(){const ph=G.phase;
 function awayPct(){const ph=G.phase,N=(G.sched||[]).length||15,nd=G.draft&&G.draft.order?G.draft.order.length:1;
   const v=ph==='resign'?3:ph==='fa'?8:ph==='draft'?10+12*((G.draft&&G.draft.idx)||0)/nd:ph==='final'?23:ph==='regular'?25+60*G.week/N:ph==='playoffs'?86+4*((G.po&&G.po.round)||0):100;return Math.min(100,Math.round(v));}
 /* during the sim only the bar and the line under it change; the rest of the page (and the beach) is left alone */
-function awaySimUI(){const b=$('bcBar'),l=$('bcLab');if(!b||!l){render();return;}b.style.width=awayPct()+'%';
+function awaySimUI(){const b=$('bcBar'),l=$('bcLab');if(!b||!l){render();return;}smoothBar(b,awayPct());
   const t=({resign:'Teams are re-signing their players',fa:'Free agency opens without you',draft:'The draft comes and goes',final:'Training camps open',regular:`Week ${Math.min(G.week+1,(G.sched||[]).length||15)} of the season`,playoffs:'The playoffs are on TV',done:'Another champion is crowned'}[G.phase]||'Time passes')+'…';if(l.textContent!==t)l.textContent=t;
   const y=document.querySelector('#main .bc-yr');if(y&&y.dataset.y!==String(G.year))render();}
 function awayRun(){clearTimeout(awayT);const A=G.away;if(!A||A.stage!=='sim')return;
@@ -10199,7 +10216,7 @@ function renderLottery(){let el=$('lot');const L=G.lot,show=UI.lotShow;
 function lotStop(el){(el.__tm||[]).forEach(clearTimeout);el.__tm=[];}
 function lotAt(el,ms,f){el.__tm.push(setTimeout(()=>{if(el.isConnected)f();},ms));}
 /* one button, top right: Start before the draw, Skip during it, Continue once it is over */
-function lotBtn(el,mode){const b=el.querySelector('.lt-skip');if(!b)return;if(G.user>=0&&G.teams[G.user]){const c=teamPop(T(G.user));b.style.setProperty('--tu',c);b.style.setProperty('--tui',lumOf(c)>.3?'#10141A':'#FFFFFF');}b.dataset.act=mode==='go'?'lotGo':mode==='done'?'lotDone':'lotSkip';b.textContent=mode==='go'?'Start':mode==='done'?'Continue':'Skip';b.classList.toggle('go',mode!=='skip');}
+function lotBtn(el,mode){const b=el.querySelector('.lt-skip');if(!b)return;b.style.removeProperty('--tu');b.style.removeProperty('--tui');if(mode!=='skip'&&G.user>=0&&G.teams[G.user]){const c=teamPop(T(G.user));b.style.setProperty('--tu',c);b.style.setProperty('--tui',lumOf(c)>.3?'#10141A':'#FFFFFF');}b.dataset.act=mode==='go'?'lotGo':mode==='done'?'lotDone':'lotSkip';b.textContent=mode==='go'?'Start':mode==='done'?'Continue':'Skip';b.classList.toggle('go',mode!=='skip');}
 function lotHead(sub){return `<div class="lt-beam a"></div><div class="lt-beam b"></div><button class="lt-skip" data-act="lotSkip">Skip</button>
   <div class="lt-in"><div class="lt-hd"><div class="lg">${gflLogo()}</div><small>${G.year} GFL</small><h1>Draft Lottery</h1><p>${sub}</p></div>`;}
 function lotOddsView(el){const L=G.lot,n=L.pre.length;
@@ -10437,7 +10454,7 @@ function renderAway(){
         <div class="btns"><button class="btn" data-act="team" data-v="${t.id}">View the roster</button><button class="btn primary${UI.cfm==='tk'+t.id?' cfm':''}" data-act="awayTake" data-v="${t.id}" style="--accent:${teamPop(t)};--accent-ink:${gvInk(teamPop(t))}">${cfmL('tk'+t.id,'Take the job')}</button></div>
         <div class="btns"><button class="btn" data-act="awayKeep">Let me think about it</button><button class="btn" data-act="awayPass" data-v="${t.id}">No, thank you</button></div></div>`;}
   }else if(sim){const pctv=awayPct(),lab={resign:'Teams are re-signing their players',fa:'Free agency opens without you',draft:'The draft comes and goes',final:'Training camps open',regular:`Week ${Math.min(G.week+1,(G.sched||[]).length||15)} of the season`,playoffs:'The playoffs are on TV',done:'Another champion is crowned'}[G.phase]||'Time passes';
-    body=`<div class="card bc-card"><div class="eyebrow">A year goes by</div><h2 id="bcLab">${lab}…</h2><div class="bc-prog"><i id="bcBar" style="width:${pctv}%"></i></div><p class="muted">You watch from the beach.</p></div>`;
+    body=`<div class="card bc-card"><div class="eyebrow">A year goes by</div><h2 id="bcLab">${lab}…</h2><div class="bc-prog"><i id="bcBar" style="transform:translateX(${pctv-100}%)"></i></div><p class="muted">You watch from the beach.</p></div>`;
   }else{
     const offers=(A.offers||[]).filter(id=>A.hold.includes(id)).map(id=>{const {t,html}=tRow(id);
       return `<div class="card bc-card bc-off" style="--tc:${t.color};--tp:${teamPop(t)};--tk:${gvInk(teamPop(t))}"><div class="eyebrow">Offer on the table · ${awTerms(t.id)}</div><div class="bc-tm">${badge(t,'lg')}<h2>${t.city} ${t.name}</h2></div>${html}
@@ -13421,7 +13438,11 @@ function negSettle(S){try{
 function negSheet(s){
   const p=G.players.find(x=>x.id===s.id),D=s.done;if(!p)return '';
   if(!D&&(!p.neg||!(p.tid===G.user||(p.tid===null&&p.neg.fa))))return '';const isFA=D?D.fa:p.tid===null;
-  const N=D?D.N:p.neg,lo=r2(Math.max(.75,N.d*.6)),hi=Math.max(lo,dealMax(N.d*1.5)),dis=D?'disabled':'';
+  const N=D?D.N:p.neg,dis=D?'disabled':'';
+  /* the slider's range is set once, from his first ask, and stays put: when he turns an offer down and raises his price, the
+     range does not grow under your thumb (which made the thumb jump back); his higher ask is simply further along it */
+  if(N.rlo==null||N.rhi==null){const l0=r2(Math.max(.75,N.d*.6));N.rlo=l0;N.rhi=Math.max(l0,dealMax(N.d*1.5));}
+  const lo=N.rlo,hi=Math.max(N.rhi,Math.min(dealMax(N.d*1.5),r2(N.d)));
   return `<div style="display:flex;gap:14px;align-items:center">${ph(p,'xl')}<div style="min-width:0"><div class="eyebrow">${isFA?'Free agent':s.ext?'Extension talks':'Contract talks'} · age ${p.age} · ${p.ovr} OVR</div><h2 style="margin-top:4px">${fname(p)}</h2>
       <div class="muted" style="font-size:14px;margin-top:4px">Wants <b style="color:var(--ink)">${money(N.d)} × ${N.y} yr</b>${N.walk?' · <span class="loss">leaning toward free agency</span>':N.loyal?' · <span class="win">happy here, will take less</span>':''}</div></div></div>
     <div class="negot">
@@ -19153,12 +19174,12 @@ function act(a,v,k,el){
   if(a==='simReg'&&el&&document.querySelector('.pg-ov'))return;
   if(a==='simReg'&&el&&el.isConnected&&G.phase==='regular'&&!document.querySelector('.pg-ov')){
     const N=G.sched.length,w0=G.week,me=T(G.user),ov=document.createElement('div');ov.className='pg-ov pg-sim';ov.setAttribute('role','status');
-    ov.innerHTML=`<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="width:${(w0/N*100).toFixed(1)}%"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
+    ov.innerHTML=`<div class="pg-c"><div class="pg-k">Simulating to the playoffs</div><div class="pg-m pg-mr" style="--c:${teamPop(me)}"><span class="pg-lg">${logoSVG(me)}</span><b>${me.abbr}</b><i></i><span class="pg-rec" id="pgRec">${me.w}–${me.l}</span></div><div class="pg-bar"><i id="pgBar" style="transform:translateX(${(w0/N*100-100).toFixed(1)}%)"></i></div><div class="pg-k" id="pgWk">Week ${w0+1} of ${N}</div><div class="pg-res" id="pgRes"></div></div>`;
     document.body.appendChild(ov);let n=0;
     const done=()=>{render();requestAnimationFrame(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),320);});};
     const step=()=>{try{if(G.phase!=='regular'||n++>=20||playWeek()===false){done();return;}}catch(e){console.error(e);done();return;}
       const g=G.lastGame!=null?allGames().find(x=>x.id===G.lastGame):null,wk=Math.min(G.week,N);
-      const bar=$('pgBar');if(bar)bar.style.width=(wk/N*100).toFixed(1)+'%';const rc=$('pgRec');if(rc)rc.textContent=`${me.w}–${me.l}`;
+      smoothBar($('pgBar'),wk/N*100);const rc=$('pgRec');if(rc)rc.textContent=`${me.w}–${me.l}`;
       const wl=$('pgWk');if(wl)wl.textContent=G.phase==='regular'?`Week ${wk+1} of ${N}`:'Regular season complete';
       const rs=$('pgRes');if(rs&&g&&g.played){const home=g.h===G.user,us=home?g.hs:g.as,th=home?g.as:g.hs,o=T(home?g.a:g.h);rs.innerHTML=`<span class="${us>th?'w':'l'}">${us>th?'W':'L'}</span> ${us}–${th} ${home?'vs':'at'} ${o.abbr}`;}
       setTimeout(step,G.phase==='regular'?140:500);};
