@@ -445,6 +445,33 @@ function fvWxStep(ws,acts,S,sc,bt,dtF,now,playIdx){
   if(ws.prints.length>FV_PR_MAX){const n=ws.prints.length-FV_PR_MAX;for(let i=0;i<n;i++){const pr=ws.prints[i];if(pr.die==null)pr.die=ws.clk;}}
   if(ws.prints.length)ws.prints=ws.prints.filter(pr=>fvPrintVis(ws,pr)>0);
 }
+/* each falling flake or drop keeps the shade it always had; flakes of nearly the same shade (within a hundredth or so) are
+   drawn together (computed once) */
+const FV_FLK={};
+function fvFlakes(key,n,alOf){let g=FV_FLK[key];if(g)return g;const B=12,lo=Math.min(...Array.from({length:n},(_,i)=>alOf(i))),hi=Math.max(...Array.from({length:n},(_,i)=>alOf(i))),bk=new Map();
+  for(let i=0;i<n;i++){const b=hi>lo?Math.min(B-1,Math.floor((alOf(i)-lo)/(hi-lo)*B)):0;if(!bk.has(b))bk.set(b,[]);bk.get(b).push(i);}
+  g=[...bk.values()].map(ix=>[ix.reduce((s,i)=>s+alOf(i),0)/ix.length,ix]);FV_FLK[key]=g;return g;}
+/* a footprint or a scuff in the snow as a small picture, drawn once for the current zoom */
+function fvPrintSprite(kind,rx,ry,dpr){rx=Math.round(rx*10)/10;ry=Math.round(ry*10)/10;const key=kind+':'+rx.toFixed(2)+':'+ry.toFixed(2)+':'+dpr,C=FV.prSp||(FV.prSp={});if(key in C)return C[key];
+  const scuff=kind==='scuff',ex=(scuff?1.1:1.08)*Math.max(rx,ry)+2,w=Math.ceil(ex*2*dpr),cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext&&cv.getContext('2d');
+  if(!g){C[key]=null;return null;}
+  g.setTransform(dpr,0,0,dpr,w/2,w/2);
+  if(scuff){g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(1.1,1.1,rx*1.1,ry*1.1,0,0,6.283);g.fill();g.fillStyle='rgba(150,176,200,.3)';g.beginPath();g.ellipse(0,0,rx*.96,ry*.92,0,0,6.283);g.fill();}
+  else{g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(.55,.55,rx*1.05,ry*1.08,0,0,6.283);g.fill();g.fillStyle='rgba(128,156,184,.34)';g.beginPath();g.ellipse(0,0,rx,ry,0,0,6.283);g.fill();}
+  const keys=Object.keys(C);if(keys.length>16)delete C[keys[0]];
+  return C[key]={cv,w:w/dpr,h:w/dpr,ox:w/dpr/2,oy:w/dpr/2};}
+/* the soft snow patches on the field, painted into their own layer in field yards; painted again only when the snow has grown
+   (once a play) or the zoom has changed a good deal. About one canvas pixel per screen pixel, at most 1600 wide */
+function fvMoundLayer(ws,acc,sc2){const X0=-22,X1=122,Y0=-14,Y1=FV_FW+14,res=Math.min(sc2*Math.min(FV.dpr||1,1.5),1600/(X1-X0)),c=ws.ml;
+  if(c&&Math.abs(c.acc-acc)<.004&&c.res>=res*.8&&c.res<=res*1.25)return c;
+  const cv=c?c.cv:document.createElement('canvas'),w=Math.ceil((X1-X0)*res),h=Math.ceil((Y1-Y0)*res);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  const g=cv.getContext&&cv.getContext('2d');if(!g)return null;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+  for(const d of ws.drifts){if(d.edge||acc<=d.th)continue;const f=clamp((acc-d.th)/(1-d.th+.14),0,1),e=f*f*(3-2*f),rxP=d.rx*res*(.62+.52*e),ryP=d.ry*res*(.62+.52*e);
+    g.save();g.translate((d.x-X0)*res,(d.y-Y0)*res);g.rotate(d.ang);g.scale(1,ryP/Math.max(1,rxP));
+    const mg=g.createRadialGradient(0,0,rxP*.08,0,0,rxP);
+    mg.addColorStop(0,`rgba(248,252,255,${(.26+.3*e).toFixed(3)})`);mg.addColorStop(.62,`rgba(236,246,255,${(.14+.18*e).toFixed(3)})`);mg.addColorStop(1,'rgba(232,244,255,0)');
+    g.fillStyle=mg;g.beginPath();g.arc(0,0,rxP,0,6.283);g.fill();g.restore();}
+  return ws.ml={cv,acc,res,X0,Y0};}
 function fvWeather(ctx,W,H,now,k,front,geo){
   const t=now/1000,ws=geo&&geo.ws,px=geo&&geo.px,py=geo&&geo.py,sc2=geo?geo.sc2:7;
   const prog=geo?geo.prog:.35,acc=k==='snow'?(.22+.74*Math.pow(prog,.78)):0;
@@ -474,9 +501,11 @@ function fvWeather(ctx,W,H,now,k,front,geo){
     const baseAl=geo?(.8+acc*.12):.22;
     ctx.fillStyle=`rgba(240,247,253,${baseAl.toFixed(3)})`;ctx.fillRect(0,0,W,H);
     if(ws&&px&&py){
-      /* 1) growing field snow patches & piled sideline snowbanks */
+      /* 1) growing field snow patches & piled sideline snowbanks (the soft patches change only from play to play: they are painted
+         once into a layer of their own, which is laid over the field each frame; the same picture for a fraction of the work) */
+      const ml=fvMoundLayer(ws,acc,sc2);
       for(let i=0;i<ws.drifts.length;i++){
-        const d=ws.drifts[i];if(acc<=d.th)continue;
+        const d=ws.drifts[i];if(acc<=d.th||(ml&&!d.edge))continue;
         const f=clamp((acc-d.th)/(1-d.th+.14),0,1),e=f*f*(3-2*f);
         const sx=px(d.x),sy=py(d.y),rxP=d.rx*sc2*(.62+.52*e),ryP=d.ry*sc2*(.62+.52*e);
         if(sx+rxP*1.4<0||sx-rxP*1.4>W||sy+ryP*1.4<0||sy-ryP*1.4>H)continue;
@@ -499,23 +528,26 @@ function fvWeather(ctx,W,H,now,k,front,geo){
           ctx.restore();
         }
       }
+      if(ml)ctx.drawImage(ml.cv,px(ml.X0),py(ml.Y0),ml.cv.width/ml.res*sc2,ml.cv.height/ml.res*sc2);
       /* 2) player cleat footprints & tackle scuffs, which the falling snow gradually fills back in */
       const fRx=clamp(sc2*.2,1.3,2.3),fRy=clamp(sc2*.12,.8,1.4);
       const sRx=clamp(sc2*.64,3.4,6.2),sRy=clamp(sc2*.38,2.1,3.7);
+      const dpr=FV.dpr||1,spS=fvPrintSprite('step',fRx,fRy,dpr),spC=fvPrintSprite('scuff',sRx,sRy,dpr);
       for(let i=0;i<ws.prints.length;i++){
         const pr=ws.prints[i],sx=px(pr.x),sy=py(pr.y);
         if(sx<-12||sx>W+12||sy<-12||sy>H+12)continue;
         const vis=fvPrintVis(ws,pr);
         if(vis<=.03)continue;
+        const sp=pr.kind==='scuff'?spC:spS;
+        if(sp){/* (one stamp per print: the two shades of the dent are drawn once into a small picture, turned and faded here) */
+          const c=Math.cos(pr.ang)*dpr,sn=Math.sin(pr.ang)*dpr;ctx.setTransform(c,sn,-sn,c,sx*dpr,sy*dpr);ctx.globalAlpha=vis;ctx.drawImage(sp.cv,-sp.ox,-sp.oy,sp.w,sp.h);continue;}
         ctx.save();ctx.translate(sx,sy);ctx.rotate(pr.ang);
         if(pr.kind==='scuff'){
-          /* tackle/dive disturbed snow slide mark */
           ctx.fillStyle=`rgba(255,255,255,${(.4*vis).toFixed(3)})`;
           ctx.beginPath();ctx.ellipse(1.1,1.1,sRx*1.1,sRy*1.1,0,0,6.283);ctx.fill();
           ctx.fillStyle=`rgba(150,176,200,${(.3*vis).toFixed(3)})`;
           ctx.beginPath();ctx.ellipse(0,0,sRx*.96,sRy*.92,0,0,6.283);ctx.fill();
         }else{
-          /* a cleat print: a soft shadowed dent in the snow, not a hole down to the grass */
           ctx.fillStyle=`rgba(255,255,255,${(.3*vis).toFixed(3)})`;
           ctx.beginPath();ctx.ellipse(.55,.55,fRx*1.05,fRy*1.08,0,0,6.283);ctx.fill();
           ctx.fillStyle=`rgba(128,156,184,${(.34*vis).toFixed(3)})`;
@@ -523,6 +555,7 @@ function fvWeather(ctx,W,H,now,k,front,geo){
         }
         ctx.restore();
       }
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
       /* 3) the line of scrimmage and the first-down line sit under this layer, so the snow would bury them: draw them again on top */
       const cr=ctx.canvas.getBoundingClientRect(),fl=ctx.canvas.closest('.fld')||document;
       fl.querySelectorAll('.fl-ln').forEach(el=>{const r=el.getBoundingClientRect();if(!r.height)return;
@@ -543,27 +576,28 @@ function fvWeather(ctx,W,H,now,k,front,geo){
         ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();
       }
     }
+    /* (falling snow is drawn one shade at a time: every flake of a shade goes into one path, so a frame is a few dozen draws
+       rather than several hundred; each flake keeps its own place, size and speed) */
+    const far=fvFlakes('far',110,i=>.26+.24*fvH(i+31)),mid=fvFlakes('mid',150,i=>.46+.42*fvH(i+231)),
+      nearH=fvFlakes('nearH',44,i=>.24+.18*fvH(i+431)),nearC=fvFlakes('nearC',44,i=>.68+.28*fvH(i+431));
     /* far fine flakes */
     ctx.fillStyle='#E4F1FF';
-    for(let i=0;i<110;i++){
-      const sp=10+fvH(i)*13,x=((fvH(i+99)*W+Math.sin(t*.65+i)*7+t*5)%W+W)%W,y=(fvH(i+7)*H+t*sp)%H;
-      ctx.globalAlpha=.26+.24*fvH(i+31);ctx.beginPath();ctx.arc(x,y,.6+.55*fvH(i+53),0,6.283);ctx.fill();
-    }
+    for(const [al,ix] of far){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){
+      const sp=10+fvH(i)*13,x=((fvH(i+99)*W+Math.sin(t*.65+i)*7+t*5)%W+W)%W,y=(fvH(i+7)*H+t*sp)%H,r=.6+.55*fvH(i+53);
+      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.283);}ctx.fill();}
     /* mid-ground drifting flakes (density increases as snow builds up) */
     ctx.fillStyle='#FFFFFF';
     const nMid=Math.round(100+acc*50);
-    for(let i=0;i<nMid;i++){
-      const sp=17+fvH(i+200)*21,x=((fvH(i+299)*W+Math.sin(t*.95+i*1.3)*11+t*10)%W+W)%W,y=(fvH(i+207)*H+t*sp)%H;
-      ctx.globalAlpha=.46+.42*fvH(i+231);ctx.beginPath();ctx.arc(x,y,.95+1.05*fvH(i+253),0,6.283);ctx.fill();
-    }
-    /* near foreground hero flakes */
+    for(const [al,ix] of mid){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){if(i>=nMid)continue;
+      const sp=17+fvH(i+200)*21,x=((fvH(i+299)*W+Math.sin(t*.95+i*1.3)*11+t*10)%W+W)%W,y=(fvH(i+207)*H+t*sp)%H,r=.95+1.05*fvH(i+253);
+      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.283);}ctx.fill();}
+    /* near foreground hero flakes: a soft halo, then the flake */
     const nNear=Math.round(26+acc*18);
-    for(let i=0;i<nNear;i++){
-      const sp=30+fvH(i+400)*24,x=((fvH(i+499)*W+Math.sin(t*1.2+i*1.7)*15+t*16)%W+W)%W,y=(fvH(i+407)*H+t*sp)%H;
-      const rad=1.7+1.15*fvH(i+453);
-      ctx.globalAlpha=.24+.18*fvH(i+431);ctx.fillStyle='#D6EBFF';ctx.beginPath();ctx.arc(x,y,rad*1.65,0,6.283);ctx.fill();
-      ctx.globalAlpha=.68+.28*fvH(i+431);ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();
-    }
+    const nearXY=i=>{const sp=30+fvH(i+400)*24;return [((fvH(i+499)*W+Math.sin(t*1.2+i*1.7)*15+t*16)%W+W)%W,(fvH(i+407)*H+t*sp)%H,1.7+1.15*fvH(i+453)];};
+    ctx.fillStyle='#D6EBFF';
+    for(const [al,ix] of nearH){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){if(i>=nNear)continue;const [x,y,rad]=nearXY(i),r=rad*1.65;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.283);}ctx.fill();}
+    ctx.fillStyle='#FFFFFF';
+    for(const [al,ix] of nearC){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){if(i>=nNear)continue;const [x,y,r]=nearXY(i);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.283);}ctx.fill();}
   }else{
     /* water splash droplets kicked up by wet cleats and tackles */
     if(ws&&px&&py&&ws.splashes.length){
@@ -584,19 +618,17 @@ function fvWeather(ctx,W,H,now,k,front,geo){
       const k2=u/.55,rx=fvH(i*19+fl*37)*W,ry=fvH(i*41+fl*73)*H;
       ctx.globalAlpha=(1-k2)*.36;ctx.beginPath();ctx.ellipse(rx,ry,1.1+k2*3.4,.8+k2*2.2,0,0,6.283);ctx.stroke();
     }
-    /* far fine rain */
+    /* far fine rain (one path per shade, as for the snow) */
     const WW=W+50;
     ctx.strokeStyle='#B8D8F4';ctx.lineWidth=.85;ctx.lineCap='round';
-    for(let i=0;i<58;i++){
+    for(const [al,ix] of fvFlakes('rainF',58,i=>.14+.14*fvH(i+31))){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){
       const sp=230+fvH(i)*120,x=((fvH(i+99)*WW-t*62)%WW+WW)%WW-25,y=(fvH(i+7)*H+t*sp)%H;
-      ctx.globalAlpha=.14+.14*fvH(i+31);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2.1,y+8);ctx.stroke();
-    }
+      ctx.moveTo(x,y);ctx.lineTo(x-2.1,y+8);}ctx.stroke();}
     /* near glossy rain streaks */
     ctx.strokeStyle='#DCF0FF';ctx.lineWidth=1.2;
-    for(let i=0;i<48;i++){
+    for(const [al,ix] of fvFlakes('rainN',48,i=>.26+.26*fvH(i+331))){ctx.globalAlpha=al;ctx.beginPath();for(const i of ix){
       const sp=350+fvH(i+300)*170,x=((fvH(i+399)*WW-t*96)%WW+WW)%WW-25,y=(fvH(i+307)*H+t*sp)%H;
-      ctx.globalAlpha=.26+.26*fvH(i+331);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3.3,y+12.5);ctx.stroke();
-    }
+      ctx.moveTo(x,y);ctx.lineTo(x-3.3,y+12.5);}ctx.stroke();}
   }
   ctx.globalAlpha=1;
 }

@@ -2,6 +2,43 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Live field: one speed limit, one final movement pass, twice as fast to prepare
+
+- One human speed limit for everybody on the field. Before, the fastest players could be animated at up to 12 yards a
+  second, faster than any real player; now the very fastest run about 10.3 flat out and nobody ever passes 10.9.
+  Ratings still matter: above about 9.9 yards a second a faster rating still means a faster man, just by less.
+- The stack of clean-up passes at the end of each play is gone. Four separate fix-ups (spacing twice, speed twice, a
+  "no teleport" pass and a "smooth start" pass) plus a spacing solver that ran up to three times are replaced by one
+  final movement pass: the speed and acceleration solve, then one spacing solve that respects it. The four old passes
+  were deleted from the code.
+- Tackles are drawn as contact, not as one body inside another: the tackler wraps up on the runner's side at about
+  half a yard, two men in on the same stop come in from different sides, and men on the ground lie side by side.
+- The final touches of a play are now worked out once, on the version of the play that is actually shown (the field
+  can build a play up to four times while it decides who is in which body).
+- Faster lookups along each player's path, and less repeated work in the movement passes.
+- Rain and snow look the same but cost far less to draw on a phone: the settled snow patches are painted once per play
+  instead of every frame, footprints are stamped from a small picture instead of drawn shape by shape, and falling
+  flakes and drops are drawn a shade at a time. In a heavy-snow frame with a field full of footprints this cuts the
+  drawing calls from about 1,860 to about 800 and removes all 43 gradient builds per frame; rain goes from 116 to 34.
+- The field audit now also counts jolts (a man whose speed changes faster than 40 yards a second every second, about
+  three times what a sprinter can do), so a jerky animation fails the tests too. Its baseline figure was measured on
+  the build before this change.
+
+Live audit, same 627 scenes as the baseline:
+
+| | Baseline | Now |
+|---|---|---|
+| Faster than humanly possible | 74 | 0 |
+| Jolts | 509 | 115 |
+| Teammates inside each other | 37 | 17 |
+| Opponents inside each other | 208 | 12 |
+| Tackles from too far away | 0 | 0 |
+| Runner downed at the wrong spot | 0 | 0 |
+| Wrong returner | 0 | 0 |
+| Time to prepare a play (median) | about 213 ms | about 101 ms |
+
+Game results are unchanged: the field only shows what the play engine decided.
+
 ## Stories write correct English themselves
 
 - The story templates now produce correct grammar directly instead of relying on a clean-up pass afterwards. That

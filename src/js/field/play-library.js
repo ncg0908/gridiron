@@ -237,14 +237,19 @@ function fvTackle(S,g,i){
     const dn2=norm(dC)||dirC,perp=[-dn2[1],dn2[0]],so=(pc[1]>FV_FW/2?1:-1),ps=(perp[1]*so>=0)?1:-1;
     const off=[-dn2[0]*st.beh-(st.out?perp[0]*ps*.55:0)+(st.dive?dn2[0]*.25:0),-dn2[1]*st.beh-(st.out?perp[1]*ps*.55:0)+(st.dive?dn2[1]*.25:0)];   /* (a sideline tackler drives him out from the field side: he ends on the inside shoulder) */
     const tp0=fvAt(T.k,tc),r0=[tp0[0]-cp0[0],tp0[1]-cp0[1]];
+    /* (he is on the runner, never inside him: his centre stays at least a body's half-width from the runner's, whatever the blend
+       of where he hit and where he ends up passes through) */
+    const carF=t=>{const u=clamp((t-tc)/Math.max(1,te3-tc),0,1),f=1-Math.pow(1-u,st.p);return [cp0[0]+dC[0]*f,cp0[1]+dC[1]*f];},
+      ofD=norm(off)||norm(r0)||[-dn2[0],-dn2[1]],touch=fn=>t=>{const q=fn(t),c=carF(t),dx=q[0]-c[0],dy=q[1]-c[1],d=Math.hypot(dx,dy),m=FV_TOUCH+.1;if(d>=m)return q;
+        const u=d>.05?[dx/d,dy/d]:ofD;return [c[0]+u[0]*m,c[1]+u[1]*m];};
     /* on a sack, keep the sacker's real impact follow-through (smoothly decelerating AFTER contact, never snapping to 0 at tc and causing pre-braking!) */
     if(S.sackQ&&/^oQB/.test(car.key.slice(1))){
       const vtm=Math.hypot(vtv[0],vtv[1]),uImp=dirT||norm([pc[0]-tp0[0],pc[1]-tp0[1]])||[S.dir,0];
       const followT=rs(380),followD=clamp(vtm*.22,.7,1.55);
-      settle(T,tc,Math.max(te3+rs(260),tc+followT),t=>{const f=clamp((t-tc)/followT,0,1),go=f*(2-f)*followD;return [tp0[0]+uImp[0]*go,clamp(tp0[1]+uImp[1]*go,.8,FV_FW-.8)];});
+      settle(T,tc,Math.max(te3+rs(260),tc+followT),touch(t=>{const f=clamp((t-tc)/followT,0,1),go=f*(2-f)*followD;return [tp0[0]+uImp[0]*go,clamp(tp0[1]+uImp[1]*go,.8,FV_FW-.8)];}));
     }else{
-      const Tw=Math.max(te3-tc+rs(380),rs(520));settle(T,tc,te3+rs(380),t=>{const u=clamp((t-tc)/Math.max(1,te3-tc),0,1),f=1-Math.pow(1-u,st.p),cx=cp0[0]+dC[0]*f,cy=cp0[1]+dC[1]*f,w=sm(clamp((t-tc)/Tw,0,1));
-      return [cx+r0[0]*(1-w)+off[0]*w,cy+r0[1]*(1-w)+off[1]*w];});
+      const Tw=Math.max(te3-tc+rs(380),rs(520));settle(T,tc,te3+rs(380),touch(t=>{const u=clamp((t-tc)/Math.max(1,te3-tc),0,1),f=1-Math.pow(1-u,st.p),cx=cp0[0]+dC[0]*f,cy=cp0[1]+dC[1]*f,w=sm(clamp((t-tc)/Tw,0,1));
+      return [cx+r0[0]*(1-w)+off[0]*w,cy+r0[1]*(1-w)+off[1]*w];}));
     }
     if(st.dive||st.trip)(S.mv=S.mv||[]).push({kind:'down',a:T,t0:tc+rs(40),t1:te3+rs(900)});
     /* others pile on, each from his own side, a little after the first: each keeps his own path until he is near his place at the
@@ -309,25 +314,6 @@ function fvLeash(S){
     for(let t=st;t<=S.dur;t+=st){const p=fvAt(a.k,t),dx=p[0]-q[0],dy=p[1]-q[1],d=Math.hypot(dx,dy),vm=v0*(t>hT-rs(380)&&t<hT+rs(120)?1.7:1.3);
       if(d>vm){q=[q[0]+dx/d*vm,q[1]+dy/d*vm];clipped=true;}else q=p;out.push({t,x:q[0],y:q[1],s:0});}
     if(clipped)a.k=out;}
-  return S;}
-/* bodies are solid: two men are never in the same spot. Wherever the choreography has two players closer than a body's width
-   (and it is not a tackle, which is a collision), each is eased apart by half the overlap, smoothly over time so nobody pops */
-function fvSeparate(S){
-  const K=FV_RTK,st=40,n=Math.ceil(S.dur/st)+1,A=S.act;if(A.length<2||n<4)return S;
-  const hit=(S.fx||[]).filter(f=>f.a).map(f=>[f.a,f.t]),downs=(S.mv||[]).filter(e=>e.kind==='down'&&e.a);
-  const P=A.map(a=>{const q=[];for(let k=0;k<n;k++)q.push(fvAt(a.k,k*st));return q;}),D=A.map(()=>new Array(n).fill(0).map(()=>[0,0]));
-  const free=(a,t)=>!downs.some(e=>e.a===a&&t>=e.t0-60&&t<=e.t1+60),inHit=(a,b,t)=>hit.some(h=>(h[0]===a||h[0]===b)&&Math.abs(h[1]-t)<340/K);
-  let any=false;
-  for(let k=0;k<n;k++){const t=k*st;
-    for(let x=0;x<A.length;x++)for(let y=x+1;y<A.length;y++){
-      const dx=P[x][k][0]-P[y][k][0],dy=P[x][k][1]-P[y][k][1],d=Math.hypot(dx,dy),floor=A[x].tm===A[y].tm?.8:.72;
-      if(d>=floor||d<1e-3)continue;if(A[x].tm!==A[y].tm&&inHit(A[x],A[y],t))continue;if(!free(A[x],t)||!free(A[y],t))continue;
-      const o=(floor-d)/2,ux=dx/d,uy=dy/d;D[x][k][0]+=ux*o;D[x][k][1]+=uy*o;D[y][k][0]-=ux*o;D[y][k][1]-=uy*o;any=true;}}
-  if(!any)return S;
-  A.forEach((a,m)=>{let moved=false;for(let k=0;k<n&&!moved;k++)if(D[m][k][0]||D[m][k][1])moved=true;if(!moved)return;
-    const out=[];for(let k=0;k<n;k++){let sx=0,sy=0,wt=0;for(let j=Math.max(0,k-4);j<=Math.min(n-1,k+4);j++){const w=1-Math.abs(j-k)/5;sx+=D[m][j][0]*w;sy+=D[m][j][1]*w;wt+=w;}
-      out.push({t:k*st,x:P[m][k][0]+sx/wt,y:clamp(P[m][k][1]+sy/wt,.8,FV_FW-.8),s:0});}
-    const last=a.k[a.k.length-1];if(last.t>(n-1)*st)out.push({...last});a.k=out;});
   return S;}
 /* a tackle is contact: the hit is timed for the moment the tackler actually reaches the man he is tackling (within a step of when
    the script put it), not for a moment before he has got there */

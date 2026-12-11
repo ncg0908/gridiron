@@ -198,7 +198,8 @@
      "p90Ms": 367.5,
      "maxMs": 693.4,
      "meanMs": 227.9
-    }
+    },
+    "jolt": 509
    },
    "seconds": 146,
    "title": "Live-game field audit"
