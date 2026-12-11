@@ -1,0 +1,13 @@
+{
+  "name": "gridiron-football-league",
+  "private": true,
+  "description": "Gridiron Football League: a single-file football GM game",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node tests/run.js",
+    "test:quick": "node tests/run.js --quick"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}
