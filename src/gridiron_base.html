@@ -3729,14 +3729,11 @@ main:has(>.wb){padding-bottom:0}
 .mu3-wx.wx-snow .wx-fx b:nth-child(7){left:91%;width:2px;height:2px;animation-duration:1.65s;animation-delay:-.95s}
 @keyframes wxSnowFall{0%{transform:translate3d(0,-7px,0);opacity:0}18%{opacity:.95}50%{transform:translate3d(2.6px,8px,0);opacity:.9}84%{opacity:.78}100%{transform:translate3d(-2.2px,23px,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.mu3-wx .wx-fx b{animation:none!important;opacity:.45;top:50%}}
-/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week pulses red and blue */
-.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:#B3122E;animation:mu3Gw 1.5s ease-in-out infinite}
+/* every matchup tag sits above the VS, stacked, and each one moves: Game of the Week has red and blue drifting slowly across it, never all one colour */
+.mu3-gw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#FFFFFF;border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap;background:linear-gradient(90deg,#C8102E 0%,#1D4FB8 25%,#C8102E 50%,#1D4FB8 75%,#C8102E 100%) 0 0/200% 100%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.4);animation:mu3Gw 9s linear infinite}
 .mu3-gw em{position:relative;z-index:2;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .mu3-gw svg{position:relative;z-index:2;width:11px;height:11px;fill:#FFFFFF;stroke:none;flex:none}
-@keyframes mu3Gw{0%,100%{background-color:#C8102E;box-shadow:0 0 0 0 rgba(200,16,46,.55),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
-  25%{transform:scale(1.07)}
-  50%{background-color:#1D4FB8;box-shadow:0 0 12px 2px rgba(29,79,184,.65),0 2px 8px rgba(0,0,0,.4);transform:scale(1)}
-  75%{transform:scale(1.07)}}
+@keyframes mu3Gw{to{background-position:100% 0}}
 /* a division game: the division's name, red for the AGC and blue for the NGC, with a shine running through the letters and sparkles twinkling around them */
 .dv-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;font:800 9.5px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 11px;white-space:nowrap;background:rgba(8,12,17,.78);box-shadow:inset 0 0 0 1px var(--dl),0 0 10px var(--dg),0 2px 8px rgba(0,0,0,.4)}
 .dv-tag.dv-a{--dc:#FF5566;--dl:rgba(255,85,102,.6);--dg:rgba(255,60,80,.28)}
