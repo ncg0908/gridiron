@@ -2,6 +2,19 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Errors are no longer hidden
+
+- The code had 133 places that caught an error and silently ignored it, so a real bug could go unnoticed. Each one
+  was reviewed:
+  - 103 now record the error with a short description of what failed (for example "reading the save" or
+    "sheet position") and show it once in the browser's console. The first 40 are kept in a list the tests can
+    read, so a problem can be traced instead of guessed at.
+  - 30 stay silent on purpose, each with a note saying why that is harmless. These are browser features that are
+    missing on some phones (vibration, locking the screen orientation, the font loading check, pointer capture,
+    some animations) or storage that is blocked in private browsing, where the game already has a fallback.
+- Playing seasons in the tests logs no caught errors at all, so no hidden bug was found behind these. The
+  same-seed test now fails if any caught error is logged while playing.
+
 ## Styling cleanup
 
 - 149 style rules repeated a selector that was already styled elsewhere (often in a later "patch" layer that

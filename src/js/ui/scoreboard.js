@@ -29,7 +29,7 @@ function sbOpen(games,ttl,doneId){
   S.forEach(s=>{const n=el.querySelector(`[data-g="${s.g.id}"]`);s.el=n;s.big=n.classList.contains('lsb-hero');
     s.rows=[0,1].map(i=>n.querySelector(`[data-side="${i}"]`));s.nums=s.big?[0,1].map(i=>n.querySelector(`[data-n="${i}"]`)):s.rows.map(r=>r.querySelector('.lsb-n'));
     s.st=n.querySelector(s.big?'.lsb-hst':'.lsb-st');s.tick=s.big?n.querySelector('.lsb-tick'):null;});
-  const an=(n,kf,o)=>{try{n.animate(kf,o);}catch(e){}};
+  const an=(n,kf,o)=>{try{n.animate(kf,o);}catch(e){/* harmless: no Web Animations support: the element simply does not animate */}};
   const setFinal=s=>{if(s.fin)return;s.fin=true;s.sc=[s.g.as,s.g.hs];s.nums.forEach((n,i)=>n.textContent=s.sc[i]);s.el.classList.add('fin');
     /* a finished game opens its box score */
     s.el.dataset.act='game';s.el.dataset.v=s.g.id;s.el.setAttribute('role','button');s.el.setAttribute('aria-label',`${T(s.g.a).abbr} at ${T(s.g.h).abbr}, final. Open the box score`);
@@ -61,7 +61,7 @@ function sbOpen(games,ttl,doneId){
   el.querySelector('.lsb-skip').addEventListener('click',e=>{e.stopPropagation();if(st.done)sbClose();else finish();});
   /* always fits one screen: the board shrinks a little on short displays instead of scrolling */
   const body=el.querySelector('.lsb-body'),scr=el.querySelector('.lsb-scroll');st.fit=()=>{body.style.zoom='';let z=1;for(let i=0;i<3;i++){const h=scr.scrollHeight,a=scr.clientHeight;if(!(a>0)||h<=a+.5)break;z=Math.max(.7,z*a/h-.004);body.style.zoom=z.toFixed(3);}};
-  st.fit();requestAnimationFrame(()=>{if(sbRun===st)st.fit();});try{document.fonts&&document.fonts.ready.then(()=>{if(sbRun===st)st.fit();});}catch(e){}addEventListener('resize',st.fit);
+  st.fit();requestAnimationFrame(()=>{if(sbRun===st)st.fit();});try{document.fonts&&document.fonts.ready.then(()=>{if(sbRun===st)st.fit();});}catch(e){/* harmless: font loading API missing: the fit above still ran */}addEventListener('resize',st.fit);
   paint(0);st.raf=requestAnimationFrame(frame);return true;
 }
 function sbClose(){const st=sbRun;if(!st||st.closing)return;st.closing=true;bgSync();cancelAnimationFrame(st.raf);

@@ -25,23 +25,23 @@ function orbTick(){if(orbT&&orbT.raf!=null)cancelAnimationFrame(orbT.raf);else c
       if(a.playState!=='running'){wait=Math.min(wait,500);return;}   /* paused (page covered): check back shortly */
       wait=Math.min(wait,orbNext(p)*ct.duration/(Math.abs(a.playbackRate)||1));});
     /* wake a little early, then make the change inside the very frame where CSS would have made it */
-    if(wait<Infinity){if(wait>40)orbT=setTimeout(orbTick,wait-34);else{const h=requestAnimationFrame(orbTick);orbT={raf:h};}}}catch(e){}
+    if(wait<Infinity){if(wait>40)orbT=setTimeout(orbTick,wait-34);else{const h=requestAnimationFrame(orbTick);orbT={raf:h};}}}catch(e){softErr('scoreboard clock',e);}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)orbTick();});
 let bgPT=null,bgPaused=[];
 function bgCovered(){const vis=id=>{const e=$(id);return !!e&&!e.hidden;};return (!!UI.live&&vis('live'))||(!!sbRun&&!sbRun.closing)||vis('aw')||vis('cov')||!!$('champ')||!!$('lot');}
 function bgSync(){
   try{
-    if(!bgCovered()){clearTimeout(bgPT);bgPT=null;if(bgPaused.length){const L=bgPaused;bgPaused=[];L.forEach(a=>{try{if(a.playState==='paused')a.play();}catch(e){}});}return;}
+    if(!bgCovered()){clearTimeout(bgPT);bgPT=null;if(bgPaused.length){const L=bgPaused;bgPaused=[];L.forEach(a=>{try{if(a.playState==='paused')a.play();}catch(e){/* harmless: no Web Animations support: nothing was paused */}});}return;}
     if(bgPT||typeof document.getAnimations!=='function')return;
     bgPT=setTimeout(()=>{bgPT=null;try{if(!bgCovered())return;const roots=['main','top','tabs'].map(id=>$(id)).filter(Boolean);
       document.getAnimations().forEach(a=>{const ef=a.effect,t=ef&&ef.target;if(!a.animationName||a.playState!=='running'||!t||!ef.getTiming||ef.getTiming().iterations!==Infinity)return;
-        if(!roots.some(r=>r.contains(t)))return;a.pause();bgPaused.push(a);});}catch(e){}},600);   /* after the overlay's fade-in, so nothing freezes while it is still see-through */
-  }catch(e){}
+        if(!roots.some(r=>r.contains(t)))return;a.pause();bgPaused.push(a);});}catch(e){/* harmless: no Web Animations support: nothing to pause */}},600);   /* after the overlay's fade-in, so nothing freezes while it is still see-through */
+  }catch(e){/* harmless: no Web Animations support: nothing to resume */}
 }
 function saveSoon(){saveDue=true;clearTimeout(saveT);saveT=setTimeout(saveFlush,UI.live&&UI.live.playing?3000:400);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveDue){saveDue=false;clearTimeout(saveT);try{save();}catch(e){}}});
-window.addEventListener('pagehide',()=>{if(saveDue){saveDue=false;clearTimeout(saveT);try{save();}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveDue){saveDue=false;clearTimeout(saveT);try{save();}catch(e){softErr('saving when the app is hidden',e);}}});
+window.addEventListener('pagehide',()=>{if(saveDue){saveDue=false;clearTimeout(saveT);try{save();}catch(e){softErr('saving when the page closes',e);}}});
 /* taps that only open or flip a sheet: nothing on the page beneath changes */
 const SHEET_ACTS=new Set(['asgSide','player','team','game','story','book','txOpen','gm','franchise','gameTab','boxTeam','bkTab','bkSide','ptab']);
 /* taps that only move around the app: no league data changes, so there is nothing to save */
@@ -127,10 +127,10 @@ function act(a,v,k,el){
   const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'){UI.cfm=null;clearTimeout(cfmTimer);}
   switch(a){
     case 'slotSel':slSelect(id);return;
-    case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);}catch(e){}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
+    case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);}catch(e){softErr('hireUserGM',e);}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
     case 'startGo':if(G.user!=null){UI.confirmFresh=true;break;}UI.startGo=true;break;
     case 'freshNo':UI.confirmFresh=false;break;
-    case 'freshYes':{UI.confirmFresh=false;zGen++;SAVE_Z=false;zDirty=false;try{localStorage.removeItem(KEY);}catch(e){}clearTimers();Object.assign(UI,{trade:{tid:null,mine:[],theirs:[],mineP:[],theirsP:[]},offCache:{},offMemo:[],sheet:null,sheetStack:[],tab:'home',live:null,awOpen:false,menu:false,startGo:true,gmDone:false,jobPool:null,jobView:null,slotWin:null,slotSel:null,lotShow:null,coverOpen:false,welcome:false,poAnim:null,poMoment:null,poFresh:false});generateLeague();window.scrollTo(0,0);break;}
+    case 'freshYes':{UI.confirmFresh=false;zGen++;SAVE_Z=false;zDirty=false;try{localStorage.removeItem(KEY);}catch(e){/* harmless: storage blocked (private browsing): there is no save to remove */}clearTimers();Object.assign(UI,{trade:{tid:null,mine:[],theirs:[],mineP:[],theirsP:[]},offCache:{},offMemo:[],sheet:null,sheetStack:[],tab:'home',live:null,awOpen:false,menu:false,startGo:true,gmDone:false,jobPool:null,jobView:null,slotWin:null,slotSel:null,lotShow:null,coverOpen:false,welcome:false,poAnim:null,poMoment:null,poFresh:false});generateLeague();window.scrollTo(0,0);break;}
     case 'toMenu':save();clearTimers();Object.assign(UI,{sheet:null,sheetStack:[],live:null,awOpen:false,coverOpen:false,lotShow:null,dLive:false,menu:true,startGo:false,confirmFresh:false,welcome:false});window.scrollTo(0,0);break;
     case 'menuContinue':UI.menu=false;UI.tab='home';window.scrollTo(0,0);break;
     case 'randTeam':randTeam();return;
@@ -140,7 +140,7 @@ function act(a,v,k,el){
     case 'jobWalk':{if(!G.jobs||!armed('jw'))break;jobsWalk();UI.jobView=null;UI._joK=null;UI._joV=null;UI.sheet=null;UI.sheetStack=[];UI.tab='home';window.scrollTo(0,0);break;}
     case 'champRaise':champBurst();return;
     case 'champClose':(G.celeb||(G.celeb={}))[G.year]=1;save();{const c=$('champ');if(c)c.remove();}window.scrollTo(0,0);break;
-    case 'tab':if(v===UI.tab&&!UI.sheet){try{window.scrollTo({top:0,behavior:'smooth'});document.body.scrollTo({top:0,behavior:'smooth'});}catch(e){}return;}   /* already here: no redraw, so the story carousel keeps its place */
+    case 'tab':if(v===UI.tab&&!UI.sheet){try{window.scrollTo({top:0,behavior:'smooth'});document.body.scrollTo({top:0,behavior:'smooth'});}catch(e){/* harmless: smooth scrolling is cosmetic */}return;}   /* already here: no redraw, so the story carousel keeps its place */
       UI.tab=v;UI.sheet=null;UI.sheetStack=[];window.scrollTo(0,0);break;
     case 'play':if(playWeek()){UI.homeTab='news';sbOpen(G.sched[G.week-1],`Week ${G.week}`);}break;
     case 'watch':if(playWeek()){UI.homeTab='news';const wk=G.sched[G.week-1],tt=`Week ${G.week}`;openLive(G.lastGame);if(UI.live)UI.live.sb={games:wk,ttl:tt};else sbOpen(wk,tt);}break;
@@ -289,7 +289,7 @@ function migrateSave(){
   if(G.ruV!==1){G.ruV=1;const ru={};(G.history||[]).forEach(x=>{if(G.teams[x.ru])ru[x.year]=T(x.ru).abbr;});
     const mark=p=>(p.hist||[]).forEach(h=>{if(!h.ch&&!h.tm&&ru[h.y]&&ru[h.y]===h.t)h.ru=1;});G.players.forEach(mark);(G.hof||[]).forEach(x=>{if(x.p)mark(x.p);});}
   /* the head-to-head archive (Game of the Week history): a save from before it starts from the season it still holds */
-  if(!G.gl){G.gl=[];try{const done=G.phase==='done'||['resign','fa','draft','final'].includes(G.phase);if(done&&G.po&&G.po.rounds&&G.po.rounds[3]&&G.po.rounds[3][0]&&G.po.rounds[3][0].played)glArchive(G.phase==='done'?G.year:G.year-1);}catch(e){}}
+  if(!G.gl){G.gl=[];try{const done=G.phase==='done'||['resign','fa','draft','final'].includes(G.phase);if(done&&G.po&&G.po.rounds&&G.po.rounds[3]&&G.po.rounds[3][0]&&G.po.rounds[3][0].played)glArchive(G.phase==='done'?G.year:G.year-1);}catch(e){softErr('league archive',e);}}
   /* Icons are gone: a player who was one keeps his ratings and history and develops like anyone else from here (his ceiling comes back
      to a normal elite one if he is still growing) */
   {const un=p=>{if(!p||!p.gx)return;delete p.gx;if(p.age<=p.pk)p.pot=Math.max(p.ovr,Math.min(p.pot||p.ovr,94));};
@@ -306,7 +306,7 @@ function migrateSave(){
   /* the locker-room feed (v172-v175) is gone: drop its posts and per-player flags */
   if(G.rel||G.relG||G.relKnown){['rel','relG','relId','relSeen','relLast','relKnown'].forEach(k=>delete G[k]);G.players.forEach(p=>{['moE','oneMore','pch','wS','wM','wH','jN','wM0','lf','retPlan'].forEach(k=>delete p[k]);});}
 
-  try{syncHistOvr();}catch(e){}
+  try{syncHistOvr();}catch(e){softErr('syncHistOvr',e);}
   if(G.dead&&G.dead.some(d=>d.y==null))G.dead=G.dead.flatMap(d=>d.y!=null?[d]:Array.from({length:d.yrs||0},(_,i)=>({tid:d.tid,pid:null,n:'',pos:'',y:G.year+i,amt:d.amt})));
   /* fix venue balance in a season already underway: flip unplayed games only */
   if(G.phase==='regular'&&G.sched&&!G.venueFix){G.venueFix=G.year;const all=G.sched.flat(),hc={};G.teams.forEach(t=>hc[t.id]=0);all.forEach(g=>hc[g.h]++);
@@ -323,8 +323,8 @@ function migrateSave(){
     G.players.forEach(p=>{if(p.salary)p.salary=r2(clamp(.75+(p.salary-.75)*SAL_K,.75,capNow()*.22));if(p.ask)p.ask=askSalary(p);});
     G.teams.forEach(t=>{if(payroll(t.id)>capNow())fitCap(t.id,capNow()-2);});
     if(G.phase==='resign')G.teams.forEach(t=>roster(t.id).filter(p=>p.yrs<=0).forEach(p=>negInit(p,t.id)));}
-  const ex=expandLeague();ensurePicks();try{ensureGMs();}catch(e){}
-  try{if(G.jobs&&G.jobs.y!==G.year)delete G.jobs;userCtr();}catch(e){}G.tx=G.tx||[];
+  const ex=expandLeague();ensurePicks();try{ensureGMs();}catch(e){softErr('ensureGMs',e);}
+  try{if(G.jobs&&G.jobs.y!==G.year)delete G.jobs;userCtr();}catch(e){softErr('GM contract check',e);}G.tx=G.tx||[];
   G.players.forEach(p=>{ensureDev(p);if(!p.org)guessOrigin(p,p.tid);});if(G.draft)G.draft.pros.forEach(ensureDev);if(G.dclass&&G.dclass.pros)G.dclass.pros.forEach(ensureDev);
   /* recalculate player overalls once under the unified position-skill + 7-trait weighting */
   if(G.atrV!==1){G.atrV=1;const rec=p=>{if(!p||p.id<0||!POS_ATTR[p.pos])return;const o0=p.ovr;if(p.bOvr==null)p.bOvr=o0;syncOvr(p);const d=p.ovr-o0;if(p.lo!=null&&p.hi!=null){p.lo=clamp(p.lo+d,35,99);p.hi=clamp(p.hi+d,p.lo,99);}if(p.age>(p.pk||28)+1)p.pot=p.ovr;else if(p.pot!=null)p.pot=Math.max(p.pot,p.ovr);};
@@ -333,7 +333,7 @@ function migrateSave(){
 }
 function boot(data){
   if(data&&data.G){G=data.G;Object.assign(UI,data.UI||{});}
-  else{let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){}
+  else{let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){/* harmless: storage blocked (private browsing): starts without a save */}
     if(raw&&raw.startsWith(ZP)){SAVE_Z=true;zDec(raw).then(g=>{G=g&&g.v===1?g:null;boot2();}).catch(()=>{G=null;boot2();warn("Couldn't read the saved league on this device.");});return;}
     G=load();}
   boot2();

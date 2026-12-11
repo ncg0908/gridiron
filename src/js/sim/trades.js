@@ -134,13 +134,13 @@ function execTrade(a,b,ga,gb){
   const pm=id=>G.players.find(p=>p.id===id),pk=id=>G.picks.find(p=>p.id===id);
   const A={pl:(ga.pl||[]).map(pm).filter(Boolean),pk:(ga.pk||[]).map(pk).filter(Boolean)},B={pl:(gb.pl||[]).map(pm).filter(Boolean),pk:(gb.pk||[]).map(pk).filter(Boolean)};
   const snap=S=>({pl:S.pl.map(p=>({id:p.id,n:fname(p),pos:p.pos,ovr:p.ovr,age:p.age})),pk:S.pk.map(x=>{const o={lbl:pickLbl(x),rd:x.rd,y:x.y},n=pickNo(x);if(n!=null)o.n=n;return o;})});   /* n: the pick's number, when the order is already set */
-  const tx=logTx({k:'trade',a,b,ga:snap(A),gb:snap(B)});try{tx.ctx=cached(()=>tradeCtx(a,b,A,B));}catch(e){}
+  const tx=logTx({k:'trade',a,b,ga:snap(A),gb:snap(B)});try{tx.ctx=cached(()=>tradeCtx(a,b,A,B));}catch(e){softErr('cached',e);}
   try{if(a!==G.user&&b!==G.user){const tv=S=>S.pl.reduce((t,p)=>t+tradeValueTrue(p),0)+S.pk.reduce((t,k)=>t+pickValue(k,null),0),net=tv(B)-tv(A),ga0=gmOf(a),gb0=gmOf(b);
     [[ga0,net],[gb0,-net]].forEach(([g,n])=>{if(!g)return;g.st=g.st||{tw:0,tl:0};if(n>120)g.st.tw++;else if(n<-120)g.st.tl++;});
     const wn=net>=0?a:b,ls=wn===a?b:a,nn=Math.abs(net),gw=gmOf(wn),gl=gmOf(ls),Sw=wn===a?A:B,Sl=wn===a?B:A;G.savN=G.savN||{};
     if(gw&&gsk(wn,'tr')>=.35&&nn>=180&&(G.savN[G.year]||0)<3){
       const sold=Sw.pl.filter(p=>p.age>=28&&tradeValue(p)-tradeValueTrue(p)>50).sort((x,y)=>y.ovr-x.ovr)[0],got=Sl.pl.filter(p=>p.age<=25&&tradeValueTrue(p)-tradeValue(p)>50).sort((x,y)=>y.ovr-x.ovr)[0],pl=sold||got;
-      G.savN[G.year]=(G.savN[G.year]||0)+1;(G.wkEv=G.wkEv||[]).push({k:'savvy',tx:tx.id,w:wn,l:ls,wg:gw.id,lg:gl?gl.id:null,net:nn,ang:sold?'sell':got?'buy':'win',pid:pl?pl.id:null,pn:pl?fname(pl):'',age:pl?pl.age:0,ovr:pl?pl.ovr:0});}}}catch(e){}
+      G.savN[G.year]=(G.savN[G.year]||0)+1;(G.wkEv=G.wkEv||[]).push({k:'savvy',tx:tx.id,w:wn,l:ls,wg:gw.id,lg:gl?gl.id:null,net:nn,ang:sold?'sell':got?'buy':'win',pid:pl?pl.id:null,pn:pl?fname(pl):'',age:pl?pl.age:0,ovr:pl?pl.ovr:0});}}}catch(e){softErr('trade savvy record',e);}
   [...A.pl,...B.pl].forEach(p=>{p.trY=trSeason();});A.pl.forEach(p=>{if(a===G.user)(G.relEv=G.relEv||[]).push({k:'gone',pid:p.id,how:'trade'});p.tid=b;delete p.req;});A.pk.forEach(x=>{x.own=b;});B.pl.forEach(p=>{if(b===G.user)(G.relEv=G.relEv||[]).push({k:'gone',pid:p.id,how:'trade'});p.tid=a;delete p.req;});B.pk.forEach(x=>{x.own=a;});syncDraftOrder();
   capFixAfterTrade(a,B.pl.map(p=>p.id));capFixAfterTrade(b,A.pl.map(p=>p.id));
   const moved=new Set([...A.pl,...B.pl].map(p=>p.id));G.block=(G.block||[]).filter(id=>!moved.has(id));G.offers=(G.offers||[]).filter(o=>!moved.has(o.pid));
@@ -150,7 +150,7 @@ function execTrade(a,b,ga,gb){
   (G.wkEv=G.wkEv||[]).push({k:'trade',tx:tx.id});
   if(a===G.user||b===G.user)addNews(tx.txt);
   else if([...tx.ga.pl,...tx.gb.pl].some(p=>p.ovr>=80))addNews(tx.txt);
-  try{trimRoster(a);trimRoster(b);}catch(e){}
+  try{trimRoster(a);trimRoster(b);}catch(e){softErr('trimRoster',e);}
   return tx;
 }
 /* a team shops a player who wants out: the clubs he would start for, best offer first */

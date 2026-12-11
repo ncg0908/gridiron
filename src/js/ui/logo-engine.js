@@ -87,5 +87,5 @@ function render(){
   document.querySelectorAll('.chips[data-key]').forEach(el=>{if(keepX[el.dataset.key]!=null)el.scrollLeft=keepX[el.dataset.key];});
   if(document.body.classList.contains('fitpg')&&!document.querySelector('#main>.wrap.gmx,#main>.wrap.slx'))document.body.classList.remove('fitpg');
   bodyLockSync();
-  try{moAfter(mo0);}catch(e){}
+  try{moAfter(mo0);}catch(e){softErr('moAfter',e);}
 }

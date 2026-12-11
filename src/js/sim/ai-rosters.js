@@ -42,7 +42,7 @@ function aiManage(tid,splurge){
   /* cut whoever frees the most room this season for the least dead money later */
   const cutScore=p=>cutFree(p)-.6*deadLaterOf(p);
   while(payroll(tid)>capNow()&&guard++<25){const st=new Set(starterIds(tid)),xs=payroll(tid)-capNow();let c=roster(tid).filter(p=>!st.has(p.id)&&p.salary>.8&&(p.salary>=xs*.6||xs<3)).sort((a,b)=>cutScore(b)-cutScore(a))[0];   /* a big overage can't be fixed by trimming the bench */
-    if(!c){if(tid!==G.user&&guard===1)try{if(salaryDump(tid))continue;}catch(e){}c=roster(tid).sort((a,b)=>cutScore(b)-cutScore(a))[0];if(!c)break;if(tid!==G.user&&c.ovr>=72){logTx({k:'release',tid,pid:c.id,txt:`Over the cap, ${cn(T(tid))} had to release ${c.pos} ${fname(c)} (${c.ovr}).`});G.capCut=G.capCut||{};G.capCut[tid]=(G.capCut[tid]||0)+1;G.ctY=G.ctY||{};if(G.ctY[tid]!==G.year){G.ctY[tid]=G.year;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid,room:capRoom(tid),pid:c.id,pn:fname(c),pos:c.pos,ovr:c.ovr});}}}
+    if(!c){if(tid!==G.user&&guard===1)try{if(salaryDump(tid))continue;}catch(e){softErr('salaryDump',e);}c=roster(tid).sort((a,b)=>cutScore(b)-cutScore(a))[0];if(!c)break;if(tid!==G.user&&c.ovr>=72){logTx({k:'release',tid,pid:c.id,txt:`Over the cap, ${cn(T(tid))} had to release ${c.pos} ${fname(c)} (${c.ovr}).`});G.capCut=G.capCut||{};G.capCut[tid]=(G.capCut[tid]||0)+1;G.ctY=G.ctY||{};if(G.ctY[tid]!==G.year){G.ctY[tid]=G.year;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid,room:capRoom(tid),pid:c.id,pn:fname(c),pos:c.pos,ovr:c.ovr});}}}
     toFA(c,.9);}
   fillReq(tid);
   if(splurge){

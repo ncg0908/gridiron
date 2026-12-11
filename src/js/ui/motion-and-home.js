@@ -38,7 +38,7 @@ function moBefore(){if(!moOn())return null;const sc=document.body.scrollTop||0,r
   for(const [e,k] of moRowKeys()){const r=e.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)continue;rows.set(k,r.top+sc);}
   return {sig:MO_LAST,rows,sh:moSheetSig()};}
 function moBusy(e){try{return e.getAnimations().some(a=>a.playState==='running');}catch(x){return true;}}
-function moAnim(e,kf,o){if(!e||!e.animate||moBusy(e))return;try{e.animate(kf,{fill:'none',...o});}catch(x){}}
+function moAnim(e,kf,o){if(!e||!e.animate||moBusy(e))return;try{e.animate(kf,{fill:'none',...o});}catch(x){/* harmless: no Web Animations support: the element simply does not animate */}}
 function moAfter(m0){
   const on=moOn();const sig=on?moSig():null;const prev=m0&&m0.sig;MO_LAST=sig;
   if(!on||!m0||!sig)return;
@@ -73,7 +73,7 @@ function moCount(e,a,b){a=String(a);b=String(b);
   requestAnimationFrame(step);}
 /* the page scrolls only when nothing covers it: one rule, worked out from what is actually open, instead of each overlay setting and clearing it */
 function bodyLockSync(){try{const vis=id=>{const e=$(id);return !!e&&!e.hidden;},sh=$('sheet'),sheetOpen=!!sh&&!sh.hidden&&!sh.classList.contains('closing');
-  document.body.style.overflow=sheetOpen||!!UI.live||!!(sbRun&&!sbRun.closing)||vis('aw')||vis('cov')?'hidden':'';}catch(e){}}
+  document.body.style.overflow=sheetOpen||!!UI.live||!!(sbRun&&!sbRun.closing)||vis('aw')||vis('cov')?'hidden':'';}catch(e){softErr('contains',e);}}
 function renderInner(){return cached(renderInner2);}
 function applyTeamTheme(){
   const root=document.documentElement;if(!G||G.user==null||!G.teams[G.user]){['--accent','--accent-ink','--accent-soft','--po-acc','--po-acc-ink'].forEach(k=>root.style.removeProperty(k));delete root.dataset.acc;return;}
@@ -125,7 +125,7 @@ function segSweep(){
     sg.__segAt=i;segSlide(sg,btns[prev],btns[i]);});
 }
 if(typeof MutationObserver!=='undefined'&&typeof document!=='undefined'){let q=false;
-  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{segSweep();}catch(e){}});}).observe(document.documentElement,{childList:true,subtree:true});}
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{segSweep();}catch(e){softErr('segSweep',e);}});}).observe(document.documentElement,{childList:true,subtree:true});}
 function renderInner2(){
   applyTeamTheme();
   if(G.user==null||UI.menu){if(UI.sheet)UI.sheet=null;renderSheet();renderStart();return;}
@@ -207,13 +207,13 @@ function fitSetup(){const w=document.querySelector('#main>.wrap.gmx,#main>.wrap.
   w.style.transform=k<1?`scale(${k.toFixed(4)})`:'';if(k===1)w.style.minHeight=room+'px';w.dataset.fit=k.toFixed(3);}
 /* Turning a phone sideways and back used to leave the game stuck: iOS reports the new size a few frames late, so every fit (setup screens, lottery, standings, scoreboard) was measured on the old size and kept it, and the page itself could be left scrolled off the top where taps miss the buttons. After each turn, wait until the size stops changing, put the page back at the top and run every fit again. */
 (function(){let tm=0;const settle=()=>{clearTimeout(tm);let n=0,lw=-1,lh=-1;const tick=()=>{const w=innerWidth,h=innerHeight;
-  if((w===lw&&h===lh&&n>3)||n>24){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;}catch(e){}try{dispatchEvent(new Event('resize'));}catch(e){}return;}
+  if((w===lw&&h===lh&&n>3)||n>24){try{window.scrollTo(0,0);document.documentElement.scrollTop=0;}catch(e){/* harmless: scrolling is cosmetic here */}try{dispatchEvent(new Event('resize'));}catch(e){/* harmless: only nudges a re-fit; harmless if the browser refuses */}return;}
   lw=w;lh=h;n++;tm=setTimeout(tick,50);};tm=setTimeout(tick,50);};
-  addEventListener('orientationchange',settle);try{if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',settle);}catch(e){}
-  try{const mq=matchMedia('(orientation:portrait)');mq.addEventListener?mq.addEventListener('change',settle):mq.addListener(settle);}catch(e){}
-  try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{});}catch(e){}})();
-let fitSetupBound=false;function fitSetupSoon(){requestAnimationFrame(()=>{try{fitSetup();}catch(e){}});try{document.fonts&&document.fonts.ready.then(()=>{try{fitSetup();}catch(e){}});}catch(e){}
-  if(!fitSetupBound){fitSetupBound=true;addEventListener('resize',()=>{try{fitSetup();}catch(e){}});}}
+  addEventListener('orientationchange',settle);try{if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',settle);}catch(e){/* harmless: screen orientation events are not in every browser */}
+  try{const mq=matchMedia('(orientation:portrait)');mq.addEventListener?mq.addEventListener('change',settle):mq.addListener(settle);}catch(e){/* harmless: orientation media query events are not in every browser */}
+  try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{/* harmless: most browsers refuse to lock the orientation of a web page */});}catch(e){/* harmless: most browsers refuse to lock the orientation of a web page */}})();
+let fitSetupBound=false;function fitSetupSoon(){requestAnimationFrame(()=>{try{fitSetup();}catch(e){softErr('fitSetup',e);}});try{document.fonts&&document.fonts.ready.then(()=>{try{fitSetup();}catch(e){softErr('fitSetup',e);}});}catch(e){/* harmless: font loading API missing: the resize check above still fits it */}
+  if(!fitSetupBound){fitSetupBound=true;addEventListener('resize',()=>{try{fitSetup();}catch(e){softErr('fitSetup',e);}});}}
 const slTc=t=>{const L=h=>{const n=parseInt(String(h||"#000").slice(1),16);return .299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255);};return L(t.color)<30&&t.c2&&L(t.c2)>L(t.color)?t.c2:t.color;};
 const slNb=(t,d)=>{const P=UI.jobPool||G.teams.map(x=>x.id),i=Math.max(0,P.indexOf(t.id));return T(P[(i+d+P.length*4)%P.length]);};
 const slDrum=t=>[slNb(t,-1),t,slNb(t,1)].map(slCell).join('');
@@ -227,7 +227,7 @@ function slSelect(id){if(UI.spinning)return;if(UI.slotSel===id){act('pickTeam',S
 /* the lever: tap it, or drag it down past halfway */
 function slWire(){const lv=$('slLev');if(!lv||lv.disabled)return;let y0=null,dy=0;
   const set=v=>{lv.style.setProperty('--p',v);};
-  lv.addEventListener('pointerdown',e=>{if(UI.spinning)return;y0=e.clientY;dy=0;lv.classList.add('drag');try{lv.setPointerCapture(e.pointerId);}catch(_){}});
+  lv.addEventListener('pointerdown',e=>{if(UI.spinning)return;y0=e.clientY;dy=0;lv.classList.add('drag');try{lv.setPointerCapture(e.pointerId);}catch(_){/* harmless: pointer capture is a nicety: the drag works without it */}});
   lv.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,Math.min(1,(e.clientY-y0)/90));set(dy.toFixed(3));});
   const up=()=>{if(y0==null)return;y0=null;lv.classList.remove('drag');set(0);if(dy>.45){lv._pulled=Date.now();randTeam();}};
   lv.addEventListener('pointerup',up);lv.addEventListener('pointercancel',up);}
@@ -343,7 +343,7 @@ function lotFinal(el,party,keep){lotStop(el);const L=G.lot,wt=T(lotOwn(L.ord[0])
   lotBtn(el,'done');
   if(party){const b=document.createElement('div');b.className='lt-conf';el.appendChild(b);const cols=[wt.color,teamPop(wt),'#FFE27A','#FFFFFF'],W=innerWidth,H=innerHeight;
     for(let i=0;i<60;i++){const p=document.createElement('i'),s=5+Math.random()*6;p.style.cssText=`left:${Math.random()*W}px;width:${s}px;height:${s*(Math.random()<.4?1:1.8)}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.3?'50%':'1px'}`;b.appendChild(p);
-      try{p.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*120-60}px,${H+40}px) rotate(${Math.random()*900-450}deg)`}],{duration:2400+Math.random()*2000,delay:Math.random()*600,easing:'cubic-bezier(.3,.1,.6,1)',fill:'both'});}catch(e){}}
+      try{p.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${Math.random()*120-60}px,${H+40}px) rotate(${Math.random()*900-450}deg)`}],{duration:2400+Math.random()*2000,delay:Math.random()*600,easing:'cubic-bezier(.3,.1,.6,1)',fill:'both'});}catch(e){/* harmless: no Web Animations support: the confetti simply does not animate */}}
     setTimeout(()=>b.remove(),5500);}}
 function renderChamp(){let el=$('champ');
   if(!champCeleb()){if(el)el.remove();return;}
@@ -378,7 +378,7 @@ function renderChamp(){let el=$('champ');
     </div>`;
   document.body.appendChild(el);
   el.__cols=cols;
-  try{navigator.vibrate&&navigator.vibrate([80,60,160]);}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([80,60,160]);}catch(e){/* harmless: vibration is not in every browser */}
 }
 /* Raise the trophy: once. The trophy goes up, confetti cannons fire from the bottom of the screen, the pieces climb, hang and fall,
    and then a steady rain keeps going for as long as the screen is open */
@@ -397,12 +397,12 @@ function champBurst(){const el=$('champ');if(!el||el.__raised)return;el.__raised
     try{p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
       {transform:`translate(${dx*.75}px,${-up}px) rotate(${r*.4}deg)`,opacity:1,offset:.32,easing:'cubic-bezier(.3,0,.7,1)'},
       {transform:`translate(${dx*.9}px,${-up+18}px) rotate(${r*.55}deg)`,opacity:1,offset:.42,easing:'cubic-bezier(.4,0,1,1)'},
-      {transform:`translate(${dx+(Math.random()*80-40)}px,${40}px) rotate(${r}deg)`,opacity:.95}],{duration:t,delay:dl,easing:'linear',fill:'both'});}catch(e){}}
+      {transform:`translate(${dx+(Math.random()*80-40)}px,${40}px) rotate(${r}deg)`,opacity:.95}],{duration:t,delay:dl,easing:'linear',fill:'both'});}catch(e){/* harmless: no Web Animations support: the confetti simply does not animate */}}
   setTimeout(()=>b.remove(),5400);
   /* the rain that follows: pieces start above the screen and fall on a loop */
   const conf=el.querySelector('#chConf'),M=calm?14:70;
   setTimeout(()=>{if(!conf.isConnected)return;for(let i=0;i<M;i++){const p=piece(i);p.style.left=(Math.random()*100).toFixed(1)+'%';p.style.animationDuration=(3.4+Math.random()*3.4).toFixed(2)+'s';p.style.animationDelay=(Math.random()*4).toFixed(2)+'s';p.style.setProperty('--r',Math.round(Math.random()*720-360)+'deg');p.style.setProperty('--x',Math.round(Math.random()*80-40)+'px');conf.appendChild(p);}},2200);
-  try{navigator.vibrate&&navigator.vibrate([40,30,90,30,140]);}catch(e){}}
+  try{navigator.vibrate&&navigator.vibrate([40,30,90,30,140]);}catch(e){/* harmless: vibration is not in every browser */}}
 
 /* ---------- out of work: the beach ---------- */
 function beachSVG(g,ring){
@@ -630,8 +630,8 @@ function weekGames(){
   /* order: your game, then your division's games, then the Game of the Week, then everyone else */
   const me=T(G.user),inDiv=tid=>{const t=T(tid);return t.conf===me.conf&&t.div===me.div;},mine=g=>g.h===G.user||g.a===G.user,div=g=>!mine(g)&&(inDiv(g.h)||inDiv(g.a)),rank=g=>mine(g)?0:div(g)?1:isGotw(g)?2:3,L=wk.slice().sort((x,y)=>rank(x)-rank(y));
   const dvG=g=>{const h=T(g.h),a=T(g.a);return h.conf===a.conf&&h.div===a.div;};   /* (the division tag marks a game between two division rivals, yours included) */
-  const row=g=>{let ln='';try{const b=bookOf(g),fav=T(b.sp>=0?g.h:g.a);ln=`${fav.abbr} −${Math.abs(b.sp)} · O/U ${b.tot}`;}catch(e){}
-    let wx='';try{wx=wxTag(wxOf(g),'wx-sm');}catch(e){}
+  const row=g=>{let ln='';try{const b=bookOf(g),fav=T(b.sp>=0?g.h:g.a);ln=`${fav.abbr} −${Math.abs(b.sp)} · O/U ${b.tot}`;}catch(e){softErr('bookOf',e);}
+    let wx='';try{wx=wxTag(wxOf(g),'wx-sm');}catch(e){softErr('wxTag',e);}
     const line=tid=>{const t=T(tid);return `<div class="t">${badge(t,'sm')}${t.city} ${t.name}</div><div class="s wg-rec">${t.w}–${t.l}</div>`;};
     return `<button class="bkg wg" data-act="book" data-v="${g.id}">${mine(g)||dvG(g)||isGotw(g)?`<span class="wg-tags">${mine(g)?`<span class="wg-me-tag" style="${tagStyle(me)}">Your game</span>`:''}${dvG(g)?dvTag(T(g.h)):''}${isGotw(g)?`<span class="mu3-gw">${gwIc('star')}<em>GOTW</em></span>`:''}</span>`:''}${line(g.a)}${line(g.h)}<div class="wg-ln"><span>${ln}</span>${wx}</div></button>`;};
   return `<div class="card"><div class="board-grid">${L.map(row).join('')}</div></div>`;

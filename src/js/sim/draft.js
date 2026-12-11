@@ -49,7 +49,7 @@ function goToDraft(){
   const slots=[];for(let rd=1;rd<=ROUNDS;rd++)ord.forEach(orig=>{const pk=G.picks.find(p=>p.y===G.year&&p.rd===rd&&p.orig===orig);slots.push({own:pk?pk.own:orig,orig});});
   const pros=(G.dclass&&G.dclass.y===G.year&&G.dclass.pros&&G.dclass.pros.length)?G.dclass.pros:genDraftClass();G.dclass=null;
   G.draft={order:slots.map(s=>s.own),orig:slots.map(s=>s.orig),idx:0,pros,log:[]};UI.boardRd=null;G.phase='draft';
-  G.teams.forEach(t=>{if(t.id!==G.user)try{trimRoster(t.id,RMAX+14-G.draft.order.filter(x=>x===t.id).length);}catch(e){}});   /* room for the rookies, and for draft-day trades */
+  G.teams.forEach(t=>{if(t.id!==G.user)try{trimRoster(t.id,RMAX+14-G.draft.order.filter(x=>x===t.id).length);}catch(e){softErr('trimRoster',e);}});   /* room for the rookies, and for draft-day trades */
   {const mine=G.user>=0?G.draft.order.map((t,i)=>t===G.user?i+1:0).filter(Boolean):[];addNews(`The ${G.year} draft is set.${G.user<0?'':mine.length?` You pick ${mine.map(n=>'#'+n).join(', ')}.`:' You have no picks in this draft.'}`);}
 }
 /* scouting: estimates of ceiling and peak age, shared by the user and CPU teams */
@@ -80,7 +80,7 @@ function draftPlayer(tid,pid){
   const p=D.pros.splice(i,1)[0];p.org={t:'d',y:G.year,rd:Math.floor(D.idx/G.teams.length)+1,pk:D.idx+1,tid};p.tid=tid;p.salary=rookieSal(D.idx);p.yrs=4;if(ECO.opt&&D.idx<G.teams.length)p.opt=1;p.s=blankStats();delete p.lo;delete p.hi;p.rk=G.year;
   G.players.push(p);D.log.push({n:D.idx+1,tid,pid:p.id,txt:`${p.pos} ${fname(p)}`,need:need0,brk:p.brk});
   if(tid===G.user)addNews(`Drafted ${p.pos} ${fname(p)} at pick #${D.idx+1}.`);
-  D.idx++;if(D.idx>=D.order.length){G.draftRecap={y:G.year,seen:false,log:D.log.map(l=>({n:l.n,tid:l.tid,pid:l.pid,need:l.need,brk:l.brk,...(l.tr!=null?{tr:l.tr}:{})}))};finishDraft();if(G.user>=0)try{flushOff();G.offNews=(G.offNews||[]).concat([draftGradesStory()].filter(Boolean));}catch(e){}}
+  D.idx++;if(D.idx>=D.order.length){G.draftRecap={y:G.year,seen:false,log:D.log.map(l=>({n:l.n,tid:l.tid,pid:l.pid,need:l.need,brk:l.brk,...(l.tr!=null?{tr:l.tr}:{})}))};finishDraft();if(G.user>=0)try{flushOff();G.offNews=(G.offNews||[]).concat([draftGradesStory()].filter(Boolean));}catch(e){softErr('flushOff',e);}}
 }
 /* draft-day deals between CPU teams: a team further down moves up for a player it wants, paying with a later pick */
 function draftDayTrade(){
@@ -142,7 +142,7 @@ function finishDraft(){
 }
 function kickoff(){
   if(G.user>=0){const issue=rosterIssue(true);if(issue){warn(issue);return;}}
-  try{aiAbsorb();}catch(e){}
+  try{aiAbsorb();}catch(e){softErr('aiAbsorb',e);}
   G.teams.forEach(t=>{if(t.id!==G.user)aiManage(t.id);t.w=t.l=t.pf=t.pa=0;});
   G.players.forEach(p=>{p.s=blankStats();delete p.stm;});
   G.sched=makeSchedule();G.recaps=[];G.prevPower=null;G.week=0;G.phase='regular';G.po=null;G.champ=G.runnerUp=null;G.draft=null;G.lastGame=null;G.offNews=[];G.offQuick=[];G.wkEv=[];G.wkEvW=G.year+'|0';

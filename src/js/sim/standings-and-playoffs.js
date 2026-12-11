@@ -85,12 +85,12 @@ function playWeek(){
   if(G.phase!=='regular')return;
   const here=G.user>=0;   /* false while you are out of work: the league plays on without you */
   if(here){const issue=rosterIssue(false);if(issue){warn(issue);return false;}}
-  if(G.week===0){if(here)try{ppiStory();}catch(e){}G.ovrNow=leagueOvr();G.preRank=Object.fromEntries(powerRank().map((t,i)=>[t.id,i+1]));}
+  if(G.week===0){if(here)try{ppiStory();}catch(e){softErr('ppiStory',e);}G.ovrNow=leagueOvr();G.preRank=Object.fromEntries(powerRank().map((t,i)=>[t.id,i+1]));}
   if(G.wkEvW!==G.year+'|'+G.week)G.wkEv=[];   /* events from a week already written up are dropped; moves made since then (your trades, cap cuts) stay for this week's news */
   if(G.week<10)marketTick(G.week>0,1);
   G.teams.forEach(t=>{if(t.id!==G.user)aiManage(t.id);});
   G.prevPower=cached(()=>Object.fromEntries(powerRank().map((t,i)=>[t.id,i+1])));
-  if(G.week===0)try{pickCover();}catch(e){}   /* the cover is named every year, whether or not you have a job */
+  if(G.week===0)try{pickCover();}catch(e){softErr('pickCover',e);}   /* the cover is named every year, whether or not you have a job */
   if(G.week<DEADLINE){aiTradeTick(7);G.teams.forEach(t=>{if(t.id!==G.user&&POS_ORDER.some(pos=>healthyAt(t.id,pos)<REQ[pos]))fillReq(t.id);});}   /* trades run after the weekly roster check: a seller left without enough starters at a position fills it before kickoff */
   const wk=G.sched[G.week];
   let fw=null;if(G.week===G.sched.length-1)try{const o=playoffOdds();fw={od:Object.fromEntries(G.teams.map(t=>[t.id,{...o[t.id]}])),sd:Object.fromEntries([0,1].flatMap(c=>seedOrder(c).map((t,i)=>[t.id,i<7?i+1:0])))};}catch(e){fw=null;}
@@ -98,7 +98,7 @@ function playWeek(){
   const ug=userGame(wk);
   if(ug){const home=ug.h===G.user,us=home?ug.hs:ug.as,them=home?ug.as:ug.hs,opp=T(home?ug.a:ug.h);
     addNews(`${us>them?'Won':'Lost'} ${us}–${them} ${home?'vs':'at'} ${opp.city} ${opp.name}${ug.ot?' (OT)':''}.`);}
-  try{weeklyDev();}catch(e){}
+  try{weeklyDev();}catch(e){softErr('weeklyDev',e);}
   tickStatus();randomSuspensions(.45);if(G.week+1<DEADLINE)refreshOffers();else G.offers=[];
   G.lastGame=ug?ug.id:null;if(ug)vsUser(ug);cached(()=>addRecap(`Week ${G.week+1}`,wk,checkGameRecords(wk,G.week+1)));G.week++;G.wkEv=[];G.wkEvW=G.year+'|'+G.week;try{cached(()=>relTick('week'));}catch(e){console.error(e);}
   if(G.week===DEADLINE)addNews('The trade deadline has passed.');

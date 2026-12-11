@@ -25,9 +25,9 @@ function asgPlay(){
   /* the all-time series, AGC wins and NGC wins */
   {const R=G.asgRec||(G.asgRec=[0,0]);R[g.w===ASG_A?0:1]++;}
   const W=T(g.w),L=T(g.l),mv=best?pm.get(best[0]):null;
-  try{addNews(`All-Star Game: ${W.abbr} ${Math.max(g.hs,g.as)}, ${L.abbr} ${Math.min(g.hs,g.as)}${mv?`. MVP: ${fname(mv)} (${T(mv.tid).abbr} ${mv.pos})`:''}.`);}catch(e){}
+  try{addNews(`All-Star Game: ${W.abbr} ${Math.max(g.hs,g.as)}, ${L.abbr} ${Math.min(g.hs,g.as)}${mv?`. MVP: ${fname(mv)} (${T(mv.tid).abbr} ${mv.pos})`:''}.`);}catch(e){softErr('addNews',e);}
   return g;}
-function asgAfter(){try{bowlFeature();}catch(e){}}
+function asgAfter(){try{bowlFeature();}catch(e){softErr('bowlFeature',e);}}
 let asgOvrC=null;
 function asgOvr(){/* each All-Star side's team OVR, worked out the same way as a club's */
   const sq=asgSquads(),key=G.year+':'+JSON.stringify(sq);if(asgOvrC&&asgOvrC.k===key)return asgOvrC.v;

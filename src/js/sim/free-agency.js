@@ -137,11 +137,11 @@ function resolveFA(){
   F.offers.forEach(o=>(byP[o.pid]=byP[o.pid]||[]).push(o));
   F.results=Object.keys(byP).map(id=>pm.get(+id)).filter(p=>p&&p.tid===null).sort((a,b)=>b.ovr-a.ovr).map(p=>{
     const offs=byP[p.id].filter(o=>capRoom(o.tid)+(o.tid===G.user?0:3.5*Math.max(0,-gsk(o.tid,'cap')-.2))>=o.amt),   /* reckless GMs commit money they don't have, then must cut to comply */win=offs.length?wpick(offs,offs.map(o=>offerWeight(o.tid,o.amt,p,o.yrs))):null;
-    let why=null;if(win){try{why=faWhy(p,win,offs.slice());}catch(e){}p.tid=win.tid;p.salary=win.amt;p.yrs=win.yrs;}
+    let why=null;if(win){try{why=faWhy(p,win,offs.slice());}catch(e){softErr('faWhy',e);}p.tid=win.tid;p.salary=win.amt;p.yrs=win.yrs;}
     return {pid:p.id,n:fname(p),pos:p.pos,ovr:p.ovr,age:p.age,tid:win?win.tid:null,amt:win?win.amt:0,yrs:win?win.yrs:0,why,offers:byP[p.id].map(o=>({tid:o.tid,amt:o.amt,yrs:o.yrs}))};
   });
   const steals=new Set();try{F.results.filter(r=>r.tid!=null&&r.tid!==G.user&&r.ovr>=72&&gsk(r.tid,'fa')>=.35).forEach(r=>{const p=pm.get(r.pid);if(!p||steals.size>=2)return;
-    if(r.amt<=askSalary(p)*.85||(p.age<=26&&p.pot-scout(p).mid>=5)){steals.add(r.pid);(G.wkEv=G.wkEv||[]).push({k:'steal',pid:r.pid,tid:r.tid,amt:r.amt,yrs:r.yrs});}});}catch(e){}
+    if(r.amt<=askSalary(p)*.85||(p.age<=26&&p.pot-scout(p).mid>=5)){steals.add(r.pid);(G.wkEv=G.wkEv||[]).push({k:'steal',pid:r.pid,tid:r.tid,amt:r.amt,yrs:r.yrs});}});}catch(e){softErr('free-agency steals',e);}
   F.results.filter(r=>r.tid!=null&&r.ovr>=78&&!steals.has(r.pid)).forEach(r=>(G.wkEv=G.wkEv||[]).push({k:'sign',pid:r.pid,tid:r.tid,amt:r.amt,yrs:r.yrs,offers:(r.offers||[]).map(o=>({tid:o.tid,amt:o.amt,yrs:o.yrs}))}));
   F.results.filter(r=>r.tid!=null).forEach(r=>logTx({k:'sign',tid:r.tid,pid:r.pid,txt:`${cn(T(r.tid))} signed ${r.pos} ${r.n} (${r.ovr}) for ${money(r.amt)} × ${r.yrs} yr.`}));
   F.stage='results';

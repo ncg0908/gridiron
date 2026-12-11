@@ -85,7 +85,7 @@ function fvRun(g,n,ko,ms){
 function fvSync(g,L,done,half){
   if(!fvMount())return;
   if(!FV.col||FV.colG!==g.id){FV.col=fvColors(g);FV.colG=g.id;if(FV.gid!==g.id){FV.sc.clear();FV.gid=g.id;FV.drawn.clear();FV.ghost=[];FV.scene=null;FV.key='';FV.cam.ok=0;FV.ballD=null;}}
-  if((L.ph==='spot'||L.ph==='kospot')&&FV.spot){try{fvDraw(performance.now());}catch(e){}fvKick();return;}
+  if((L.ph==='spot'||L.ph==='kospot')&&FV.spot){try{fvDraw(performance.now());}catch(e){softErr('fvDraw',e);}fvKick();return;}
   const P=g.plays,n=L.idx;let key='off',S=null;
   if(!done&&!half){
     const pend=patPend(g,L);
@@ -113,7 +113,7 @@ function fvSync(g,L,done,half){
     }
     FV.nb=0;
   }
-  try{fvDraw(performance.now());}catch(e){}
+  try{fvDraw(performance.now());}catch(e){softErr('fvDraw',e);}
   fvKick();
 }
 /* after the play lands: first-down flash, incompletions, and the kick verdict */

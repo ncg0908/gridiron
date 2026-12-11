@@ -8,7 +8,9 @@ function fingerprint(c){return c.E(`(()=>{const x=JSON.stringify([G.history,G.te
 async function run(ctx){
   const seeds=ctx.seeds||[7,2024],seasons=ctx.sameSeedSeasons||2,res={},problems=[];
   for(const seed of seeds){const hs=[];
-    for(let k=0;k<2;k++){const c=loadGame(ctx.file,seed);c.E('generateLeague()');c.E('G.user=0');const errs=playSeasons(c,seasons);if(errs.length)problems.push(`seed ${seed}: ${errs[0]}`);hs.push([resultsHash(c),fingerprint(c)]);}
+    for(let k=0;k<2;k++){const c=loadGame(ctx.file,seed);c.E('generateLeague()');c.E('G.user=0');const errs=playSeasons(c,seasons);if(errs.length)problems.push(`seed ${seed}: ${errs[0]}`);
+      /* errors the game caught and logged on the way (softErr): a season of play should log none */
+      const soft=c.E(`typeof softErr==='function'?(softErr.log||[]).map(x=>x.where+': '+x.msg):[]`);if(soft.length)problems.push(`seed ${seed}: caught errors logged: ${soft.slice(0,3).join('; ')}`);hs.push([resultsHash(c),fingerprint(c)]);}
     res[seed]={results:hs[0][0],full:hs[0][1]};
     if(JSON.stringify(hs[0])!==JSON.stringify(hs[1]))problems.push(`seed ${seed}: two runs gave different leagues`);
     const b=ctx.baseline&&ctx.baseline.details&&ctx.baseline.details.seeds&&ctx.baseline.details.seeds[seed];

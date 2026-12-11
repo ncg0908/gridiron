@@ -157,7 +157,7 @@ function axAhead(t,x,n,ttl,sub){
   return out.length?axCard(ttl||'The games ahead',sub||t.abbr,`<div class="ax-ahead">${out.join('')}</div>`):'';
 }
 function axHeat(t){
-  let h=0;try{h=clamp(heat(t),0,1);}catch(e){}const g=gmOf(t.id),cr=g?gmRecLive(g):null,lab=h>=.75?'Scorching':h>=.55?'Hot':h>=.38?'Warm':'Cool',ang=-90+h*180;
+  let h=0;try{h=clamp(heat(t),0,1);}catch(e){softErr('heat',e);}const g=gmOf(t.id),cr=g?gmRecLive(g):null,lab=h>=.75?'Scorching':h>=.55?'Hot':h>=.38?'Warm':'Cool',ang=-90+h*180;
   const svg=`<svg viewBox="0 0 200 112" class="ax-svg ax-gauge"><defs><linearGradient id="axh${t.id}" x1="0" x2="1"><stop offset="0" stop-color="#3FB950"/><stop offset=".5" stop-color="#E2B44F"/><stop offset="1" stop-color="#E5484D"/></linearGradient></defs><path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke="url(#axh${t.id})" stroke-width="16" stroke-linecap="round"/><g transform="rotate(${ang.toFixed(1)} 100 100)"><path d="M96,100 L100,32 L104,100 Z" class="ax-ndl"/></g><circle cx="100" cy="100" r="8" class="ax-ndl"/></svg>`;
   return axCard('Seat temperature',g?gmName(g):t.abbr,`<div class="ax-heat">${svg}<div><b>${lab}</b><small>${cn(t)} ${recStr(t)}</small></div></div>${cr&&tenure(t)>1?axTiles([['Seasons here',tenure(t)],['Career record',`${cr.w}–${cr.l}`],['Playoff trips',cr.po||0],['Titles',cr.gb||0]]):axTiles([['Preseason rank',ordn((G.preRank||{})[t.id]||16)],['Wins expected',Math.round(expectPct(t)*G.sched.length)],['On pace for',Math.round(t.w/Math.max(1,t.w+t.l)*G.sched.length)]])}`);
 }
