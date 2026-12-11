@@ -16,7 +16,7 @@ const RULES=[
   ['grammar','"a" before 8, 11, 18 or 80s',/(^|[^\w’'-])a\s+(8|11|18|8\d)\b/i],
   ['grammar','"an" before a number that needs "a"',/(^|[^\w’'-])an\s+([1-79]|1[02-79]|[2-79]\d|1\d\d)\b(?!\d)/i],
   ['grammar','1 with a plural',/(^|[^\d.,:\/–—-])1\s+(yards|points|games|touchdowns|interceptions|sacks|years|wins|losses|catches|receptions|carries|tackles|seasons|picks|weeks|days|times|players|teams|titles|starts)\b/i],
-  ['grammar','plural number with a singular',/(^|[^\d.,:\/–—-])(?!(19|20)\d\d\b)(0|[2-9]|\d{2,})\s+(yard|point|game|touchdown|interception|sack|year|win|loss|catch|reception|carry|tackle|season|pick|week|day|time|player|team|title|start)\b(?![-’'])(?!\s+(passes|pass|line|lead|run|runs|drive|streak|stretch|span|deficit|cushion|swing|contract|deal|veteran|starter|career|old|olds|returns?|marks?|pace|mark|margin|record|range|attempt|attempts)\b)/i],
+  ['grammar','plural number with a singular',/(^|[^\d.,:\/–—-])(?!(19|20)\d\d\b)(0|[2-9]|\d{2,})\s+(yard|point|game|touchdown|interception|sack|year|win|loss|catch|reception|carry|tackle|season|pick|week|day|time|player|team|title|start)\b(?![-’'])(?!\s+(passes|pass|line|lead|run|runs|drive|streak|stretch|span|deficit|cushion|swing|contract|deal|veteran|starter|career|old|olds|returns?|marks?|pace|mark|margin|record|range|attempt|attempts|rating|ratings)\b)/i],
   ['grammar','space before punctuation',/\w\s+[,.;:!?](\s|$)/],
   ['grammar','doubled punctuation',/([,;:])\1|(?<!\.)\.\.(?!\.)|[,;]\s*\./],
   ['grammar','sentence starts lowercase',/[a-z]{2,}[.!?]\s+[a-z]/],

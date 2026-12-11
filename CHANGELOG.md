@@ -2,6 +2,43 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Balance: 20 seasons checked, sacks brought up to real levels
+
+Three leagues were each played for 20 seasons through the same calls the menus make, before and after this change,
+and compared with real pro football averages from the 2024 season. A new tool does this:
+`node tests/balance/simulate.js index.html SEED 20 out.json`, then `python3 tests/balance/report.py out*.json`.
+
+- One thing was clearly off: quarterbacks were sacked about 1.9 times a game, against about 2.4 in the pros. The base
+  chance that the pass rush gets home was raised a little (one number in the game sim), and nothing else changed.
+  Sacks are now about 2.5 a game. Because sacks end drives, points and yards also came closer to the pros.
+- Everything else was left alone, because it was close enough or plainly working as designed:
+  - Ratings hold steady over 20 seasons (average player 68.9 at the start, 68.5 after 20 seasons), and the gap between
+    good and bad teams stays steady (a typical team is within about 2.5 wins of .500).
+  - Players improve by about one point a year until 25, level off at 26 and 27, and decline faster from 30.
+  - About half of first-round picks are rated 80 or better by their fourth season, against about 1 in 7 second-rounders.
+  - Trades between computer teams look even at the time they are made (5% are lopsided by what the teams knew); the
+    hidden part of a player's future makes about 1 in 5 look lopsided later, which is what the sharp GMs exploit. In a
+    test of 25 stars, the computer could not be fleeced: landing one took about 1.5 times his real value.
+  - About 2 GMs are fired a season (6.5% of teams), after a median of 5 to 6 seasons in the job.
+- Because sacks changed, games now play out differently from before for the same random seed, so the same-seed
+  check's saved results were updated. All other baseline figures are kept from the original baseline.
+- The screen snapshots were saved again for the same reason (different scores and standings on screen; no layout
+  change). The text check stopped flagging "a 78 team rating" as a grammar slip: "team rating" is a compound noun.
+- The live field audit still beats the baseline on the new games: speed 0, overlaps 24+9 (baseline 37+208).
+
+Per team per game, 3 leagues × 20 seasons:
+
+| | Before | After | Pros (2024) |
+|---|---|---|---|
+| Points | 23.9 | 23.1 | 22.9 |
+| Total yards | 355 | 344 | 337 |
+| Pass attempts | 36.8 | 35.9 | 32.7 |
+| Completion % | 67.4 | 67.3 | 65.4 |
+| Sacks | 1.9 | 2.5 | 2.4 |
+| Interceptions | 0.76 | 0.75 | 0.7 |
+| Field goals made | 85% | 85% | 84% |
+| Extra points made | 96.9% | 96.6% | 95.8% |
+
 ## Live field: one speed limit, one final movement pass, twice as fast to prepare
 
 - One human speed limit for everybody on the field. Before, the fastest players could be animated at up to 12 yards a

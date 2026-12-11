@@ -64,3 +64,8 @@ Recorded 2026-12-11 at commit 213df33. Run the suite with `npm test`; this file 
 
 - Real pixels: there is no browser in this environment, so page heights, the header gap, and how smooth rain and snow look must be checked on the phone.
 - Speed on an older iPhone: preparation times above are measured on this computer, not a phone.
+
+## Changes to this baseline
+
+- Step 7 (balance): sacks were tuned up to real pro levels, which changes how games play out, so the same-seed
+  check's saved results were replaced with the new ones. Every other figure here is still the original baseline.
