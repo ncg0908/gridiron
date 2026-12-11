@@ -547,6 +547,38 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-p b em.via{font:700 12px var(--display);letter-spacing:.06em;margin-left:6px;font-style:normal;opacity:.8}
 .lt-note{text-align:center;font-size:12.5px;opacity:.7;margin:12px 0 0;line-height:1.4}
 .lt-p.win1{padding:14px 12px;box-shadow:0 0 0 2px #FFE27A,0 0 34px rgba(255,226,122,.45);animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both,ltgl1 1.2s ease-in-out .6s infinite alternate}.lt-p.win1 .k{font-size:28px}.lt-p.win1 .lg{width:42px;height:42px}.lt-p.win1 b{font-size:19px}
+/* ONE SCREEN, NO SCROLLING. The lottery always fits the screen it is on, at every stage: the page is a column the height of the
+   screen, the header scales with the screen's height, and the rows share whatever height is left (--rh, measured by lotFit) so all
+   of them show, all the way down to the last team, on the smallest phone. Room for the closing line is kept from the start, so
+   nothing moves when it appears. */
+.lt{overflow:hidden;overscroll-behavior:none;touch-action:none}
+.lt-in{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 10px)}
+.lt-hd{flex:none;margin:0 0 clamp(6px,1.4vh,14px)}
+.lt-hd .lg{width:clamp(30px,6vh,52px);height:clamp(30px,6vh,52px);width:clamp(30px,6dvh,52px);height:clamp(30px,6dvh,52px);margin-bottom:clamp(2px,.6vh,6px)}
+.lt-hd small{font-size:clamp(10.5px,1.4vh,12px)}
+.lt-hd h1{font-size:clamp(26px,4.6vh,40px);font-size:clamp(26px,4.6dvh,40px)}
+.lt-hd p{font-size:clamp(11.5px,1.6vh,13.5px);margin-top:clamp(2px,.6vh,6px)}
+.lt-hd.run{margin:0 0 4px}.lt-hd.run .lg{width:clamp(24px,3.8vh,34px);height:clamp(24px,3.8vh,34px)}.lt-hd.run h1{font-size:clamp(19px,2.8vh,24px)}
+.lt-fill{flex:1 1 0;min-height:0;overflow:hidden}
+.lt-odds{max-height:100%}
+.lt-cap{padding:clamp(4px,.9vh,8px) 10px clamp(2px,.5vh,4px)}
+.lt-o{box-sizing:border-box;height:var(--rh,34px);padding:0 10px;gap:8px;font-size:min(13px,calc(var(--rh,34px)*.5))}
+.lt-o .n,.lt-o .pc{font-size:min(13px,calc(var(--rh,34px)*.48))}
+.lt-o .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}
+.lt-o b{font-size:min(14px,calc(var(--rh,34px)*.52))}.lt-o b em{font-size:min(12px,calc(var(--rh,34px)*.44))}
+.lt-ann{flex:none;margin:2px 0 clamp(4px,1vh,10px);min-height:0}
+.lt-ann small{font-size:clamp(10.5px,1.4vh,12px)}
+.lt-ann b{font-size:clamp(19px,3vh,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-list{flex:1 1 0;min-height:0;overflow:hidden;gap:calc(var(--rh,34px)*.1)}
+.lt-p{flex:none;box-sizing:border-box;height:calc(var(--rh,34px)*1.4);padding:0 12px;gap:10px}
+.lt-p .k{font-size:min(22px,calc(var(--rh,34px)*.78))}.lt-p .lg{width:min(32px,calc(var(--rh,34px)*1.02));height:min(32px,calc(var(--rh,34px)*1.02))}
+.lt-p b{font-size:min(16px,calc(var(--rh,34px)*.54))}.lt-p b span{font-size:min(11.5px,calc(var(--rh,34px)*.38))}
+.lt-p.small{height:var(--rh,34px);padding:0 10px}.lt-p.small .k{font-size:min(17px,calc(var(--rh,34px)*.6))}.lt-p.small .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}.lt-p.small b{font-size:min(14px,calc(var(--rh,34px)*.5))}
+.lt-p.win1{height:calc(var(--rh,34px)*1.7);padding:0 12px}.lt-p.win1 .k{font-size:min(28px,calc(var(--rh,34px)*.95))}.lt-p.win1 .lg{width:min(42px,calc(var(--rh,34px)*1.3));height:min(42px,calc(var(--rh,34px)*1.3))}.lt-p.win1 b{font-size:min(19px,calc(var(--rh,34px)*.62))}
+.lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));padding:2px 6px}
+#ltEnd{flex:none}.lt-note{margin:clamp(4px,1vh,10px) 0 0;font-size:clamp(11px,1.45vh,12.5px);line-height:1.35}
+.lt-note.wait{visibility:hidden}
+@media (max-height:600px){.lt-hd p{display:none}}
 @keyframes ltgl1{to{box-shadow:0 0 0 2px #FFFFFF,0 0 48px rgba(255,236,170,.7)}}
 
 .ch{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#FFFFFF;animation:spfade .45s ease-out}
@@ -10172,15 +10204,28 @@ function lotHead(sub){return `<div class="lt-beam a"></div><div class="lt-beam b
   <div class="lt-in"><div class="lt-hd"><div class="lg">${gflLogo()}</div><small>${G.year} GFL</small><h1>Draft Lottery</h1><p>${sub}</p></div>`;}
 function lotOddsView(el){const L=G.lot,n=L.pre.length;
   el.innerHTML=lotHead(`${n} teams missed the playoffs. All ${n} have a shot at the first pick.`)+
-  `<div class="lt-odds"><div class="lt-cap"><span>Finish</span><span>Odds at No. 1</span></div>${L.pre.map((t,i)=>{const tm=T(t),p=L.odds[i],mx=L.odds[0];
-    return `<div class="lt-o${lotOwn(t)===G.user?' me':''}" style="--tp:${teamPop(T(lotOwn(t)))};--tpu:${teamPop(T(lotOwn(t)))};animation-delay:${(i*.035).toFixed(2)}s"><span class="n">${i+1}</span><span class="lg">${logoSVG(T(lotOwn(t)))}</span><b>${T(lotOwn(t)).name}${lotOwn(t)!==t?`<em class="via">(via ${tm.abbr})</em>`:''}<em>${tm.w}–${tm.l}</em></b><span class="bar"><i style="width:${(p/mx*100).toFixed(0)}%"></i></span><span class="pc">${(p*100).toFixed(1)}%</span></div>`;}).join('')}</div></div>`;lotBtn(el,'go');}
+  `<div class="lt-fill"><div class="lt-odds"><div class="lt-cap"><span>Finish</span><span>Odds at No. 1</span></div>${L.pre.map((t,i)=>{const tm=T(t),p=L.odds[i],mx=L.odds[0];
+    return `<div class="lt-o${lotOwn(t)===G.user?' me':''}" style="--tp:${teamPop(T(lotOwn(t)))};--tpu:${teamPop(T(lotOwn(t)))};animation-delay:${(i*.035).toFixed(2)}s"><span class="n">${i+1}</span><span class="lg">${logoSVG(T(lotOwn(t)))}</span><b>${T(lotOwn(t)).name}${lotOwn(t)!==t?`<em class="via">(via ${tm.abbr})</em>`:''}<em>${tm.w}–${tm.l}</em></b><span class="bar"><i style="width:${(p/mx*100).toFixed(0)}%"></i></span><span class="pc">${(p*100).toFixed(1)}%</span></div>`;}).join('')}</div></div></div>`;lotBtn(el,'go');lotFit(el);}
 /* who actually holds a team's first-round pick this year (it may have been traded) */
 function lotOwn(orig){const pk=(G.picks||[]).find(p=>p.y===G.year&&p.rd===1&&p.orig===orig);return pk?pk.own:orig;}
 function lotRow(t,k,cls){const L=G.lot,tm=T(t),own=lotOwn(t),ot=T(own),from=L.pre.indexOf(t)+1,mv=from-k;
   return `<div class="lt-p${own===G.user?' me':''}${cls?' '+cls:''}" style="--tc:${ot.color};--tp:${teamPop(ot)}"><span class="k">${k}</span><span class="lg">${logoSVG(ot)}</span><b><i class="nm">${/small/.test(cls||'')?ot.name:ot.city+' '+ot.name}</i>${own!==t?`<em class="via">(via ${tm.abbr})</em>`:''}<span>${tm.w}–${tm.l} · was No. ${from}</span></b><span class="lt-mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲ '+mv:mv<0?'▼ '+(-mv):'—'}</span></div>`;}
+/* the closing line under the draw (known before the draw starts, so its room is kept from the first frame) */
+function lotSub(){const L=G.lot,w=L.ord[0],own=lotOwn(w),wt=T(own),from=L.pre.indexOf(w)+1,od=L.odds[from-1];
+  return `${wt.city} ${wt.name} pick first${own!==w?` (via ${T(w).abbr})`:''} · ${from===1?'kept the top spot':`jumped from No. ${from}`} · ${(od*100).toFixed(1)}% odds. Playoff teams pick ${L.ord.length+1}–${G.teams.length} by how far they went.`;}
+/* every row gets an equal share of the height that is left on this screen (picks 1 to 3 a little more), so the whole board
+   always shows: nothing to scroll, on any phone, at any stage of the draw */
+function lotFit(el){if(!el||!el.isConnected||!G.lot)return;const L=G.lot,fill=el.querySelector('.lt-fill'),li=el.querySelector('.lt-list');let rh=null;
+  if(fill){const cap=fill.querySelector('.lt-cap'),n=L.pre.length||1;rh=(fill.clientHeight-(cap?cap.offsetHeight:0)-2)/n;}
+  else if(li){const n=L.ord.length||1,big=Math.min(3,n);rh=li.clientHeight/((n-big)+1.4*(big-1)+1.7+(n-1)*.1);}
+  if(rh==null||!(rh>0))return;rh=Math.max(11,Math.min(38,Math.floor(rh*10)/10));el.style.setProperty('--rh',rh+'px');
+  if(!lotFit.on){lotFit.on=1;window.addEventListener('resize',()=>{const e=$('lot');if(e){lotFit(e);e.querySelectorAll('.lt-ann').forEach(lotAnnFit);}});}}
+/* a long team name in the announcement stays on one line: its type comes down until it fits */
+function lotAnnFit(x){const b=x&&x.querySelector('b');if(!b)return;b.style.fontSize='';let fs=parseFloat(getComputedStyle(b).fontSize)||26;
+  for(let k=0;k<14&&b.scrollWidth>b.clientWidth+1&&fs>13;k++){fs-=1;b.style.fontSize=fs+'px';}}
 function lotRun(el){lotStop(el);const L=G.lot,n=L.ord.length,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,sp=calm?.5:1;
-  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann" id="ltAnn"></div><div class="lt-list" id="ltList"></div><div id="ltEnd"></div></div>`;lotBtn(el,'skip');
-  const ann=(a,b)=>{const x=el.querySelector('#ltAnn');x.className='lt-ann';void x.offsetWidth;x.className='lt-ann pop';x.innerHTML=`<small>${a}</small><b>${b}</b>`;};
+  el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann" id="ltAnn"><small>&nbsp;</small><b>&nbsp;</b></div><div class="lt-list" id="ltList"></div><div id="ltEnd"><p class="lt-note wait" aria-hidden="true">${lotSub()}</p></div></div>`;lotBtn(el,'skip');lotFit(el);
+  const ann=(a,b)=>{const x=el.querySelector('#ltAnn');x.className='lt-ann';void x.offsetWidth;x.className='lt-ann pop';x.innerHTML=`<small>${a}</small><b>${b}</b>`;lotAnnFit(x);};
   const list=el.querySelector('#ltList');let t=300;
   /* quick at the bottom, slower as the picks climb; the last three get a beat of suspense first */
   const gap=k=>k>12?550:k>8?850:k>5?1250:k>3?1700:2300;
@@ -10191,13 +10236,13 @@ function lotRun(el){lotStop(el);const L=G.lot,n=L.ord.length,calm=window.matchMe
     t+=gap(k)*sp+(mine&&k>3?700*sp:0);}
   lotAt(el,t-gap(1)*sp+900*sp,()=>lotFinal(el,true,true));}
 function lotFinal(el,party,keep){lotStop(el);const L=G.lot,w=L.ord[0],own=lotOwn(w),wt=T(own),from=L.pre.indexOf(w)+1,od=L.odds[from-1];
-  const sub=`${wt.city} ${wt.name} pick first${own!==w?` (via ${T(w).abbr})`:''} · ${from===1?'kept the top spot':`jumped from No. ${from}`} · ${(od*100).toFixed(1)}% odds`;
-  if(keep){const x=el.querySelector('#ltAnn');if(x)x.innerHTML=`<small>First pick</small><b>${wt.city} ${wt.name}${own===G.user?' (you)':''}</b>`;
+  const sub=lotSub();
+  if(keep){const x=el.querySelector('#ltAnn');if(x){x.innerHTML=`<small>First pick</small><b>${wt.city} ${wt.name}${own===G.user?' (you)':''}</b>`;lotAnnFit(x);}
     const f=el.querySelector('#ltList .lt-p');if(f)f.classList.add('win1');
-    el.querySelector('#ltEnd').innerHTML=`<p class="lt-note">${sub}. Playoff teams pick ${L.ord.length+1}–${G.teams.length} by how far they went.</p>`;}
+    el.querySelector('#ltEnd').innerHTML=`<p class="lt-note">${sub}</p>`;lotFit(el);}
   else{el.innerHTML=lotHead('').replace('<div class="lt-hd">','<div class="lt-hd run">')+`<div class="lt-ann"><small>First pick</small><b>${wt.city} ${wt.name}${own===G.user?' (you)':''}</b></div>
     <div class="lt-list">${L.ord.map((t,i)=>lotRow(t,i+1,(i>2?'small':'')+(i===0?' win1':''))).join('')}</div>
-    <p class="lt-note">${sub}. Playoff teams pick ${L.ord.length+1}–${G.teams.length} by how far they went.</p></div>`;el.scrollTop=0;}
+    <div id="ltEnd"><p class="lt-note">${sub}</p></div></div>`;el.scrollTop=0;lotFit(el);lotAnnFit(el.querySelector('.lt-ann'));}
   lotBtn(el,'done');
   if(party){const b=document.createElement('div');b.className='lt-conf';el.appendChild(b);const cols=[wt.color,teamPop(wt),'#FFE27A','#FFFFFF'],W=innerWidth,H=innerHeight;
     for(let i=0;i<60;i++){const p=document.createElement('i'),s=5+Math.random()*6;p.style.cssText=`left:${Math.random()*W}px;width:${s}px;height:${s*(Math.random()<.4?1:1.8)}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.3?'50%':'1px'}`;b.appendChild(p);
@@ -13831,6 +13876,8 @@ function fvScript(g,i,ko,rt=fvRT()){
     try{fvHitTouch(S);}catch(e){}
     try{fvNoJump(S);}catch(e){}
     try{fvStartEase(S);}catch(e){}
+    try{fvImpact(S);}catch(e){console.warn(e);}
+    try{fvRushThrough(S);}catch(e){console.warn(e);}
     try{for(let r=0;r<3;r++){S.deOv=0;fvDeOverlap(S,g,i,ko);if(!S.deOv)break;}}catch(e){console.warn(e);}
     FV.sc.set(ck,S);
   }
@@ -13856,6 +13903,139 @@ function fvOobFinish(S,g,i,ko){if(ko||!S||!S.ball)return;const p=g.plays[i]||{};
     if(tX!=null&&tX>dn.t0){const pv=S.ball.find(b=>b.k==='h'&&b.a===a&&!b.down&&Math.abs(b.t1-dn.t0)<2);if(pv){pv.t1=tX;dn.t0=tX;}}
     dn.oob=1;if(dn.t1<dn.t0+300){dn.t1=dn.t0+300;if(dn.t1>S.dur){S.dur=dn.t1;if(S.rdur!=null)S.rdur=S.dur*FV_RTK;}}}}
 /* single-step speed spikes (a brief jump along a path): re-pace arc length smoothly across a window between fixed anchors */
+/* INTO THE HIT AT SPEED. A tackler closes on the man with the ball and hits him; the runner runs until he is hit. Several of the passes
+   above smooth a man's path around the fixed moment of the hit, and a smoothing does not know that a hit is a collision: the sudden loss of
+   speed that the hit causes was spread back over the half second before it, so both men braked, as if by agreement, before they met.
+   Here each man's last approach is timed again along the very same path: from where he still had his speed he keeps it, or builds it,
+   right up to the hit, and any speed he has to give up is given up early, gently, never in the last steps. Where he is and when, at the
+   hit and before the approach, is unchanged, so the hit, the spot and the tackler are the game's. The runner's fall is then timed from
+   the speed he really hits at (and the tackler, who goes down with him, the same way), so the stop comes from the hit and not before it. */
+function fvImpact(S){
+  if(!S||!S.act||!S.ball||!S.fx||!S.fx.length||!(S.dur>0)||S.bad)return S;
+  const K=FV_RTK,rs=ms=>ms/K,B=S.ball,st=rs(10),dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const anchorsOf=a=>{const T=[];for(const b of B){if(b.k==='h'&&b.a===a){T.push(b.t0,b.t1);}else{if(b.from===a)T.push(b.t0);if(b.to===a)T.push(b.t1);}}
+    for(const x of S.anch||[])if(x[0]===a)T.push(x[1]);for(const m of S.mv||[])if(m.kind==='down'&&m.a===a)T.push(m.t0);return T;};
+  /* the old path, sampled densely, with its arc length */
+  const sample=(a,t0,t1)=>{const ts=[],xs=[],ys=[],cs=[0];for(let t=t0;;t+=st){const tt=Math.min(t,t1),q=fvAt(a.k,tt);ts.push(tt);xs.push(q[0]);ys.push(q[1]);
+      if(ts.length>1){const j=ts.length-1;cs.push(cs[j-1]+Math.hypot(xs[j]-xs[j-1],ys[j]-ys[j-1]));}if(tt>=t1)break;}return {ts,xs,ys,cs};};
+  const atArc=(P,s)=>{const c=P.cs,n=c.length;if(s<=0)return [P.xs[0],P.ys[0]];if(s>=c[n-1])return [P.xs[n-1],P.ys[n-1]];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<s)lo=m;else hi=m;}
+    const f=(s-c[lo])/Math.max(1e-9,c[hi]-c[lo]);return [P.xs[lo]+(P.xs[hi]-P.xs[lo])*f,P.ys[lo]+(P.ys[hi]-P.ys[lo])*f];};
+  const timeAtArc=(P,s)=>{const c=P.cs,n=c.length;if(s<=0)return P.ts[0];if(s>=c[n-1])return P.ts[n-1];let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<s)lo=m;else hi=m;}
+    const f=(s-c[lo])/Math.max(1e-9,c[hi]-c[lo]);return P.ts[lo]+(P.ts[hi]-P.ts[lo])*f;};
+  const spd=(a,t,w)=>{const p=fvAt(a.k,Math.max(0,t-w)),q=fvAt(a.k,t+w);return dist(p,q)/(((t+w)-Math.max(0,t-w))*K/1000);};
+  const spdIn=(a,t,w)=>{const p=fvAt(a.k,Math.max(0,t-w)),q=fvAt(a.k,t);return dist(p,q)/((t-Math.max(0,t-w))*K/1000||1);};
+  /* write a stretch of keys: pos(t) for t in [t0,t1], keeping every key outside it */
+  const write=(a,t0,t1,pos)=>{const keep=a.k.filter(k=>k.t<t0-.5||k.t>t1+.5),ins=[];const m=Math.max(2,Math.round((t1-t0)/rs(40)));
+    for(let j=0;j<=m;j++){const t=t0+(t1-t0)*j/m,q=pos(t);ins.push({t,x:q[0],y:clamp(q[1],.3,FV_FW-.3),s:0});}
+    a.k=keep.concat(ins).sort((x,y)=>x.t-y.t).filter((k,j,A)=>!j||k.t>A[j-1].t+.5);};
+  /* the approach: returns his new speed at the hit (yd/s), or 0 when his path is left as it was */
+  const approach=(X,tc,lo,partner)=>{const pl=fvActPl(S,X);if(!pl)return 0;const top=fvTop(pl),acc=fvAcc(pl);
+    let t0=Math.max(lo,tc-rs(1500),0);for(const t of anchorsOf(X))if(t<tc-rs(30)&&t>t0)t0=t;
+    /* not across a block: from the last moment another man (not the one he is about to hit) had his hands on him */
+    for(let t=tc-rs(60);t>t0;t-=rs(30)){const q=fvAt(X.k,t);if(S.act.some(o=>o!==X&&o!==partner&&o.tm!==X.tm&&dist(fvAt(o.k,t),q)<1.25)){t0=t+rs(60);break;}}
+    if(tc-t0<rs(420))return 0;
+    let vp=0;for(let t=Math.max(t0,tc-rs(800));t<=tc;t+=rs(25))vp=Math.max(vp,spd(X,t,rs(25)));const vc0=spdIn(X,tc,rs(80));
+    if(vp<3.6||vc0>=vp*.82)return 0;
+    const P=sample(X,t0,tc),Lof=ta=>{const j=Math.round((ta-t0)/st);return P.cs[P.cs.length-1]-P.cs[Math.max(0,Math.min(P.cs.length-1,j))];};
+    let best=null;
+    /* the latest start from which he can keep building speed all the way in */
+    for(let ta=tc-rs(450);ta>=t0;ta-=rs(20)){const T=(tc-ta)*K/1000,L=Lof(ta),va=spd(X,ta,rs(20)),vavg=L/T;if(va>vavg)continue;
+      for(const k of [1,1.5,2,3,4,6,8]){const vc=va+(vavg-va)*(k+1)/k;if(vc>top*1.03)continue;if(k*(vc-va)/T>acc*1.25)break;best={ta,T,L,va,vc,k,up:1};break;}
+      if(best)break;}
+    /* none: he has more ground than time, so he eases off early (over as long a stretch as there is) and comes in at a steady speed */
+    if(!best){const ta=Math.max(t0,tc-rs(1200)),T=(tc-ta)*K/1000;if(T<.42)return 0;const L=Lof(ta),va=spd(X,ta,rs(20)),vavg=L/T;
+      if(va<=vavg)return 0;const m=clamp(4*(va/vavg-1),1,8),vf=(vavg*(m+1)-va)/m;if(vf<vc0*1.12||vf<1)return 0;best={ta,T,L,va,vc:vf,m,up:0};}
+    const b=best,L0=P.cs[P.cs.length-1]-b.L,
+      sOf=u=>b.up?b.T*(b.va*u+(b.vc-b.va)*(u-(1-Math.pow(1-u,b.k+1))/(b.k+1))):b.T*(b.vc*u+(b.va-b.vc)*(1-Math.pow(1-u,b.m+1))/(b.m+1));
+    const sc=b.L/Math.max(1e-9,sOf(1));
+    write(X,b.ta,tc,t=>atArc(P,L0+sOf(clamp((t-b.ta)/(tc-b.ta),0,1))*sc));
+    return b.vc;};
+  const seen=new Set();let n=0;
+  for(const f of S.fx.slice().sort((x,y)=>x.t-y.t)){const T=f.a;if(!T||!S.act.includes(T))continue;const tc=f.t;
+    const hb=B.find(b=>b.k==='h'&&b.a&&b.a.tm!==T.tm&&b.t0<=tc+1&&tc<=b.t1+1);if(!hb)continue;const C=hb.a;if(seen.has(C))continue;
+    const dn=B.find(b=>b.k==='h'&&b.down&&b.a===C&&b.t0>=tc-rs(60)&&b.t0<=tc+rs(1200));if(!dn)continue;
+    if(dist(fvAt(T.k,tc),fvAt(C.k,tc))>1.7)continue;seen.add(C);
+    const isQB=/^oQB$/.test(C.key.slice(1).replace(/\d+$/,''));
+    /* the runner first: from when he had the ball (a moment after he got it) */
+    const own=B.filter(b=>b.k==='h'&&b.a===C&&b.t1<=tc+1).map(b=>b.t0),lo=(own.length?Math.min(...own.filter(t=>t>=hb.t0-1)):hb.t0)+rs(140);
+    let vcC=0;if(!isQB){const old=C.k.slice();vcC=approach(C,tc,lo,T);if(vcC)n++;
+      /* his fall from the hit: the same ground, timed from the speed he hits at (the tackler, locked onto him, keeps time with him) */
+      if(vcC){let tE=tc+rs(100);for(let t=tc+rs(40);t<=S.dur;t+=rs(20)){if(spd({k:old},t,rs(30))<.3){tE=t;break;}tE=t;}
+        const Tp=(tE-tc)*K/1000;if(Tp>.12){const Pc=sample({k:old},tc,tE),Lp=Pc.cs[Pc.cs.length-1],v0=Lp>0?spdIn({k:old},tc+rs(60),rs(60)):0;
+          if(Lp>.15&&vcC>v0*1.15){const p=clamp(vcC*Tp/Lp,1.15,5),sN=u=>Lp*(1-Math.pow(1-u,p));
+            const Pt=sample(T,tc,tE),tPhi=t=>timeAtArc(Pc,sN(clamp((t-tc)/(tE-tc),0,1)));
+            write(C,tc,tE,t=>atArc(Pc,sN(clamp((t-tc)/(tE-tc),0,1))));
+            const oldT=T.k.slice();write(T,tc,tE,t=>fvAt(oldT,tPhi(t)));}}}}
+    /* the tackler */
+    if(approach(T,tc,0,C))n++;}
+  if(n)S.impact=n;return S;}
+/* A MAN WITH THE BALL IS NEVER PARKED. A short completion or a run that is stopped for little gain could leave the man with the
+   ball standing still for a second or more while the man credited with the stop came from far away to make it, and a corner who was
+   right on him at the catch drifted off and watched. Now: when a defender is on him as he stops, that defender has hold of him and
+   keeps it, the two of them wrestling on the spot until help arrives to finish it. When nobody is on him, he keeps working: he
+   slides along the line he has reached, away from the pursuit (or toward the middle), at a runner's pace, looking for a lane. The
+   yards are the game's (his line toward the goal does not change); the pursuit, the hit and the pile are drawn around where he is. */
+function fvRunOn(S,g,i){
+  if(!S||!S.act||!S.ball||S.bad||!(S.dur>0)||S.fumT!=null)return S;const p=g.plays[i]||{};if(!/^(run|pass)$/.test(p.type))return S;
+  const K=FV_RTK,rs=ms=>ms/K,B=S.ball,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const dn=B.find(b=>b.k==='h'&&b.down&&b.a);if(!dn)return S;const C=dn.a;if(/QB$/.test(C.key))return S;
+  const own=B.filter(b=>b.k==='h'&&b.a===C&&!b.down&&b.t1<=dn.t0+1);if(!own.length)return S;
+  const t0=Math.min(...own.map(b=>b.t0))+rs(150);let tEnd=dn.t0;for(const f of S.fx||[])if(f.a&&f.a.tm!==C.tm&&f.t>t0&&f.t<tEnd)tEnd=f.t;tEnd-=rs(60);
+  if(tEnd-t0<rs(450))return S;
+  const pl=fvActPl(S,C);if(!pl)return S;const top=fvTop(pl);
+  const spd=(k,t)=>{const a=fvAt(k,Math.max(0,t-rs(30))),b=fvAt(k,t+rs(30));return dist(a,b)/(60/1000);};
+  const opp=S.act.filter(a=>a.tm!==C.tm),near=t=>{const q=fvAt(C.k,t);let m=1e9,o=null;for(const a of opp){const d=dist(fvAt(a.k,t),q);if(d<m){m=d;o=a;}}return [m,o];};
+  /* the stand: the first moment he is (near enough) still, and how much of the time after it he stays so */
+  let i0=null,idle=0;for(let t=t0;t<=tEnd;t+=rs(20)){const v=spd(C.k,t);if(v<1.3){if(i0==null)i0=t;idle+=20;}else if(i0!=null&&idle<150){i0=null;idle=0;}}
+  if(i0==null||idle<350)return S;const T=(tEnd-i0)*K/1000;if(T<.35)return S;
+  const old=C.k.slice(),[d0,o0]=near(i0);
+  if(d0<1.5&&o0&&!(S.fx||[]).some(f=>f.a===o0&&f.t<=tEnd+rs(80))){
+    /* WRAPPED UP: he fights to get loose (a short rocking drive, a little lateral) and the man who has him stays on him */
+    const D=o0,oldD=D.k.slice(),q0=fvAt(oldD,i0),c0=fvAt(old,i0),ofs=[q0[0]-c0[0],q0[1]-c0[1]],on=Math.hypot(ofs[0],ofs[1])||1,want=Math.min(on,.7)/on;
+    const ramp=t=>{const u=clamp((t-i0)/rs(250),0,1);return u*u*(3-2*u);},sway=t=>{const tt=(t-i0)*K/1000;return [.12*Math.sin(tt*6.3),.28*Math.sin(tt*4.4+.6)];};
+    try{fvSplice(C,i0,tEnd,t=>{const q=fvAt(old,t),w=sway(t),r=ramp(t);return [q[0]+w[0]*r,q[1]+w[1]*r];},rs(160));
+      fvSplice(D,i0,tEnd+rs(60),t=>{const c=fvAt(C.k,Math.min(t,tEnd)),r=ramp(t),f=1+(want-1)*r;return [c[0]+ofs[0]*f,c[1]+ofs[1]*f];},rs(320));}catch(e){C.k=old;D.k=oldD;return S;}
+    S.wrapUp=(S.wrapUp||0)+1;return S;}
+  if(d0<1.8)return S;
+  /* FREE: which way to slide (away from the nearest man coming, else toward the middle) and how much room there is */
+  const q0=fvAt(C.k,i0),o=o0;let sg=o?Math.sign(q0[1]-fvAt(o.k,i0)[1]):0;if(!sg||Math.abs(q0[1]-FV_FW/2)>FV_FW/2-8)sg=Math.sign(FV_FW/2-q0[1])||1;
+  const room=s=>s>0?FV_FW-3-q0[1]:q0[1]-3;
+  const ac=7,run=(vl,tt)=>{const tr=vl/ac;return tt<=tr?.5*ac*tt*tt:.5*ac*tr*tr+vl*(tt-tr);};
+  let vl=clamp(top*.45,3.2,5),D=run(vl,T);if(room(sg)<D&&room(-sg)>room(sg))sg=-sg;const R=Math.min(room(sg),6);if(R<1.2)return S;
+  if(D>R){let lo=.5,hi=vl;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(run(m,T)>R)hi=m;else lo=m;}vl=lo;}
+  if(vl<1.6)return S;
+  try{fvSplice(C,i0,tEnd,t=>{const q=fvAt(old,t);return [q[0],q[1]+sg*run(vl,(t-i0)*K/1000)];},rs(120),true);}catch(e){C.k=old;return S;}
+  S.runOn=(S.runOn||0)+1;return S;}
+/* THE RUSH CARRIES ON. A rusher who gets to the quarterback just as the ball comes out was stopping on the spot from a full sprint,
+   standing beside the quarterback and then sprinting off again. A man running that fast cannot stop that fast: he now pulls up the
+   way a body does, carrying on a step or two past the quarterback (around him, never through him), plants, and comes back into the
+   play on the path he already had. Nothing about the play's result changes. */
+function fvRushThrough(S){
+  if(!S||!S.act||!S.ball||S.bad||!S.rushT||!S.rushT.rushers)return S;const thr=S.ball.find(b=>b.k==='a'&&b.sp==='thr');if(!thr||!thr.from)return S;
+  const K=FV_RTK,rs=ms=>ms/K,QB=thr.from,tE=thr.t0,st=rs(20),A=7.5,dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);let n=0;
+  for(const a of S.rushT.rushers){if(!a||a.tm===QB.tm)continue;
+    if((S.fx||[]).some(f=>f.a===a&&f.t>tE-rs(400)&&f.t<tE+rs(2700)))continue;if(S.ball.some(b=>b.k==='h'&&b.a===a))continue;
+    if((S.mv||[]).some(m=>m.a===a&&m.kind!=='lift'&&m.t1>tE-rs(200)&&m.t0<tE+rs(2400)))continue;   /* (a leap at the ball keeps his momentum: he carries through it) */
+    if(dist(fvAt(a.k,tE),fvAt(QB.k,tE))>2.6)continue;
+    const ts=[],v=[];for(let t=tE-rs(400);t<=tE+rs(900);t+=st){const p=fvAt(a.k,t-st/2),q=fvAt(a.k,t+st/2);ts.push(t);v.push(dist(p,q)/(.02));}
+    const j0=Math.round(rs(300)/st),vb=v[j0];if(!(vb>4.5))continue;
+    let jm=j0;for(let j=j0;j<v.length&&ts[j]<=tE+rs(700);j++)if(v[j]<v[jm])jm=j;if(v[jm]>=vb*.55)continue;
+    /* he follows his old line as a body would: the same targets, but never more than a body's braking or drive, and never through
+       the quarterback, then settles back onto his own path */
+    const old=a.k.slice(),tb=Math.max(0,ts[0]+rs(100)),tz=Math.min(S.dur-rs(100),tE+rs(2200)),Am=12.5,w=6.5,h=.01,out=[];
+    let P=fvAt(old,tb),V=(()=>{const p=fvAt(old,tb-rs(10)),q=fvAt(old,tb+rs(10));return [(q[0]-p[0])/.02,(q[1]-p[1])/.02];})(),dev=0;
+    for(let tr=0,t=tb;t<=tz;tr+=h,t=tb+rs(tr*1000)){const g0=fvAt(old,t),g1=fvAt(old,t+rs(10)),gv=[(g1[0]-g0[0])/.01,(g1[1]-g0[1])/.01];
+      let ax=w*w*(g0[0]-P[0])+2*w*(gv[0]-V[0]),ay=w*w*(g0[1]-P[1])+2*w*(gv[1]-V[1]);
+      const qb=fvAt(QB.k,t),dx=P[0]-qb[0],dy=P[1]-qb[1],dq=Math.hypot(dx,dy)||1;if(dq<1.05){const f=(1.05-dq)*90;ax+=dx/dq*f;ay+=dy/dq*f;}
+      const am=Math.hypot(ax,ay);if(am>Am){ax*=Am/am;ay*=Am/am;}
+      V=[V[0]+ax*h,V[1]+ay*h];const vm=Math.hypot(V[0],V[1]),cap=Math.max(vb,fvTop(fvActPl(S,a)||{})||vb)*1.06;if(vm>cap){V[0]*=cap/vm;V[1]*=cap/vm;}
+      P=[P[0]+V[0]*h,P[1]+V[1]*h];if(Math.round(tr*100)%2===0)out.push({t,x:P[0],y:P[1],s:0});dev=Math.max(dev,dist(P,g0));}
+    const end=out[out.length-1],gE=fvAt(old,end.t),off=[end.x-gE[0],end.y-gE[1]];
+    if(dev<.2||dev>4)continue;
+    const offN=Math.hypot(off[0],off[1]);if(offN>2.2)continue;   /* (he would not be back on his own line in time: leave it) */
+    try{fvSplice(a,tb,end.t,t=>{let j=1;while(j<out.length-1&&out[j].t<t)j++;const p=out[j-1],q=out[j],f=clamp((t-p.t)/((q.t-p.t)||1),0,1);return [p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f];},rs(clamp(offN*500,500,1100)));}catch(x){a.k=old;continue;}
+    n++;}
+  S.rushThru=n;return S;}
 function fvNoJump(S){if(!S||!S.act||!(S.dur>0))return S;const st=20,n=Math.ceil(S.dur/st)+1,R=t=>S.fwd?S.fwd(t):t*FV_RTK;if(n<8)return S;
   const qx=new Float64Array(n),qy=new Float64Array(n),mk=new Uint8Array(n),ax=new Float64Array(n),ay=new Float64Array(n);let fixed=0;
   for(const a of S.act){const pl=fvActPl(S,a);if(!pl||!a.k||a.k.length<2)continue;const top=fvTop(pl);fvGrid(a.k,st,n,qx,qy);fvAnchors(S,a,st,n,mk,ax,ay,qx,qy);
@@ -14254,7 +14434,7 @@ function fvStartEase(S){if(!S||!S.act||!(S.dur>0))return S;const R=t=>S.fwd?S.fw
    the moment it is made; without one (the casting run) it is the depth chart's, and the casting rules below settle who is who */
 function fvRunOne(g,i,ko,rt,cast){
   let S=null;FV.cast=cast||null;const lc0=FV.lc;FV.lc={g,i};try{
-    if(rt){let B0=null;FV.rtB=true;try{B0=fvBuild(g,i,ko);if(B0){fvThrows(B0,g,i,ko);fvReceivers(B0,g,i,ko);fvRush(B0,g,i,ko);fvManCover(B0,g,i,ko);try{fvHelp(B0,g,i,ko);}catch(e){console.warn(e);}fvCover(B0,g,i,ko);fvFlow(B0,g,i,ko);fvLine(B0,g,i,ko);fvRunBlocks(B0,g,i,ko);fvSpecial(B0,g,i,ko);fvPursue(B0,g,i,ko);fvMoves(B0,g,i,ko);}}catch(e){console.warn(e);B0=null;}FV.rtB=false;S=B0||fvRunOne(g,i,ko,false,cast);try{S=fvWarp(S,g,i,ko);if(B0)fvSmooth(S);if(B0)try{fvContinue(S,g,i,ko);fvSeparate(S);}catch(e){console.warn(e);}if(S.kret)for(let k=0;k<3;k++)fvRepel(S);else fvGuard(S,g,i);if(B0)try{fvLeash(S);fvAlignHits(S);}catch(e){console.warn(e);}if(B0)try{fvPace(S);}catch(e){console.warn(e);}if(B0)try{fvLife(S,g,i,ko);fvEscape(S,g,i,ko);}catch(e){console.warn(e);}if(B0)try{fvPursuitFix(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvReach(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvTackle(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvBallAware(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvExchange(S);}catch(e){console.warn(e);}if(B0)try{fvNoFlee(S);}catch(e){console.warn(e);}if(B0)try{fvHitClose(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);}catch(e){console.warn(e);}if(B0)try{fvSpeedCap(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);fvSpeedCap(S);}catch(e){console.warn(e);}   /* (the speed solver evens out the linemen's fighting, which can close the gap the first pass made: once more, then the solver again so the small shifts are still a path a man can run) */if(ko!==2)try{fvFlag(S,g,i,ko);}catch(e){console.warn(e);}}catch(e){console.warn(e);}}
+    if(rt){let B0=null;FV.rtB=true;try{B0=fvBuild(g,i,ko);if(B0){fvThrows(B0,g,i,ko);fvReceivers(B0,g,i,ko);fvRush(B0,g,i,ko);fvManCover(B0,g,i,ko);try{fvHelp(B0,g,i,ko);}catch(e){console.warn(e);}fvCover(B0,g,i,ko);fvFlow(B0,g,i,ko);fvLine(B0,g,i,ko);fvRunBlocks(B0,g,i,ko);fvSpecial(B0,g,i,ko);fvPursue(B0,g,i,ko);fvMoves(B0,g,i,ko);}}catch(e){console.warn(e);B0=null;}FV.rtB=false;S=B0||fvRunOne(g,i,ko,false,cast);try{S=fvWarp(S,g,i,ko);if(B0)fvSmooth(S);if(B0)try{fvContinue(S,g,i,ko);fvSeparate(S);}catch(e){console.warn(e);}if(S.kret)for(let k=0;k<3;k++)fvRepel(S);else fvGuard(S,g,i);if(B0)try{fvLeash(S);fvAlignHits(S);}catch(e){console.warn(e);}if(B0)try{fvPace(S);}catch(e){console.warn(e);}if(B0)try{fvLife(S,g,i,ko);fvEscape(S,g,i,ko);}catch(e){console.warn(e);}if(B0)try{fvRunOn(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvPursuitFix(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvReach(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvTackle(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvBallAware(S,g,i);}catch(e){console.warn(e);}if(B0)try{fvExchange(S);}catch(e){console.warn(e);}if(B0)try{fvNoFlee(S);}catch(e){console.warn(e);}if(B0)try{fvHitClose(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);}catch(e){console.warn(e);}if(B0)try{fvSpeedCap(S);}catch(e){console.warn(e);}if(B0)try{fvSeparateLocal(S);fvSpeedCap(S);}catch(e){console.warn(e);}   /* (the speed solver evens out the linemen's fighting, which can close the gap the first pass made: once more, then the solver again so the small shifts are still a path a man can run) */if(ko!==2)try{fvFlag(S,g,i,ko);}catch(e){console.warn(e);}}catch(e){console.warn(e);}}
     else{try{S=fvBuild(g,i,ko);}catch(e){S=null;try{console.error('fvBuild failed on play '+i,e);}catch(_){}}if(!S)S={dur:600,act:[],ball:[],fx:[],P0:50,dir:1,by:26.67,ot:0,z0:1,lead:0,bad:1};}
     if(!ko)try{fvKickFoulPose(S,g,i);}catch(e){}   /* (a kickoff or a try is staged from the play that follows it: that play's principals are not on this field) */
     if(!cast)try{fvDedupe(S,g,i,ko);if(!ko){fvCvIdentity(S,g,i);fvTkIdentity(S,g,i);fvDedupe(S,g,i);}}catch(e){}
