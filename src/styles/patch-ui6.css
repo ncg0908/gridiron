@@ -19,12 +19,10 @@
 .fa-rc2:not(.r1) .rc-g i{height:88%;max-width:48%}
 .fa-rc2.r2 .rc-g i{height:64%}
 .fa-rc2:not(.r1) .rc-g b{font-size:min(11.5cqh,27px)}
-/* free agency: the chosen offer keeps its highlight, no tick */
-.offer .lvb.sent::after{display:none}
 /* player card: the team as a real label */
-.ps-tm{display:flex;align-items:center;gap:8px;min-width:0}
-.ps-tm .badge{width:30px;height:30px;flex:none}
+.ps-tm{display:flex;align-items:center;min-width:0;gap:10px}
+.ps-tm .badge{flex:none;/* player / GM card: a bigger name and team label so the header fills its row */width:42px;height:42px}
 .ps-tm .badge svg{width:100%;height:100%}
 .ps-tm span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ps-tm small{font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9AA4B2)}
-.ps-tm b{font:900 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-tm small{font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9AA4B2);font-size:13px}
+.ps-tm b{font:900 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:24px}

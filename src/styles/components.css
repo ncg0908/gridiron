@@ -1,10 +1,9 @@
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:max(2px,calc(env(safe-area-inset-bottom,0px) - 14px));z-index:6}
 .tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
-.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 3px;color:var(--muted);font-family:var(--display);font-weight:700;font-size:12px;line-height:1.1;text-transform:uppercase;letter-spacing:.06em;position:relative}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 3px;color:var(--muted);font-family:var(--display);font-weight:700;font-size:12px;line-height:1.1;text-transform:uppercase;letter-spacing:.06em;position:relative;transition:color .2s}
 .tab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--accent)}
-.tab{transition:color .2s}
 .ask-in{animation:askIn .3s cubic-bezier(.2,.8,.3,1) both}
 @keyframes askIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ask-in{animation:none}}
@@ -16,17 +15,15 @@
 @media (prefers-reduced-motion:reduce){.tab.on svg,.toast{animation:none!important}}
 .tab .dot{position:absolute;top:3px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--loss)}
 /* sheet */
-.sheet{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
-/* sheet height from the small viewport, which does not change while toolbars slide in and out, so a sheet never jumps after it opens */
-.sheet{--sheetH:min(88svh,calc(100svh - var(--sheetTop,var(--toph,64px)) - 12px))}   /* stops just under the game header */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;/* sheet height from the small viewport, which does not change while toolbars slide in and out, so a sheet never jumps after it opens */--sheetH:min(88svh,calc(100svh - var(--sheetTop,var(--toph,64px)) - 12px))}
+/* stops just under the game header */
 @supports not (height:1svh){.sheet{--sheetH:88%}}
-.sheet-bg{position:absolute;inset:0;background:var(--scrim)}
+.sheet-bg{position:absolute;inset:0;background:var(--scrim);animation:sbgin .2s ease-out}
 
 .sheet-panel{position:relative;background:var(--surface);border-radius:18px 18px 0 0;max-height:var(--sheetH);overflow-y:auto;padding-top:8px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
 .sheet-panel .wrap{display:flex;flex-direction:column;gap:14px}
 @keyframes up{from{transform:translateY(30px);opacity:.6}
 to{transform:none;opacity:1}}
-.sheet-bg{animation:sbgin .2s ease-out}
 @keyframes sbgin{from{opacity:0}}
 .sheet.stay .sheet-panel,.sheet.stay .sheet-bg{animation:none}
 .sheet.keepbg .sheet-bg{animation:none}
@@ -76,7 +73,7 @@ to{transform:translateY(60%);opacity:0}}
 /* made the Gridiron Bowl and lost it: the runner-up's silver cup */
 .cup.ru{stroke:#A9B4C0}
 /* logos & history */
-.badge.logo{background:none!important;border-radius:0;display:inline-block}
+.badge.logo{background:none;border-radius:0;display:inline-block}
 .badge.logo svg{width:100%;height:100%;display:block}
 .badge.xl{width:72px;height:72px}
 .frow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 2px;background:none;border:0;border-top:1px solid var(--line);text-align:left}
@@ -84,10 +81,10 @@ to{transform:translateY(60%);opacity:0}}
 .frow:first-of-type{border-top:0}
 .frow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frow .meta{font-size:12.5px;color:var(--muted)}
-.fr-card .frow{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,transparent),transparent 62%);border-radius:10px;margin:2px -10px;width:calc(100% + 20px);padding-left:12px;padding-right:10px;border-top:0}
+.fr-card .frow{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,transparent),transparent 62%);border-radius:10px;margin:2px -10px;width:calc(100% + 20px);padding-left:12px;padding-right:10px;border-top:0;gap:10px}
 .fr-card .frow::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--tp)}
 .fr-card .frow .meta b{font-weight:inherit;color:inherit}
-.fr-card .frow{gap:10px}.fr-card .frow .meta{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-card .frow .meta{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt-t{display:flex;align-items:center;gap:2px;color:var(--gold)}
 .tt-t b{font-family:var(--display);font-size:22px}
 .tt-t svg,.fr-cups svg{width:20px;height:20px;fill:none;stroke:#F4F6F9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -148,7 +145,7 @@ to{transform:translateY(60%);opacity:0}}
 .po-card{background:var(--po-bg);color:var(--po-ink);border-color:var(--po-line)}
 /* postseason wears the user's team color; only Honors Night stays gold */
 .po-card,.po-hero:not(.po-aw){--po-gold:var(--po-acc,#E2B44F)}
-.po-hero:not(.po-aw) .btn.primary{color:var(--po-acc-ink,#0F1822)!important}
+.po-hero:not(.po-aw) .btn.primary{color:var(--po-acc-ink,#0F1822)}
 .po-card .eyebrow{color:var(--po-gold)}
 @keyframes elim{0%{opacity:1;filter:none}
 12%{transform:translateX(-4px)}
@@ -315,7 +312,7 @@ to{transform:translateY(60%);opacity:0}}
 .nw-art .sa-tr i{font-style:normal;color:#FFFFFF;font-family:var(--display);font-weight:800;font-size:22px;opacity:.85}
 .nw-list{padding-top:4px;padding-bottom:4px}
 /* the smaller stories: one at a time, each sliding up and out for the next */
-.nw-tk{position:relative;padding:12px 0!important;overflow:hidden}
+.nw-tk{position:relative;padding:12px 0;overflow:hidden}
 .nw-tk .nw-vp{overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
 .nw-tk .nw-track{display:grid;width:100%}
 .nw-tk .nw-mc{-webkit-touch-callout:none;grid-area:1/1;width:212px;justify-self:start;will-change:transform;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface2);overflow:hidden;color:inherit;font:inherit;cursor:pointer}
@@ -372,11 +369,10 @@ to{transform:translateY(60%);opacity:0}}
 .ar-g{font-family:var(--display);font-weight:800;font-size:18px;text-align:center;border-radius:8px;padding:4px 0;background:var(--surface2)}
 
 /* same grey card as the news, with the gold kept for the award accents */
-.gc{border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:14px 12px 12px;position:relative}
+.gc{border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:14px 12px 12px;position:relative;--gc-gold:var(--gold)}
 .gc-h{display:flex;justify-content:space-between;align-items:baseline;position:relative}
 .gc-k{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:.07em;white-space:nowrap}
 .gc-k b{color:var(--gc-gold)}
-.gc{--gc-gold:var(--gold)}
 .gc-w{text-align:right;margin-left:8px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gc-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px;position:relative}
 .gc-cols span{text-align:center;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.2em;color:var(--gc-gold);border-bottom:1px solid color-mix(in srgb,var(--gc-gold) 40%,transparent);padding-bottom:4px}

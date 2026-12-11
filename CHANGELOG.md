@@ -2,6 +2,18 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Styling cleanup
+
+- 149 style rules repeated a selector that was already styled elsewhere (often in a later "patch" layer that
+  overrode the first). 79 of them are now folded into the first rule, so those elements are styled in one place;
+  overridden values that no longer did anything were dropped. The other 70 stay where they are because moving them
+  would change which rule wins (a rule in between, or a different screen-size condition, depends on the order).
+- `!important` went from 287 uses to 177. Each removal was checked against 472 recorded screens from real play
+  (taps on every screen and two seasons of autoplay): it was dropped only where the element looks the same without
+  it. The rest are still needed to beat another forced rule or an animation, or style states the recorded play
+  never reached, so they were left alone.
+- The screen snapshots at three phone sizes match the baseline exactly: no visible change was intended.
+
 ## Code split into source modules
 
 - The one large source file is now split into 75 smaller files in `src/`, grouped by area: styles, app icons,
