@@ -120,7 +120,7 @@
 
 /* --- cover athlete tease --- */
 .covtease.ct2{min-height:auto;background:linear-gradient(120deg,#0E1626,#1F2C44 60%,#3A2A0E);isolation:isolate;padding-right:38%}
-.covtease.ct2::after{background:linear-gradient(105deg,transparent 30%,rgba(246,217,138,.22) 45%,transparent 60%);transform:translateX(-120%);animation:pcvgl 4.5s ease-in-out infinite}
+.covtease.ct2::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(246,217,138,.22) 45%,transparent 60%);transform:translateX(-120%);animation:pcvgl 4.5s ease-in-out infinite}
 .ct2>span:not(.ct-box):not(.ct-sp){position:relative;z-index:2}
 .ct-sp{position:absolute;right:4%;top:-40%;width:44%;height:180%;background:radial-gradient(ellipse 50% 50% at 50% 60%,rgba(246,217,138,.28),transparent 70%);z-index:0;animation:pcvglow 3s ease-in-out infinite}
 .ct-box{position:absolute;right:7%;top:50%;width:62px;height:84px;margin-top:-42px;z-index:1;perspective:300px}

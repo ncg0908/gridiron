@@ -202,10 +202,10 @@ function intRetSim(at,d,t,qb,S,R,av,clamp){
       const dist=Math.hypot(c.x-x,c.y-y);
       if(dist<2.6&&!c.jk&&R()<clamp(.2+(av(d,'elu')-av(c.p,'agi'))*.006,.08,.45)*dt*3){c.jk=1;c.dl=tm+rr(.3,.55);continue;}   /* a juke freezes him a beat */
       if(dist<.95){const ok=R()<clamp(c.skill+(av(c.p,'str')-av(d,'str'))*.004+(av(c.p,'tak')-av(d,'btk'))*.002,.35,.9);
-        if(ok)return {td:false,ret:Math.max(0,Math.round(x)),tk:c.p};
+        if(ok)return {td:false,ret:Math.max(0,Math.min(at-1,Math.round(x))),tk:c.p};
         c.out=tm+rr(.7,1.1);sl=tm+.35;}}
   }
-  return {td:false,ret:Math.round(x),tk:null};
+  return {td:false,ret:Math.min(at-1,Math.round(x)),tk:null};
 }
 /* a fumble the defense gets is not always a pile: sometimes a defender scoops it up and runs, and then it is the same chase as an
    interception return, against whoever is close (the man who fumbled, the linemen and back around him, the quarterback). Who picks

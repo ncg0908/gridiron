@@ -2,6 +2,51 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Fixes from an outside code review
+
+An outside review listed about 60 possible bugs. Each was checked against the code; these were real and are fixed.
+None of them changes how games are played out, so results with the same seed are unchanged.
+
+- **Story cards** now show their subtitles again, such as a contract's total value and years, a poll's percentage and
+  chart legends. They had been dropped on every Wire card.
+- **News feed:** an empty week shows the empty message again instead of a blank box.
+- **Watching a game live:** a player's longest play this season no longer shows a wrong number while the game is on.
+- **New league or a loaded save:** live-game team colours and playoff odds no longer carry over from the last league,
+  and playoff odds update after a mid-week trade or signing.
+- **Cover athlete:** a player who re-signed or extended with his own team is no longer called new in town.
+- **Job offers:** a team now says how long since its last title, not its first.
+- **Gridiron Bowl stories:** a team that lost the Bowl before is now said to have done so.
+- **Honors night:** the snubbed finalist's quote shows even when the snub is the MVP race.
+- **Free agency recap:** your team's card shows once, with its top signing and its biggest loss, instead of twice.
+- **Penalties:** a 5-yard defensive flag on first and 10 now reads "1st and 5", not "automatic first down".
+- **Team box scores:** first downs now count touchdown plays and penalty first downs; turnovers count muffed punts and
+  kickoff fumbles; sacks count sacks for a safety.
+- **Overtime tiebreaker field goal** now goes in the kicker's line, with its distance.
+- **Interception returns** that stop short of the goal line no longer claim the full distance.
+- **Sportsbook:** total touchdowns now include defensive and return touchdowns.
+- **Computer rosters** no longer go over 53 when they sign emergency players.
+- **Gridiron IQ:** the preseason issue keeps its preseason numbers when you open it later in the season.
+- **Wire stat cards** viewed later in the season no longer rank old numbers against today's totals.
+- **Recaps** now name the quarterback on a scramble touchdown.
+- **Draft and awards art** show the story's year, not the current year; empty draft or award cards no longer break.
+- **Game of the week:** a tie in points per game or allowed is no longer shown as a win for the home team.
+- **Comeback stories** no longer call a comeback the biggest of the year when another one ties it.
+- **Grammar:** "your Falcons sit" (not "sits"), "Offensive line ranks", "Boston at New York is a coin flip", lists of
+  three read "A, B and C", and the Hall of Fame says "No safeties", not "No Ss".
+- **Live game, fast speed:** the Gridiron Bowl halftime show runs its shorter fast cut.
+- **Drive summaries:** a drive that ends on downs or a fumble now counts its last play's yards.
+- **Trade history:** a player no longer in the league no longer pushes the row's text into the picture column.
+- **Field view:** extra tight ends and fullbacks stay in to block blitzers, and passes to a blocker are protected on the
+  first frame too.
+- **Styling:** small green and red up/down marks no longer pick up the draft night layout; the free-agency offer
+  buttons no longer change the live game's buttons; the cover-athlete teaser's shine now shows.
+- **Trade stories** no longer say a player walks in as the starter when he is the backup on his new team.
+- The story checker no longer mistakes "a 23-year-old woman told police she was assaulted by X" for X's age.
+
+Left alone on purpose: claims that were wrong (the touchback line, the global focus outline, the midfield logo
+opacity), harmless ones (duplicate picture ids, a shuffle of five plays, two cache keys), the blitz formula (correct
+in effect, and changing it would shift every game) and the dead-code list (no effect on play).
+
 ## Screens: six fixes from play on an iPhone
 
 - **Out of work, one call on the phone:** the call no longer pushes the screen into scrolling. The beach picture keeps its

@@ -1,7 +1,7 @@
 /* ---------- rendering ---------- */
 /* signature-story artwork: champions, honors night, draft grades, Gridiron IQ */
 /* mahogany draft lectern: wide ledge, tapered column, GFL draft shield, gooseneck mic */
-function podiumSVG(){const crest=gflLogo().replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');return `<svg viewBox="0 0 100 112" aria-hidden="true"><defs>
+function podiumSVG(yr){yr=yr||G.year;const crest=gflLogo().replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');return `<svg viewBox="0 0 100 112" aria-hidden="true"><defs>
   <linearGradient id="pdw" x1="0" x2="1"><stop offset="0" stop-color="#3A1209"/><stop offset=".22" stop-color="#6E2614"/><stop offset=".5" stop-color="#7E2E18"/><stop offset=".78" stop-color="#5E1F10"/><stop offset="1" stop-color="#2E0D06"/></linearGradient>
   <linearGradient id="pdl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A3A1E"/><stop offset="1" stop-color="#4A170A"/></linearGradient></defs>
   <path d="M49 4L51 4 52 14H48Z" fill="#222"/><path d="M50 4Q53 0 57 1" stroke="#222" stroke-width="1.6" fill="none"/><rect x="55" y="-1" width="6" height="4" rx="2" fill="#333"/>
@@ -10,7 +10,7 @@ function podiumSVG(){const crest=gflLogo().replace(/^<svg[^>]*>/,'').replace(/<\
   <g transform="translate(30 42)"><path d="M20 0L40 6V22C40 34 30 40 20 44 10 40 0 34 0 22V6Z" fill="#0B1F45" stroke="#C9D2DC" stroke-width="1.6"/>
     <svg x="10" y="4" width="20" height="20" viewBox="0 0 64 64">${crest}</svg>
     <rect x="-4" y="25" width="48" height="9" rx="1.5" fill="#C1272D" stroke="#FFFFFF" stroke-width=".8"/><text x="20" y="32.4" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="7" fill="#FFFFFF" letter-spacing=".6">DRAFT</text>
-    <text x="20" y="39.9" text-anchor="middle" font-family="'Saira Condensed','Arial Narrow',sans-serif" font-weight="800" font-size="4.8" fill="#C9D2DC">${G.year}</text></g></svg>`;}
+    <text x="20" y="39.9" text-anchor="middle" font-family="'Saira Condensed','Arial Narrow',sans-serif" font-weight="800" font-size="4.8" fill="#C9D2DC">${yr}</text></g></svg>`;}
 function commSVG(){return `<svg viewBox="0 0 64 64" aria-hidden="true">
   <path d="M6 64C7 53 17 48 32 48S57 53 58 64Z" fill="#1E2330"/><path d="M27 48L32 60 37 48Z" fill="#F4F4F0"/><path d="M30.6 50L32 60 33.4 50Z" fill="#8E1B24"/>
   <path d="M27 48L32 60 28 64 21 50Z" fill="#2A3040"/><path d="M37 48L32 60 36 64 43 50Z" fill="#2A3040"/>
@@ -44,8 +44,8 @@ function specialArt(x,big){
       ${p?`<span class="sx-tux">${tuxSVG(p)}</span>`:''}<span class="sx-fig2">${AWFIG}</span>${p&&p.tid!=null?`<span class="sx-lg sx-lgs">${logoSVG(T(p.tid))}</span>`:''}</span>`;}
   if(x.k==='draftgrades'){const p=pm(x.pick1),t=p&&p.tid!=null?T(p.tid):T((x.tids||[])[0]??0);
     if(!big)return `<span class="sx sx-th sx-dr"><span class="sx-dlg">${gflLogo()}</span></span>`;
-    return `<span class="sx sx-dr" style="--tc:${t.color}"><span class="sx-stars"></span><span class="sx-led">${G.year} <i>${gflLogo()}</i> <b>DRAFT</b></span>
-      <span class="sx-comm">${commSVG()}</span><span class="sx-podium">${podiumSVG()}</span>${p?`<span class="sx-tux sx-rk">${tuxSVG(p)}</span><span class="sx-cap">${logoSVG(t)}</span>`:''}<span class="sx-p1">PICK<b>1</b></span></span>`;}
+    return `<span class="sx sx-dr" style="--tc:${t.color}"><span class="sx-stars"></span><span class="sx-led">${x.y||G.year} <i>${gflLogo()}</i> <b>DRAFT</b></span>
+      <span class="sx-comm">${commSVG()}</span><span class="sx-podium">${podiumSVG(x.y)}</span>${p?`<span class="sx-tux sx-rk">${tuxSVG(p)}</span><span class="sx-cap">${logoSVG(t)}</span>`:''}<span class="sx-p1">PICK<b>1</b></span></span>`;}
   if(x.k==='giq'){
     if(!big)return `<span class="sx sx-th sx-giq"><span class="sx-gq">${giqLogo()}</span></span>`;
     /* the analyst's desk: the wordmark on the left, a tablet with the title favorites on the right, plays drawn on the board behind it */
@@ -142,7 +142,7 @@ function tkSetup(){requestAnimationFrame(()=>document.querySelectorAll('.nw-tk')
   /* a drag is not a tap: don't open the story the finger was on */
   document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.nw-tk');if(el&&el.__noClick&&Date.now()-el.__noClick<400){e.stopPropagation();e.preventDefault();el.__noClick=0;}},true);}
 function newsFeed(stories,quick,label,top){
-  if(!stories.length&&!(quick||[]).length)return '';
+  if(!stories.length)return '';   /* quick notebook items are not shown here, so they alone leave the feed empty */
   const ch=label===CUP?null:stories.find(x=>x.k==='choice');stories=stories.filter(x=>x.k!=='choice');
   if(!/offseason/i.test(label||''))stories=oneEach(stories).keep;
   /* signature stories always take the headline slot */
@@ -160,7 +160,7 @@ function newsFeed(stories,quick,label,top){
 }
 function storySheet(s){
   const x=findStory(s.id);if(!x)return '';
-  const q=x.quotes||[];let ab='';STORY_AT=x;try{ab=x.k==='giq'?giqHTML():x.lay?fxBody(x):autoBody(x);}catch(e){console.error(e);}finally{STORY_AT=null;}
+  const q=x.quotes||[];let ab='';STORY_AT=x;try{ab=x.k==='giq'?giqHTML(x):x.lay?fxBody(x):autoBody(x);}catch(e){console.error(e);}finally{STORY_AT=null;}
   return `<span class="pill ${tagCls(x.tag)}" style="align-self:flex-start;justify-self:start;width:max-content">${x.tag}</span><h2 class="ar-h">${x.h}</h2><p class="ar-dek">${fxDek(x)||''}</p>
     <div class="ar-by">By <b>${x.by}</b> · Gridiron Wire · ${x.wk?`Week ${x.wk}, `:''}${x.y}</div>
     ${ab?`<div class="ar-body wfx">${noAdjQ(ab)}</div>`:''}

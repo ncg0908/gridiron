@@ -93,7 +93,7 @@ function checkStory(s,S,out){
   const ageOf=n=>{const L=S.pl[n];return L&&L.length===1?L[0][0]:null;};
   const pAge=s.pid!=null?(()=>{for(const n in S.pl){const L=S.pl[n];const x=L.find(q=>q[4]===s.pid);if(x)return [n,x[0]];}return null;})():null;
   for(const n of Object.keys(S.pl)){if(!text.includes(n))continue;   /* the full name must appear, so a shared surname is not mistaken for him */const a=ageOf(n);if(a==null)continue;const L=n.split(' ').slice(-1)[0],F=esc(n);
-    const re=new RegExp(`(\\d\\d)-year-old (?:[a-z ]+ )?(?:${F}|${esc(L)})\\b|(?:${F}|${esc(L)}), (\\d\\d),|(?:${F}|${esc(L)}) is (\\d\\d)\\b|\\bat (\\d\\d), (?:${F}|${esc(L)})\\b`,'g');let m;
+    const re=new RegExp(`(\\d\\d)-year-old (?:[a-z]+ ){0,3}(?:${F}|${esc(L)})\\b|(?:${F}|${esc(L)}), (\\d\\d),|(?:${F}|${esc(L)}) is (\\d\\d)\\b|\\bat (\\d\\d), (?:${F}|${esc(L)})\\b`,'g');let m;
     while((m=re.exec(text))){const v=+(m[1]||m[2]||m[3]||m[4]);if(v<18||v>48)continue;add('ages',v===a,`${n} said to be ${v}, actual ${a}`);}}
   if(pAge){const [n,a]=pAge;let m;const re=/\b(?:At|at) (\d\d), (?:he|his)\b|retirement at (\d\d)\b/g;while((m=re.exec(text))){const v=+(m[1]||m[2]);add('ages',v===a,`${n} (the story's player) said to be ${v}, actual ${a}`);}
     for(const f of (s.facts||[])){if(f[0]==='Age')add('ages',+f[1]===a,`facts: ${n} age ${f[1]}, actual ${a}`);else if(f[0]==='Player'&&/· (\d\d)$/.test(String(f[1])))add('ages',+String(f[1]).match(/(\d\d)$/)[1]===a,`facts: ${n} "${f[1]}", actual age ${a}`);}}

@@ -31,7 +31,7 @@ function giqBuild(){
   };
   const tRow=(t,sub,right,extra)=>`<button class="gq-r ${t.id===u?'me':''}" data-act="team" data-v="${t.id}" style="--tc:${fxCol(t)}">${badge(t,'sm')}<span class="gq-n"><b>${t.id===u?'Your '+t.name:cn(t)}</b>${sub?`<small>${sub}</small>`:''}${extra||''}</span>${right!=null?`<em>${right}</em>`:''}</button>`;
   const pRow=(p,sub,right,extra)=>`<button class="gq-r ${p.tid===u?'me':''}" data-act="player" data-v="${p.id}" style="--tc:${p.tid!=null?fxCol(T(p.tid)):'#556'}"><span class="gq-f">${faceSVG(p)}</span><span class="gq-n"><b>${fname(p)}</b><small>${sub}</small>${extra||''}</span>${right!=null?`<em>${right}</em>`:''}</button>`;
-  const nm=t=>t.id===u?'your '+t.name:cn(t),Nm=t=>cap1(nm(t));
+  const nm=t=>t.id===u?'your '+t.name:cn(t),Nm=t=>cap1(nm(t)),vb=(t,s1,pl)=>/s$/.test(t.name)&&(t.id===u||cn(t)!==t.city)?pl:s1;   /* "your Falcons" takes a plural verb */
   const POS9=['QB','RB','WR','TE','OL','DL','LB','CB','S'],PN={QB:'Quarterback',RB:'Running back',WR:'Receivers',TE:'Tight end',OL:'Offensive line',DL:'Defensive line',LB:'Linebackers',CB:'Cornerbacks',S:'Safeties'};
   const unit=(id,pos)=>{const a=(rat[id].st1[pos]||[]).filter(q=>q&&q.id>=0);return a.length?a.reduce((s,q)=>s+q.ovr,0)/a.length:40;};
   const rankOf=(f,id)=>G.teams.slice().sort((a,b)=>f(b.id)-f(a.id)).findIndex(t=>t.id===id)+1;
@@ -90,7 +90,7 @@ function giqBuild(){
     const body=`<div class="gq-big" style="--tc:${fxCol(U)}"><div><b>${rec(u)}</b><span>Projected record</span></div><div><b>${po!=null?pct(po):'—'}</b><span>Playoff odds</span></div><div><b>${pct((ts.find(x=>x.t.id===u)||{p:0}).p)}</b><span>Title odds</span></div></div>
       <div class="gq-kv"><div><span>Offense</span><b>${ordn(offRk)}</b></div><div><span>Defense</span><b>${ordn(defRk)}</b></div><div><span>Schedule</span><b>${ordn(sosRk)}</b></div></div>
       <div class="gq-road-w"><div class="gq-road-h"><span>Week-by-week forecast</span></div><div class="gq-road" style="--n:${G.sched.length}">${roadCells}</div><div class="gq-ql"><span><i style="background:#3FB950"></i>Favored</span><span><i style="background:#F5B73B"></i>Toss-up</span><span><i style="background:#F85149"></i>Underdog</span></div></div>
-      <ul class="gq-l"><li><i class="up"></i><span><b>Identity.</b> ${PN[best.p]} ${['QB','RB','TE'].includes(best.p)?'ranks':'rank'} ${ordW(best.rk)} in the league (${best.v} avg).</span></li><li><i class="dn"></i><span><b>Pressure point.</b> ${PN[hole.p]} ${['QB','RB','TE'].includes(hole.p)?'sits':'sit'} ${ordW(hole.rk)} (${hole.v} avg).</span></li>
+      <ul class="gq-l"><li><i class="up"></i><span><b>Identity.</b> ${PN[best.p]} ${['QB','RB','TE','OL','DL'].includes(best.p)?'ranks':'rank'} ${ordW(best.rk)} in the league (${best.v} avg).</span></li><li><i class="dn"></i><span><b>Pressure point.</b> ${PN[hole.p]} ${['QB','RB','TE','OL','DL'].includes(hole.p)?'sits':'sit'} ${ordW(hole.rk)} (${hole.v} avg).</span></li>
       ${hard?`<li><i class="dn"></i><span><b>Toughest gauntlet.</b> ${winStr(hard)}.</span></li>`:''}${soft&&soft.i!==(hard&&hard.i)?`<li><i class="up"></i><span><b>Best runway.</b> ${winStr(soft)}.</span></li>`:''}
       ${swing?`<li><i class="sw"></i><span><b>Swing game.</b> Week ${swing.i+1} ${vsTxt(swing.g,u)} (${Math.round(swing.p*100)}% win prob).</span></li>`:''}</ul>`;
     M.you=sec(`Your ${U.name}`,`${U.city} season blueprint`,body,youP1,youTail);}
@@ -153,7 +153,7 @@ function giqBuild(){
       <text x="11" y="${cy0}" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity=".5" transform="rotate(-90 11 ${cy0})" style="font-family:var(--display);letter-spacing:.1em">DEFENSE RATING →</text>
       ${logos}</svg>`;
     const uQuad=rat[u].off>=avgO&&rat[u].def>=avgD?'sits in the coveted top-right quadrant — above average on both sides of the ball':rat[u].off>=avgO?'leans heavily on its offense to outscore defensive flaws':rat[u].def>=avgD?'is built to win ugly with a top-half defense carrying a work-in-progress attack':'starts in the bottom-left rebuilding box, needing growth on both sides';
-    const qP=`Balance wins in January, and plotting every club's offense against its defense shows who actually has it. ${Nm(U)} ${uQuad}. Meanwhile, ${nm(glass)} shapes up as the league's most offense-first roster (${Math.round(rat[glass.id].off)} OFF / ${Math.round(rat[glass.id].def)} DEF), while ${nm(iron)} will try to drag opponents into 17–13 rock fights (${Math.round(rat[iron.id].def)} DEF).`;
+    const qP=`Balance wins in January, and plotting every club's offense against its defense shows who actually has it. ${Nm(U)} ${uQuad}. Meanwhile, ${nm(glass)} ${vb(glass,'shapes','shape')} up as the league's most offense-first roster (${Math.round(rat[glass.id].off)} OFF / ${Math.round(rat[glass.id].def)} DEF), while ${nm(iron)} will try to drag opponents into 17–13 rock fights (${Math.round(rat[iron.id].def)} DEF).`;
     M.quad=sec('The league power map','Offense vs. defense map',svg,qP);}
 
   /* ---- 5. NEW: Risers & Regression Watch (Year 2+) ---- */
@@ -164,7 +164,7 @@ function giqBuild(){
       const sRow=(o,up)=>tRow(o.t,`${o.L.w}–${o.L.l} last year → ${rec(o.t.id)} proj`,`<span class="gq-sw ${up?'up':'dn'}">${up?'+':''}${o.d.toFixed(1)} W</span>`);
       const body=`<div class="gq-dv"><div class="gq-dh">Biggest projected risers</div>${risers.map(o=>sRow(o,true)).join('')}</div>
         <div class="gq-dv"><div class="gq-dh">Regression watch</div>${fallers.map(o=>sRow(o,false)).join('')}</div>`;
-      const sP=`Last year's standings lie more often than front offices admit. ${Nm(risers[0].t)} grades out as the league's sharpest climber after going ${risers[0].L.w}–${risers[0].L.l} a season ago — the model sees a +${risers[0].d.toFixed(1)}-win leap to ${rec(risers[0].t.id)}. On the flip side, ${nm(fallers[0].t)} (${fallers[0].L.w}–${fallers[0].L.l} in ${y-1}) faces the steepest gravity check in football.`;
+      const sP=`Last year's standings lie more often than front offices admit. ${Nm(risers[0].t)} ${vb(risers[0].t,'grades','grade')} out as the league's sharpest climber after going ${risers[0].L.w}–${risers[0].L.l} a season ago — the model sees a +${risers[0].d.toFixed(1)}-win leap to ${rec(risers[0].t.id)}. On the flip side, ${nm(fallers[0].t)} (${fallers[0].L.w}–${fallers[0].L.l} in ${y-1}) faces the steepest gravity check in football.`;
       M.swings=sec('Risers and regression watch','Projected win swings',body,sP);}}
 
   /* ---- 6. NEW: Quarterback Hierarchy ---- */
@@ -186,7 +186,7 @@ function giqBuild(){
       return `<div class="gq-dv"><div class="gq-dh">${CONF_S[o.c]} ${DIV_N[o.d]}</div>${o.L.map((t,i)=>tRow(t,i===0?'Projected champion':`${(pw[o.L[0].id]-pw[t.id]).toFixed(1)} GB`,rec(t.id),`<i class="gq-bar"><i style="--w:${Math.round(pw[t.id]/mxW*100)}%"></i></i>`)).join('')}</div>`;};
     const dTx=o=>o.gap<.65?`The ${CONF_S[o.c]} ${DIV_N[o.d]} is a dead heat between ${nm(o.L[0])} and ${nm(o.L[1])}, with less than a game separating the top two.`
       :o.gap>=2.2?`${Nm(o.L[0])} ${vb(o.L[0],'owns','own')} the clearest runway in the ${CONF_S[o.c]} ${DIV_N[o.d]}, projected ${o.gap.toFixed(1)} wins clear of ${nm(o.L[1])}.`
-      :`${Nm(o.L[0])} ${vb(o.L[0],'gets','get')} the nod in the ${CONF_S[o.c]} ${DIV_N[o.d]}, though ${nm(o.L[1])} stays close enough to make December uncomfortable.`;
+      :`${Nm(o.L[0])} ${vb(o.L[0],'gets','get')} the nod in the ${CONF_S[o.c]} ${DIV_N[o.d]}, though ${nm(o.L[1])} ${vb(o.L[1],'stays','stay')} close enough to make December uncomfortable.`;
     M.div=sec('Division races','Projected division standings',dBox(mineD)+dBox(otherD),dTx(mineD)+' '+dTx(otherD));}
 
   /* ---- 8. Games to circle (upgraded with split win-probability bars!) ---- */
@@ -245,14 +245,14 @@ function giqBuild(){
     const aRow=x=>tRow(x.t,`${rec(x.t.id)} proj · ${Math.round(R0(x.t.id))} OVR`,`${x.a.toFixed(1)} yrs`);
     const body=`<div class="gq-dv"><div class="gq-dh">Youngest ascending cores</div>${young.map(aRow).join('')}</div>
       <div class="gq-dv"><div class="gq-dh">Oldest win-now rosters</div>${old.map(aRow).join('')}</div>`;
-    const wP=`Every front office is racing a different clock. ${Nm(young[0].t)} fields the youngest starting lineup in football at ${young[0].a.toFixed(1)} years old, while ${nm(old[0].t)} (${old[0].a.toFixed(1)} avg) is clearly pushing every chip into the ${y} window. Your ${U.name} starters average ${uAge.a.toFixed(1)} years (${ordW(uAgeRk)} youngest in the league).`;
+    const wP=`Every front office is racing a different clock. ${Nm(young[0].t)} ${vb(young[0].t,'fields','field')} the youngest starting lineup in football at ${young[0].a.toFixed(1)} years old, while ${nm(old[0].t)} (${old[0].a.toFixed(1)} avg) is clearly pushing every chip into the ${y} window. Your ${U.name} starters average ${uAge.a.toFixed(1)} years (${ordW(uAgeRk)} youngest in the league).`;
     M.windows=sec('Championship windows','Roster age curve',body,wP);}
 
   /* ---- 14. Best units in football (all 6 position groups) ---- */
   {const bestBy=f=>G.teams.slice().sort((a,b)=>f(b.id)-f(a.id))[0],tile=(l,t,v)=>`<button class="gq-t" data-act="team" data-v="${t.id}" style="--tc:${fxCol(t)}">${badge(t,'sm')}<small>${l}</small><b>${t.id===u?'Your '+t.name:t.name}</b><em>${v}</em></button>`;
     const pool=[['Best offense',id=>rat[id].off],['Best defense',id=>rat[id].def],['Best O-line',id=>unit(id,'OL')],['Best pass rush',id=>unit(id,'DL')],['Best secondary',id=>(unit(id,'CB')+unit(id,'S'))/2],['Best receivers',id=>unit(id,'WR')]];
     const bo=bestBy(pool[0][1]),bd=bestBy(pool[1][1]),br=bestBy(pool[3][1]);
-    M.units=sec('Best units in football','League-best position groups',`<div class="gq-ts">${pool.map(([l,f])=>{const t=bestBy(f);return tile(l,t,Math.round(f(t.id)));}).join('')}</div>`,bo.id===bd.id?`${Nm(bo)} ${vb(bo,'owns','own')} both the #1 offense and the #1 defense on paper — the clearest superteam blueprint in the GFL.`:`${Nm(bo)} ${vb(bo,'brings','bring')} the league's most dangerous offense (${Math.round(rat[bo.id].off)}) while ${nm(bd)} sets the defensive standard (${Math.round(rat[bd.id].def)}). ${gameWk(bo.id,bd.id)?`Circle Week ${gameWk(bo.id,bd.id).i+1}, when strength collides with strength.`:bo.conf===bd.conf?`They do not meet in the regular season, so only the ${CONF_S[bo.conf]} playoffs could bring them together.`:`They won't cross paths unless both survive to the ${CUP}.`} In the trenches, ${nm(br)} fields the fiercest pass rush in football.`);}
+    M.units=sec('Best units in football','League-best position groups',`<div class="gq-ts">${pool.map(([l,f])=>{const t=bestBy(f);return tile(l,t,Math.round(f(t.id)));}).join('')}</div>`,bo.id===bd.id?`${Nm(bo)} ${vb(bo,'owns','own')} both the #1 offense and the #1 defense on paper — the clearest superteam blueprint in the GFL.`:`${Nm(bo)} ${vb(bo,'brings','bring')} the league's most dangerous offense (${Math.round(rat[bo.id].off)}) while ${nm(bd)} ${vb(bd,'sets','set')} the defensive standard (${Math.round(rat[bd.id].def)}). ${gameWk(bo.id,bd.id)?`Circle Week ${gameWk(bo.id,bd.id).i+1}, when strength collides with strength.`:bo.conf===bd.conf?`They do not meet in the regular season, so only the ${CONF_S[bo.conf]} playoffs could bring them together.`:`They won't cross paths unless both survive to the ${CUP}.`} In the trenches, ${nm(br)} ${vb(br,'fields','field')} the fiercest pass rush in football.`);}
 
   /* ---- 15. NEW: Contract-Year Stars ("Playing for the bag") ---- */
   {const c=G.players.filter(p=>p.tid!=null&&p.yrs<=1&&p.ovr>=82&&p.age<=31&&p.pos!=='K'&&p.pos!=='P').sort((a,b)=>b.ovr-a.ovr).slice(0,4);
@@ -273,7 +273,7 @@ function giqBuild(){
 
   /* ---- 18. Cap flexibility ---- */
   {const L=G.teams.slice().sort((a,b)=>capRoom(b.id)-capRoom(a.id)),col=(A,l)=>`<div class="gq-dv"><div class="gq-dh">${l}</div>${A.map(t=>tRow(t,`${rec(t.id)} proj`,money(capRoom(t.id)))).join('')}</div>`;
-    M.cap=sec('Deadline war chests','Salary cap flexibility',col(L.slice(0,3),'Most cap room')+col(L.slice(-3).reverse(),'Tightest against the cap'),`Rosters in September are rarely the rosters that play in January. ${L[0].id===u?'You carry':Nm(L[0])+' '+vb(L[0],'carries','carry')} a league-high ${money(capRoom(L[0].id))} in cap space, making ${L[0].id===u?'you':'them'} the heavyweight buyer to watch before the trade deadline. At the other extreme, ${nm(L[L.length-1])} sits tight at ${money(capRoom(L[L.length-1].id))}: what is in the building today is what they will ride with.`);}
+    M.cap=sec('Deadline war chests','Salary cap flexibility',col(L.slice(0,3),'Most cap room')+col(L.slice(-3).reverse(),'Tightest against the cap'),`Rosters in September are rarely the rosters that play in January. ${L[0].id===u?'You carry':Nm(L[0])+' '+vb(L[0],'carries','carry')} a league-high ${money(capRoom(L[0].id))} in cap space, making ${L[0].id===u?'you':'them'} the heavyweight buyer to watch before the trade deadline. At the other extreme, ${nm(L[L.length-1])} ${vb(L[L.length-1],'sits','sit')} tight at ${money(capRoom(L[L.length-1].id))}: what is in the building today is what they will ride with.`);}
 
   /* ---- 19. Bold calls (4 sharp, specific league-aware calls) ---- */
   {const B=[],inPO=id=>rkPW(id)<=14;
@@ -317,11 +317,11 @@ function ppiStory(){
   if(G.user==null||G.user<0||!G.teams[G.user])return null;
   if(G.ppi&&G.ppi.y===G.year&&G.ppi.v===7){G.ppi.st.body=[];return G.ppi.st;}
   const B=cached(giqBuild);GIQ_C={y:G.year,html:B.html,fav:B.fav3};
-  const st={id:900000+G.year,k:'giq',tag:'Gridiron IQ',s:95,y:G.year,wk:1,by:'The Gridiron IQ desk',h:B.head,dek:B.dek,body:B.body,facts:B.facts,tids:[G.user],act:null};
+  const st={id:900000+G.year,k:'giq',tag:'Gridiron IQ',s:95,y:G.year,wk:1,by:'The Gridiron IQ desk',h:B.head,dek:B.dek,body:B.body,facts:B.facts,tids:[G.user],act:null,gq:B.html};   /* the issue keeps its own page, so reopening it later (or after a reload) shows the preseason numbers, not today's */
   G.ppi={y:G.year,v:7,st,segs:B.segs,prev:B.prev};return st;
 }
 function giqFav(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return GIQ_C.fav||null;}catch(e){return null;}}
-function giqHTML(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return `<div class="gq">${headLead(GIQ_C.html)}</div>`;}catch(e){console.error(e);return '';}}
+function giqHTML(x){try{if(x&&x.gq)return `<div class="gq">${headLead(x.gq)}</div>`;if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return `<div class="gq">${headLead(GIQ_C.html)}</div>`;}catch(e){console.error(e);return '';}}
 function giqLogo(){return `<svg class="giq-logo" viewBox="0 8 200 100" preserveAspectRatio="xMidYMid meet" aria-label="Gridiron IQ"><g fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.6" stroke-linecap="round">
   <circle cx="20" cy="84" r="6"/><circle cx="40" cy="84" r="6"/><circle cx="160" cy="84" r="6"/><circle cx="180" cy="84" r="6"/><path d="M24 22l10 10M34 22L24 32M166 22l10 10M176 22l-10 10M150 40l8 8M158 40l-8 8"/>
   <path d="M20 76C20 52 44 58 50 38" stroke-dasharray="3 5"/><path d="M46 37l5-1 1 6"/><path d="M180 76c0-18-18-14-22-34" stroke-dasharray="3 5"/></g>

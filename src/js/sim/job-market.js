@@ -62,7 +62,7 @@ function jobPitch(o,J,g){
   const L=G.lot&&G.lot.y===G.year?G.lot:null,jump=L&&firsts[0]&&L.pre.indexOf(L.ord[firsts[0]-1])>=0?L.pre.indexOf(L.ord[firsts[0]-1])+1-firsts[0]:0;
   const div=G.teams.filter(x=>x.conf===t.conf&&x.div===t.div&&x.id!==tid),divAvg=div.reduce((a,x)=>a+ovr(x.id),0)/Math.max(1,div.length);
   const lgAvg=G.teams.reduce((a,x)=>a+ovr(x.id),0)/N,weakDiv=div.length&&divAvg<=lgAvg-1.5;
-  const titles=wxTitles(tid),lastT=(G.history||[]).filter(h=>h.champ===tid).map(h=>h.year).pop(),hist=t.hist||[],lastPO=hist.filter(h=>h.seed>0).map(h=>h.y).pop();
+  const titles=wxTitles(tid),lastT=(G.history||[]).filter(h=>h.champ===tid).map(h=>h.year)[0],hist=t.hist||[],lastPO=hist.filter(h=>h.seed>0).map(h=>h.y).pop();
   const lg=lgAge(),rec=`${t.w}–${t.l}`,wp=pct(t),prev=hist[hist.length-2];
   const cr=gmRecord(g),oldT=T(J.from),oc=gmRecord(g,J.from),yrs=g.yrs.slice(),pn=p=>`${p.pos} ${fname(p)}`;
   const best=yrs.map(y=>({y,d:y.w/Math.max(1,y.w+y.l)-(y.ex??.5)})).sort((a,b)=>b.d-a.d)[0];

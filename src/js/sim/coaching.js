@@ -94,7 +94,7 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
     if(at>=100||(brk&&R()<clamp(.11+(rv-80)*.006-cov*.003,.03,.25))){koBuf.push([rt,'krY',100-c0],[rt,'krT',1]);retTD={s:recv,p:rt,y:100-c0,k:'kickoff'};yl=99;return;}
     at=Math.min(at,96);ret=at-c0;
     if(R()<clamp(.009+(72-hands(rt))*.00025,.003,.02)){koBuf.push([rt,'krY',Math.max(0,ret)],[rt,'fum',1],[rt,'fuL',1]);pos=1-recv;yl=clamp(100-at,1,99);togo=Math.min(10,100-yl);
-      koBuf.push({txt:`${pname(rt)} FUMBLES on the return — recovered by ${ab(1-recv)} at the ${spot(1-recv,yl)}`});return;}
+      koBuf.push({txt:`${pname(rt)} FUMBLES on the return — recovered by ${ab(1-recv)} at the ${spot(1-recv,yl)}`,x:{nko:1,kf:recv+1}});return;}
     koBuf.push([rt,'krY',ret]);yl=clamp(at,1,99);
     if(kfDecl)koBuf.push({txt:`Flag: ${kfDecl.what} on ${ab(kfDecl.sd)} ${kfDecl.pl.pos} ${pname(kfDecl.pl)} on the return — declined, return stands`,x:{decl:1,pid:kfDecl.pl.id,pt:kfDecl.sd,kor:1,kF:kfDecl.F,nko:0}});};
   /* ---- flags: discipline decides who draws them; getting beaten makes a player grab ---- */
@@ -107,8 +107,8 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
   const flag=(side,pl,yds,what,o)=>{o=o||{};const off=side===pos,r=penEnforce({pos,yl,down,togo},{off,yds,spot:o.at,dpi:o.spot,auto:o.auto,lod:o.lod});
     if(!r)return null;const y=r.y;pos=r.pos;yl=r.yl;down=r.down;togo=r.togo;
     add(pl,'pen',1);add(pl,'penY',y);
-    const res=r.to?'loss of down, turnover on downs':off?(o.lod?'loss of down':`replay ${OD[down]} down`):o.auto||down===1?'automatic first down':`${OD[down]} and ${togo}`;
-    return {q,clk:Math.max(0,clk),pos,down,togo,yl,type:'note',pen:1,pid:pl.id,pt:side===0?0:1,py:y,txt:`Flag: ${what} on ${ab(side)} ${pl.pos} ${pname(pl)} — ${y?`${y} yard${y===1?'':'s'}`:'half the distance to the goal'}, ${res}`,sc:sc.slice(),post:[pos,yl,down,togo],d:deltas};};
+    const res=r.to?'loss of down, turnover on downs':off?(o.lod?'loss of down':`replay ${OD[down]} down`):o.auto?'automatic first down':r.fd?'first down':`${OD[down]} and ${togo}`;
+    return {q,clk:Math.max(0,clk),pos,down,togo,yl,type:'note',pen:1,...(r.fd&&!off?{pfd:1}:{}),pid:pl.id,pt:side===0?0:1,py:y,txt:`Flag: ${what} on ${ab(side)} ${pl.pos} ${pname(pl)} — ${y?`${y} yard${y===1?'':'s'}`:'half the distance to the goal'}, ${res}`,sc:sc.slice(),post:[pos,yl,down,togo],d:deltas};};
   const score=(s,pts)=>{sc[s]+=pts;lines[s][Math.min(q,4)]+=pts;scoring=true;};
   const turnover=newYl=>{pos=1-pos;yl=clamp(newYl,1,99);down=1;togo=Math.min(10,100-yl);};
   let inPlay=false;const pend=[];
@@ -554,7 +554,7 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
         plays.push({q,clk:Math.max(0,clk),pos,down,togo,yl,type:'note',inj:1,ip:pl.id,txt:`Injury: ${pname(pl)} (${T(pl.tid).abbr} ${pl.pos}) is down with ${an(j.t)}`,sc:sc.slice(),post:[pos,yl,down,togo],d:[]});
         sides[sd].r=unitRatings(sides[sd].tid);try{const nt=plays[plays.length-1];nt.nsT=sides[sd].tid;nt.nst=Object.fromEntries(Object.entries(sides[sd].r.st1).map(([k,v])=>[k,v.map(p=>p.id)]));}catch(e){softErr('kickoff tracking',e);}}}
   }
-  if(sc[0]===sc[1]){const b=R()<.5?0:1;score(b,3);plays.push({q,clk:0,pos:b,down:1,togo:10,yl:70,type:'fg',txt:`${pname(sides[b].r.st1.K[0])} field goal is GOOD`,sc:sc.slice(),post:[b,70,1,10],d:[],big:1});}
+  if(sc[0]===sc[1]){const b=R()<.5?0:1,K=sides[b].r.st1.K[0];deltas=[];add(K,'fga',1);add(K,'fg',1);mx(K,'fgL',47);score(b,3);plays.push({q,clk:0,pos:b,down:1,togo:10,yl:70,type:'fg',txt:`${pname(K)} 47-yd field goal is GOOD`,sc:sc.slice(),post:[b,70,1,10],d:deltas,big:1});}
   g.as=sc[0];g.hs=sc[1];g.lines=lines;g.ot=ot;g.played=true;g.w=sc[1]>sc[0]?g.h:g.a;g.l=g.w===g.h?g.a:g.h;
   if(!g.asg)try{scorRecord(g,playoff);}catch(e){softErr('scorRecord',e);}
   g.ovr=[Math.round(sides[0].r.ovr),Math.round(sides[1].r.ovr)];
@@ -565,9 +565,9 @@ function simGameCore(g,playoff){const RB2M={},TE2M={};let INJN=0;const RUN=[[0,0
     if(p.type!=='note'){const nx=plays[i+1];tt[p.pos].top+=nx&&nx.q===p.q?Math.max(0,p.clk-nx.clk):Math.max(0,p.clk);}
     if(p.nul)return;
     if(!['note','punt','fg','miss'].includes(p.type))tt[p.pos].plays++;
-    if(p.type==='fum'||p.type==='int')tt[p.pos].to++;
-    if(p.type==='sack'||(p.type==='fum'&&p.m&&p.m.sf))tt[p.pos].sk++;
-    if((p.type==='run'||p.type==='pass')&&p.post[0]===p.pos&&p.post[2]===1)tt[p.pos].fd++;
+    if(p.type==='fum'||p.type==='int')tt[p.pos].to++;else if(p.type==='punt'&&p.m&&p.m.muff)tt[1-p.pos].to++;else if(p.kf)tt[p.kf-1].to++;
+    if(p.type==='sack'||((p.type==='fum'&&p.m&&p.m.sf)||(p.type==='safety'&&p.m&&p.m.sk)))tt[p.pos].sk++;
+    if(((p.type==='run'||p.type==='pass')&&p.post[0]===p.pos&&p.post[2]===1)||p.type==='td')tt[p.pos].fd++;else if(p.pfd)tt[p.pos].fd++;
     maxDef=Math.max(maxDef,p.sc[1-ws]-p.sc[ws]);
   });
   gs.forEach((o,pl)=>{const sd=pl.tid===sides[0].tid?0:1;tt[sd].pY+=o.pY||0;tt[sd].rY+=o.rY||0;});

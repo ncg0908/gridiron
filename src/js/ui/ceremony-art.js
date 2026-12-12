@@ -68,7 +68,7 @@ function pickCover(){
   G.cover=G.cover||{};if(G.cover[G.year])return G.cover[G.year];
   const A=G.awards&&G.awards[G.year-1],win=k=>A&&A.revealed&&A.list.find(a=>a.k===k)?.win;
   const lastChamp=G.history&&G.history[0]&&G.history[0].year===G.year-1?G.history[0].champ:null;
-  const moved=new Set((G.tx||[]).filter(x=>x.y===G.year&&x.ph!=='regular').flatMap(x=>x.k==='trade'?[...x.ga.pl,...x.gb.pl].map(q=>q.id):[x.pid]));
+  const moved=new Set((G.tx||[]).filter(x=>x.y===G.year&&x.ph!=='regular'&&(x.k==='trade'||x.k==='sign'&&/ signed /.test(x.txt||'')&&!/re-signed/i.test(x.txt||''))).flatMap(x=>x.k==='trade'?[...x.ga.pl,...x.gb.pl].map(q=>q.id):[x.pid]));
   const recs=new Set(Object.values(G.rec.season||{}).flatMap(L=>L.filter(e=>e.y===G.year-1).map(e=>e.pid)));
   const cands=G.players.filter(p=>p.tid!=null&&!['K','P','OL'].includes(p.pos)).sort((a,b)=>b.ovr-a.ovr).slice(0,40).map(p=>{
     const r=[];let s=p.ovr+(p.pos==='QB'?3:0);

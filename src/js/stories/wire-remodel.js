@@ -5,7 +5,7 @@
    by the story so two stories of the same kind do not look alike. */
 const axG=x=>x.gid!=null?(allGames().find(g=>g.id===x.gid&&g.played)||null):null;
 const axWk=g=>{const r=G.po?G.po.rounds.findIndex(q=>q.some(z=>z.id===g.id)):-1;if(r>=0)return g.neutral?CUP:RNAMES[r];const w=(G.sched||[]).findIndex(q=>q.some(z=>z.id===g.id));return w>=0?`Week ${w+1}`:'Final';};
-const axCard=(ttl,sub,body,cls,sty)=>body?`<div class="fx-card ${cls||''}"${sty?` style="${sty}"`:''}><div class="fx-eb"><span>${ttl}</span></div>${body}</div>`:'';
+const axCard=(ttl,sub,body,cls,sty)=>body?`<div class="fx-card ${cls||''}"${sty?` style="${sty}"`:''}><div class="fx-eb"><span>${ttl}</span>${sub?`<small>${sub}</small>`:''}</div>${body}</div>`:'';
 const axTiles=L=>`<div class="ax-tiles n${Math.min(6,L.length)}">${L.map(([l,v,s])=>`<div><b${String(v).length>4?' class="ax-tsm"':''}>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`).join('')}</div>`;
 const axOvrC=o=>o>=90?'#3FB950':o>=80?'#8BC34A':o>=70?'#E2B44F':'#E0703A';
 
@@ -101,7 +101,7 @@ function axSeason(p,ttl){
   if(WX_CAP!=null&&s){const L=wxLog(p.id);s={gp:L.length};L.forEach(x=>Object.keys(x.o).forEach(k=>{if(typeof x.o[k]==='number')s[k]=(s[k]||0)+x.o[k];}));}
   if(s&&s.gp&&s.gp<3){const h=(p.hist||[]).slice(-1)[0];if(h&&h.s&&h.s.gp>=4){s=h.s;lab=`${h.y} season`;live=false;}else return '';}
   if(!s||!s.gp){const h=(p.hist||[]).slice(-1)[0];if(h&&h.s&&h.s.gp!==0){s=h.s;lab=`${h.y} season`;live=false;}else return '';}
-  const peers=live?G.players.filter(q=>q.pos===p.pos&&q.tid!=null&&q.s&&q.s.gp):[];
+  const peers=live&&(WX_CAP==null||(G.phase==='regular'&&WX_CAP>=G.week))?G.players.filter(q=>q.pos===p.pos&&q.tid!=null&&q.s&&q.s.gp):[];
   const L=axKeys(p.pos).map(([l,k])=>{const v=s[k]||0;let sub='';if(live&&peers.length>4&&v>0&&k!=='gp'&&k!=='pI'&&k!=='sa'){const rk=peers.filter(q=>(q.s[k]||0)>v).length+1;if(rk<=10)sub=rk===1?`Most by ${aOf(p.pos)} ${p.pos}`:`${ordn(rk)} at ${p.pos}`;}return [l,wxNum(v),sub];});
   return axCard(`${ttl||`${possN(p.l)} numbers`}${live?'':` · ${lab}`}`,`${lab}${s.gp?` · ${s.gp} game${s.gp===1?'':'s'}`:''}`,axTiles(L));   /* an earlier season says so in its title */
 }

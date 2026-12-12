@@ -3,7 +3,7 @@
 let PO_ODDS={k:null};
 function playoffOdds(){
   const post=['playoffs','done'].includes(G.phase)&&G.po,reg=G.phase==='regular';
-  const k=[G.year,G.phase,G.week,G.teams.map(t=>t.w+'-'+t.l).join('')].join('|');if(PO_ODDS.k===k)return PO_ODDS.v;
+  const k=[G.year,G.phase,G.week,G.teams.map(t=>t.w+'-'+t.l).join(''),G.txid||0].join('|');if(PO_ODDS.k===k)return PO_ODDS.v;
   const out={};
   if(post){G.teams.forEach(t=>{const i=G.po.seeds[t.conf].indexOf(t.id);out[t.id]={p:i>=0?1:0,lock:i>=0?'in':'out',seed:i+1};});PO_ODDS={k,v:out};return out;}
   const ids=G.teams.map(t=>t.id),base={};

@@ -156,7 +156,8 @@ function bookSheet(s){
       +`<div class="bk-card"><div class="bk-ct">Anytime touchdown scorer</div>${b.tds.filter(x=>x.side===ps).map(x=>{const p=pm.get(x.pid);if(!p)return '';const o=box.get(x.pid)||{},sc=(o.rT||0)+(o.cT||0)+(o.krT||0)+(o.prT||0);
         return `<div class="bk-pr td"><div class="bk-pl"><span class="bk-tag" style="background:${[A,H][x.side].color}">${[A,H][x.side].abbr}</span><b>${pname(p)}</b><small>${p.pos}${fin?` · ${sc?sc+' TD':'no TD'}`:''}</small></div>${cell(null,x.o,fin?sc>0:null)}</div>`;}).join('')}</div>`;
   }else{
-    const tds=[...box.values()].reduce((s,o)=>s+(o.rT||0)+(o.cT||0)+(o.krT||0)+(o.prT||0),0),ot=g.lines&&g.lines[0].length>4,qs=g.lines?[0,1,2,3].map(i=>g.lines[0][i]+g.lines[1][i]):[],hq=qs.length?qs.indexOf(Math.max(...qs)):-1;
+    const tds=g.plays?g.plays.filter(p=>!p.nul&&/TOUCHDOWN/.test(p.txt||'')).length:[...box.values()].reduce((s,o)=>s+(o.rT||0)+(o.cT||0)+(o.krT||0)+(o.prT||0),0),   /* the play-by-play also counts defensive and return touchdowns */
+    ot=g.lines&&g.lines[0].length>4,qs=g.lines?[0,1,2,3].map(i=>g.lines[0][i]+g.lines[1][i]):[],hq=qs.length?qs.indexOf(Math.max(...qs)):-1;
     const both=g.as>=20&&g.hs>=20,mgA=Math.abs(margin),mi=mgA<=7?0:mgA<=14?1:2;
     const row=(lbl,note,cells)=>`<div class="bk-pr"><div class="bk-pl"><b>${lbl}</b>${fin&&note?`<small>${note}</small>`:''}</div>${cells}</div>`;
     body=`<div class="bk-card"><div class="bk-ct">Game props</div>
