@@ -153,9 +153,9 @@ async function run(ctx){
           const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
           if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
           snaps[name]=await shot(page);}
-        /* every draft grade badge, in each place the badges are shown, must wear its grade colour (a plain rule that comes
+        /* every draft grade badge, in each place the badges are shown, must wear its grade colour (on the Home tab, whichever screen came last) (a plain rule that comes
            later once painted them all grey, and no screen above shows them) */
-        await reset(page);await page.evaluate(()=>{const gc=axGradeC;
+        await reset(page);await page.evaluate(()=>{UI.tab='home';render();const gc=axGradeC;
           document.getElementById('main').innerHTML='<div class="wrap" id="grades-fixture">'+['','ax-ggrid','fx-pk','ax-bigg','ax-frdv'].map(pl=>`<div class="${pl}" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${['A+','A','A-','B+','B','B-','C+','C','D'].map(g=>`<span class="ar-g ${gc(g)}">${g}</span>`).join('')}</div>`).join('')+'</div>';});
         await page.waitForTimeout(300);snaps['grades']=await shot(page);
         const grey=await page.evaluate(()=>[...document.querySelectorAll('#grades-fixture .ar-g')].filter(e=>{const n=(e.className.match(/qb(\d)/)||[])[1];const pr=document.createElement('i');pr.style.background=`var(--q${n})`;document.body.appendChild(pr);const want=getComputedStyle(pr).backgroundColor;pr.remove();return getComputedStyle(e).backgroundColor!==want;}).map(e=>`${e.textContent} in "${e.parentElement.className||'a plain list'}"`));
