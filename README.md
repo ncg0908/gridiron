@@ -45,8 +45,8 @@ Saves are kept in the browser's local storage on each device.
 ## Tests
 
 `npm test` runs the whole suite (about half an hour); `npm run test:quick` is a shorter version. It checks that the
-game loads, plays ten seasons through the real menus, survives random tapping on every screen, keeps the live
-field realistic, matches box scores to the play-by-play, shows no broken text, keeps every screen's look at phone
-sizes, and saves and loads correctly (including saves from older versions). Today's results are kept in
-`tests/BASELINE.md`, and suites that measure quality fail if a change makes them worse. What changed and why is in
-`CHANGELOG.md`.
+game loads, plays ten seasons through the real menus, survives random tapping on every screen, keeps the live field
+realistic, matches box scores to the play-by-play, checks every news story's facts against the game, shows no broken
+text, keeps every screen's look at phone sizes, and saves and loads correctly (including saves from older versions).
+Today's results are kept in `tests/BASELINE.md`, and suites that measure quality fail if a change makes them worse.
+What changed and why is in `CHANGELOG.md`.

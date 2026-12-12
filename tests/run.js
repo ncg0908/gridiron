@@ -14,13 +14,13 @@
 const path=require('path'),fs=require('fs'),{spawn}=require('child_process');
 const ROOT=path.join(__dirname,'..'),FILE=path.join(ROOT,'index.html'),BASE=path.join(__dirname,'baseline.json');
 /* longest first, so the slow suites start straight away and the short ones fill in around them */
-const ORDER=['taps','autoplay','browser','screens','text','save','live','sameseed','load','boxscore'];
+const ORDER=['taps','autoplay','browser','screens','text','stories','save','live','sameseed','load','boxscore'];
 /* four groups that take about the same time (taps and autoplay are each about 10 minutes on their own) */
-const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed'],['browser','live'],['screens','text','save']];
+const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed','stories'],['browser','live'],['screens','text','save']];
 const args=process.argv.slice(2),has=f=>args.includes(f),val=f=>{const i=args.indexOf(f);return i>=0?args[i+1]:null;};
 const quick=has('--quick');
 function ctxFor(name,baseline){const c={file:FILE,quick};
-  if(name==='autoplay')c.seasons=quick?3:10;if(name==='live')c.games=quick?2:4;if(name==='boxscore')c.games=quick?9:18;if(name==='taps')c.taps=quick?120:300;
+  if(name==='autoplay')c.seasons=quick?3:10;if(name==='live')c.games=quick?2:4;if(name==='boxscore')c.games=quick?9:18;if(name==='taps')c.taps=quick?120:300;if(name==='stories'){c.seasons=quick?2:4;if(quick)c.seeds=[31,77];}
   if(name==='screens'||name==='browser')c.updateScreens=has('--update-screens');
   if(baseline&&baseline.suites&&baseline.suites[name])c.baseline=baseline.suites[name];c.log=m=>process.stderr.write(`[${name}] ${m}\n`);return c;}
 if(has('--child')){const name=val('--child');const mod=require('./suites/'+name+'.js');const baseline=fs.existsSync(BASE)&&!has('--baseline')?JSON.parse(fs.readFileSync(BASE,'utf8')):null;
