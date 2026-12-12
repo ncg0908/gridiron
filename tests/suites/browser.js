@@ -59,16 +59,18 @@ async function newLeague(page){
 /* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
 const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
 const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;try{render();}catch(e){}});await page.waitForTimeout(300);};
+/* opens the first matching item even when it sits off screen or in a hidden list, the way the page-model tests do */
+async function domClick(page,sel,wait=900){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true;},sel);if(!ok)throw new Error('nothing to open: '+sel);await page.waitForTimeout(wait);}
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
   ['home-games',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');}],
   ['team',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');}],
   ['market',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=market]');}],
   ['league',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');}],
   ['history',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=history]');}],
-  ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await click(p,'[data-act=player]');}],
-  ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=team]');}],
-  ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=story]');}],
-  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=game]');}]];
+  ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'[data-act=player]');}],
+  ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await domClick(p,'#main [data-act=team]');}],
+  ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=news]');await domClick(p,'[data-act=story]');}],
+  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
 
 async function shot(page){
   await page.waitForTimeout(400);
