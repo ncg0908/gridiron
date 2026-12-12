@@ -72,7 +72,7 @@ const jobsFixture=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];const 
   jobsWrite();UI.jobView=null;render();});
 /* your team has just won the Gridiron Bowl: the champions screen, before Raise the trophy */
 const champFixture=page=>page.evaluate(()=>{window.__chfx=JSON.stringify({phase:G.phase,champ:G.champ??null,po:G.po??null,celeb:G.celeb??null,hist:G.history||[]});
-  const t=T(G.user),o=G.teams.find(x=>x.id!==G.user&&x.conf!==t.conf)||G.teams.find(x=>x.id!==G.user),r=roster(G.user),p=r.find(x=>x.pos==='RB')||r[0],S={};
+  const t=T(G.user),o=G.teams.find(x=>x.id!==G.user&&x.conf!==t.conf)||G.teams.find(x=>x.id!==G.user),r=roster(G.user),p=r.find(x=>x.pos==='RB')||r[0],S=[];
   G.teams.forEach(x=>(S[x.conf]=S[x.conf]||[]).push(x.id));S[t.conf]=[G.user].concat(S[t.conf].filter(i=>i!==G.user));
   G.po={seeds:S,rounds:[[],[],[],[{h:G.user,a:o.id,hs:34,as:3,w:G.user,l:o.id,played:true,neutral:true,box:[[p.id,1,{car:44,rY:243,rT:1}]]}]]};
   G.history=[{year:G.year,champ:G.user,ru:o.id}].concat(G.history||[]);G.champ=G.user;G.phase='done';G.celeb={};render();});
