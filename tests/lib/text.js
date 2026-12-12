@@ -21,6 +21,8 @@ const RULES=[
   ['grammar','doubled punctuation',/([,;:])\1|(?<!\.)\.\.(?!\.)|[,;]\s*\./],
   ['grammar','sentence starts lowercase',/[a-z]{2,}[.!?]\s+[a-z]/],
   ['grammar','double space',/\S {2,}\S/],
+  /* a rank shown on its own (a stat box, a table cell) is a number: "1st", not "first" */
+  ['broken','rank spelled out in a stat box',/^\s*(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)(\s+vs\.?\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|\d+(st|nd|rd|th)))?\s*$/],
 ];
 /* House style in a story's own words (headline, standfirst, paragraphs, quotes). The story templates are written to
    follow it directly; these catch a template that slips. */
@@ -29,11 +31,12 @@ const PROSE_RULES=[
   ['grammar','plural team name with a singular verb',/(?<!\bat |\bvs\.? )\b(?:NY Skyliners|LA Comets) (?:is|has|was|does|isn't|hasn't|wasn't|doesn't|wins|loses|gets|goes|needs|looks|keeps|plays|hosts|visits|leads|sits|holds|comes|makes|takes|owns|opens|finishes|drops|moves|stays|remains|wants|gives|starts|ends|clinches|falls|climbs|enters|heads|travels|returns|faces|trails|hits|snaps|runs|rolls|survives|escapes|pulls|puts|picks|trades|signs|adds|lands|sends|cuts|extends|scores|allows|turns|begins|becomes|gains|earns|locks|rides|brings|lets|says|knows)(?![\w'])/],
 ];
 /* in a story's running text (not its headline) a position is a word: "safety Darren Santana", not "S Darren Santana" */
-const RUNNING_RULES=[...PROSE_RULES,['grammar','position abbreviation in running text',/(?:^|[^\w(])(?:QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (?=[A-Z][a-z'’-]+ [A-Z])/]];
+const RUNNING_RULES=[...PROSE_RULES,['broken','story sentence starts lowercase',/(^|[.!?]["”’)]?\s+)[a-z]/],['grammar','position abbreviation in running text',/(?:^|[^\w(])(?:QB|RB|WR|TE|OL|DL|LB|CB|S|K|P) (?=[A-Z][a-z'’-]+ [A-Z])/]];
 function check(strings,where,rules){rules=rules||RULES;
   const found={};
   for(const raw of strings){const s=String(raw);if(!s.trim())continue;
     for(const [kind,name,re] of rules){const m=s.match(re);if(!m)continue;
+      if(name==='story sentence starts lowercase'){const i=s.search(re);if(i>0&&ABBR.test(s.slice(0,i+1).trim().split(/\s/).pop()))continue;}
       if(name==='sentence starts lowercase'){/* skip "vs. x", "St. x" and initials */const i=s.search(re);const before=s.slice(0,i+m[0].indexOf(m[0].match(/[.!?]/)[0])+1);if(ABBR.test(before.split(/\s/).pop()))continue;}
       const k=kind+': '+name;(found[k]=found[k]||{kind,name,count:0,examples:[]}).count++;
       if(found[k].examples.length<4){const i=Math.max(0,s.search(re)-40);found[k].examples.push((where?where+': ':'')+s.slice(i,i+120).replace(/\s+/g,' '));}}}

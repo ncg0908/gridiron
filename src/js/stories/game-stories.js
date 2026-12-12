@@ -256,7 +256,7 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0){
       ['mean',won||!dk?'':G.phase==='playoffs'?lpick(r,[`It was not enough. ${possT(tm)} season is over.`,`It came in a loss that ends ${possT(tm)} season.`,`The rest of the team could not match it, and ${possT(tm)} season ends here.`]):lpick(r,[`It was not enough. ${cn(tm)} ${vb(tm,'drops','drop')} to ${recStr(tm)}.`,`${cn(tm)} still lost, and ${vb(tm,'falls','fall')} to ${recStr(tm)}.`,`It came in a loss, though. ${cn(tm)} ${vb(tm,'is','are')} ${recStr(tm)}.`,`All of it came in a defeat that leaves ${cn(tm)} at ${recStr(tm)}.`,`The scoreboard did not cooperate. ${cn(tm)} ${vb(tm,'is','are')} now ${recStr(tm)}.`,`The rest of the team could not match it, and ${cn(tm)} ${vb(tm,'slips','slip')} to ${recStr(tm)}.`])]],
     quotes:[[fname(p),`${p.pos}, ${cn(tm)}`,pQuote,'game'],...(won&&r()<.55?[[coachN(tm),`${cn(tm)} general manager`,qpick(r,[`${L} took over the game against ${cn(op)}. There's no scheme for what he did today.`,`When ${L} gets in that rhythm, you just stay out of his way and let him cook.`,`Days like this are why we built around ${L}.`]),'season']]:[])],
 
-    facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordW(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
+    facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordn(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
 }
 
 /* ---------- Upset ---------- */
@@ -303,7 +303,7 @@ function upsetStory(g,W,L,fvW,sc,hero,heroL,b){
       ['game',hero?lpick(r,[`${heroL} was the difference.`,`${heroL} did most of the damage.`,`${heroL} led the way.`]):''],...facts.slice(1).map(tagF(F,'mean'))],
     quotes:[[coachN(W),`${cn(W)} general manager`,qpick(r,[bkW?`Everybody wrote us off when ${bkW.st.l} went down. ${bkW.bk.l} walked into this game and owned it.`:'',`Only ${fvW}% picked us against ${cn(L)}. We put that number on the wall Wednesday morning.`,g.a===W.id?`Coming into ${L.city} and stealing one like that tells you who this locker room is.`:`Beating a team like ${cn(L)} in our building is a statement.`,...QB.upsetW].filter(Boolean)),'game'],
       [coachN(L),`${cn(L)} general manager`,qpick(r,[firstLoss?`We knew the unbeaten talk would end if we didn't match ${possN(cn(W))} energy. We didn't.`:'',heat(L)>.35?`I know how this loss looks from the outside. That's on me, nobody else.`:'',`Credit ${cn(W)}. They punched us in the mouth and we never answered.`,...QB.upsetL].filter(Boolean)),'mean']],
-    facts:[['Fan vote',`${fvW}% ${W.abbr}`],['Final',sc],...(wr&&lr?[['Power rank',`${ordW(wr)} vs ${ordW(lr)}`]]:[])],gid:g.id,tids:[W.id],act:'game',v:g.id};
+    facts:[['Fan vote',`${fvW}% ${W.abbr}`],['Final',sc],...(wr&&lr?[['Power rank',`${ordn(wr)} vs ${ordn(lr)}`]]:[])],gid:g.id,tids:[W.id],act:'game',v:g.id};
 }
 
 /* ---------- Comeback ---------- */
@@ -564,7 +564,7 @@ function runStory(t,sk,r,wk){
       :lpick(r,[`${cn(t)} ${vb(t,'has','have')} dropped ${nWord(sk.n)} straight and ${vb(t,'is','are')} ${recStr(t)}.`,`Another week, another loss for ${cn(t)}: that is ${nWord(sk.n)} straight, and the record is ${recStr(t)}.`,`${cn(t)} ${vb(t,'has','have')} not won in ${nWord(sk.n)} weeks. The record is ${recStr(t)}.`,`The losses keep piling up for ${cn(t)}, now ${recStr(t)} after ${nWord(sk.n)} straight.`])],...facts.map(tagF(F,'mean'))],
     quotes:[[coachN(t),`${cn(t)} general manager`,qpick(r,W?[no?`${cap1(nWord(sk.n))} straight feels good, sure, but ${cn(no)} ${tv(cn(no),"doesn't")} care what we did last month.`:'',`Winning ${nWord(sk.n)} in a row in this league takes the whole roster buying in.`,...QB.streakW]:[no?`${cap1(nWord(sk.n))} straight hurts. ${cn(no)} ${tv(cn(no),'is')} our chance to stop the bleeding and look ourselves in the mirror.`:'',`You don't dodge ${nWord(sk.n)} straight losses. Every person in ${t.city} has to be better.`,...QB.skidL]),'next'],...((W&&qb)?[[fname(qb.p),`QB, ${cn(t)}`,qpick(r,[`When you rattle off ${nWord(sk.n)} straight, everybody walks into the huddle expecting to score.`,...QB.streakQB]),'who']]:[])],
 
-    facts:[[W?'Streak':'Skid',`${W?'W':'L'}${sk.n}`],['Record',recStr(t)],['Conf. rank',ordW(rk)],...(no?[['Next',no.abbr]]:[])],tids:[t.id],act:'team',v:t.id};
+    facts:[[W?'Streak':'Skid',`${W?'W':'L'}${sk.n}`],['Record',recStr(t)],['Conf. rank',ordn(rk)],...(no?[['Next',no.abbr]]:[])],tids:[t.id],act:'team',v:t.id};
 }
 /* ---------- league-wide weekly stories ---------- */
 function weeklyStories(add){

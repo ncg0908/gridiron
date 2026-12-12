@@ -567,14 +567,15 @@ main:has(>.jo){padding-bottom:0}
 main:has(>.bc){padding-bottom:0}   /* no tab bar here, so none of the room kept for it */
 /* the whole screen fits without scrolling: header and cards keep their size and the beach gives up the difference (it crops the sky first) */
 .bc-hd,.bc-body{flex-shrink:0}
-.bc-scene>svg{position:absolute;inset:0;height:100%!important;width:100%;height:auto;display:block}
+.bc-scene>svg{position:absolute;inset:0;width:100%;height:100%!important;display:block}
 .bc-many .bc-scene{display:none}   /* two or more offers at once: the cards need the room */
-/* THE BEACH KEEPS ITS SIZE. It used to take whatever height was left, so when a call or an offer came in (a taller card) the
+/* THE BEACH KEEPS ITS SIZE (and fills the screen: it used to keep room for the tallest card, a team's call, which left it a thin strip
+   most of the year; now that card may scroll a little on smaller phones instead). It used to take whatever height was left, so when a call or an offer came in (a taller card) the
    picture shrank. Now it is one fixed size on a given screen, all year: as tall as it can be while the tallest card (an offer)
    still fits below it, and never taller than the picture itself. */
-.bc-scene{flex:none;min-height:0;max-height:none;--bcn:calc((min(100vw - 16px,640px) - 32px)*236/360);height:clamp(96px,calc(100vh - 685px),var(--bcn));height:clamp(96px,calc(100dvh - 685px),var(--bcn))}
-@media (max-height:760px){.bc-scene{height:clamp(80px,calc(100vh - 600px),var(--bcn));height:clamp(80px,calc(100dvh - 600px),var(--bcn))}}
-@media (max-height:700px){.bc-scene{height:clamp(52px,calc(100vh - 560px),var(--bcn));height:clamp(52px,calc(100dvh - 560px),var(--bcn))}}
+.bc-scene{flex:none;min-height:0;max-height:none;--bcn:calc((min(100vw - 16px,640px) - 32px)*236/360);height:clamp(150px,calc(100vh - 520px),var(--bcn));height:clamp(150px,calc(100dvh - 520px),var(--bcn))}
+@media (max-height:760px){.bc-scene{height:clamp(120px,calc(100vh - 450px),var(--bcn));height:clamp(120px,calc(100dvh - 450px),var(--bcn))}}
+@media (max-height:700px){.bc-scene{height:clamp(96px,calc(100vh - 410px),var(--bcn));height:clamp(96px,calc(100dvh - 410px),var(--bcn))}}
 .bc-body{display:flex;flex-direction:column;gap:14px}
 .bc-hd{text-align:center}
 .bc-yr{font:800 72px/0.95 var(--display);letter-spacing:.01em;color:var(--ink);display:flex;justify-content:center}

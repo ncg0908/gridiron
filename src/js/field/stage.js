@@ -16,6 +16,10 @@ function fvColors(g){
   const ringOf=f=>lumOf(f)>.5?dk:'rgba(255,255,255,.92)';
   return [{fill:aFill,ring:ringOf(aFill),core:null,lw:1.4},{fill:hFill,ring:ringOf(hFill),core:null,lw:1.4}];
 }
+/* the two sides' colours everywhere in a live game (scoreboard, win-probability line, team stats): the same pair the dots on the field
+   wear, which is chosen so the two sides never look alike */
+const _sideC=new Map();
+function sideCols(g){const k=g.id+'|'+G.user;let c=_sideC.get(k);if(!c){c=fvColors(g).map(x=>x.fill);_sideC.set(k,c);}return c;}
 /* start a script: `ms` is how long it should take on screen; a set (pre-snap) scene just holds the first frame.
    Players already on screen glide from where they stand; anyone new fades in, anyone gone fades out. */
 function fvStart(S,ms,set,blend,delay,cut){

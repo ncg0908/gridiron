@@ -14,9 +14,9 @@
 const path=require('path'),fs=require('fs'),{spawn}=require('child_process');
 const ROOT=path.join(__dirname,'..'),FILE=path.join(ROOT,'index.html'),BASE=path.join(__dirname,'baseline.json');
 /* longest first, so the slow suites start straight away and the short ones fill in around them */
-const ORDER=['taps','autoplay','browser','screens','text','stories','save','live','sameseed','load','boxscore'];
+const ORDER=['taps','autoplay','browser','screens','text','stories','save','live','sameseed','load','boxscore','looks'];
 /* four groups that take about the same time (taps and autoplay are each about 10 minutes on their own) */
-const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed','stories'],['browser','live'],['screens','text','save']];
+const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed','stories'],['browser','live'],['screens','text','save','looks']];
 const args=process.argv.slice(2),has=f=>args.includes(f),val=f=>{const i=args.indexOf(f);return i>=0?args[i+1]:null;};
 const quick=has('--quick');
 function ctxFor(name,baseline){const c={file:FILE,quick};

@@ -138,10 +138,10 @@ function teamStatsRows(tt){
   const defs=[['Total yards',t=>t.pY+t.rY],['Passing',t=>t.pY],['Rushing',t=>t.rY],...(tt[0].fd!=null?[['First downs',t=>t.fd]]:[]),['Plays',t=>t.plays],['Sacks allowed',t=>t.sk,1],['Turnovers',t=>t.to,1],...(tt[0].pen!=null?[['Penalties',t=>t.pen,1],['Penalty yards',t=>t.penY,1]]:[]),...(tt[0].top!=null?[['Possession',t=>t.top,0,1]]:[])];
   return defs.map(([l,f,low,clk])=>{const a=f(tt[0])||0,h=f(tt[1])||0,pa=Math.max(0,a),ph=Math.max(0,h),tot=pa+ph;
     return {l,av:clk?fmtTop(a):String(a),hv:clk?fmtTop(h):String(h),aw:low?a<h:a>h,hw:low?h<a:h>a,ap:tot?pa/tot*100:0,hp:tot?ph/tot*100:0};});}
-function teamStatsHTML(A,H,tt,gid){
-  const rows=teamStatsRows(tt);
+function teamStatsHTML(A,H,tt,gid,cols){
+  const rows=teamStatsRows(tt),C=cols||[A.color,H.color];
   return `<div class="gx-ts"${gid!=null?` data-g="${gid}"`:''}><div class="gx-tsh"><span>${badge(A,'xs')}${A.abbr}</span><span>${H.abbr}${badge(H,'xs')}</span></div>${rows.map(r=>
-    `<div class="gx-tr"><div class="gx-tl"><b class="${r.aw?'w':''}">${r.av}</b><span>${r.l}</span><b class="${r.hw?'w':''}">${r.hv}</b></div><div class="gx-tb"><i style="width:${r.ap}%;background:${A.color}"></i><i style="width:${r.hp}%;background:${H.color}"></i></div></div>`).join('')}</div>`;}
+    `<div class="gx-tr"><div class="gx-tl"><b class="${r.aw?'w':''}">${r.av}</b><span>${r.l}</span><b class="${r.hw?'w':''}">${r.hv}</b></div><div class="gx-tb"><i style="width:${r.ap}%;background:${C[0]}"></i><i style="width:${r.hp}%;background:${C[1]}"></i></div></div>`).join('')}</div>`;}
 function teamStatsPatch(ts,tt){
   const rows=teamStatsRows(tt),trs=ts.querySelectorAll('.gx-tr');
   if(trs.length!==rows.length)return false;

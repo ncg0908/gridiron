@@ -69,7 +69,7 @@ function faRecapStory(){
     body:L.body,lay:L.lay,quotes,
     fx:{top:top.map(x=>[x.pid,x.tid,x.from,x.amt,x.yrs,x.why||'luck',x.offers.length,x.ovr,x.pos]),rows:rows.map(x=>[x.t,x.d,x.g,x.n,x.best?x.best.pid:null,x.lost[0]?x.lost[0].pid:null]),
       why:whyL,val:val.map(x=>[x.pid,x.tid,x.amt,x.yrs]),big:pricey.map(x=>[x.pid,x.tid,x.amt,x.yrs]),av:Math.floor(r()*3)},
-    facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordW(myRk):'—']],pid:a?a.pid:null,act:null});
+    facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordn(myRk):'—']],pid:a?a.pid:null,act:null});
 }
 function axFrSign(m,big){const [pid,tid,from,amt,yrs,why,no,ovr,pos]=m,p=anyP(pid),t=G.teams[tid]?T(tid):null,f=from!=null&&G.teams[from]?T(from):null;if(!p||!t)return '';
   return `<button class="fx-card ax-frs${big?' big':''}${tid===G.user?' me':''}" data-act="player" data-v="${pid}" style="--tc:${fxCol(t)}"><span class="ax-frf">${faceSVG(p)}</span>

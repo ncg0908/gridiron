@@ -110,11 +110,11 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .q4{color:var(--q4)}
 .q5{color:var(--q5)}
 .q6{color:var(--q6)}
-.qb1{background:var(--q1);color:#FFFFFF}
+.qb1{background:var(--q1)!important;color:#FFFFFF!important}
 .qb2{background:var(--q2)!important;color:#FFFFFF!important}
 .qb3{background:var(--q3)!important;color:#FFFFFF!important}
-.qb4{background:var(--q4);color:#1A1405}
-.qb5{background:var(--q5);color:#FFFFFF}
+.qb4{background:var(--q4)!important;color:#1A1405!important}
+.qb5{background:var(--q5)!important;color:#FFFFFF!important}
 .qb6{background:var(--q6)!important;color:#FFFFFF!important}
 .sal{font-size:13px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px}
 .sel{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--accent-ink)}
