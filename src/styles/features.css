@@ -587,6 +587,7 @@ button,.row,.btn{touch-action:manipulation}
 .fx-card{background:var(--surface2);border-radius:14px;padding:12px;margin:14px 0}
 .fx-eb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 .fx-eb span{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.fx-eb small{font-size:12px;line-height:1.3;color:var(--muted);text-align:right;min-width:0}
 
 .fx-sd{flex:none;width:18px;text-align:center;font-family:var(--display);font-weight:800;font-size:13px;color:var(--muted);font-style:normal}
 .fx-od{display:grid;grid-template-columns:18px 30px 54px minmax(0,1fr) 44px;gap:8px;align-items:center;width:100%;padding:5px 4px;border:0;background:none;color:inherit;text-align:left;border-radius:8px}

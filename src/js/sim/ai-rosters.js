@@ -31,7 +31,7 @@ function fillReq(tid){const cutScore=p=>cutFree(p)-.6*deadLaterOf(p);
   POS_ORDER.forEach(pos=>{
     const need=REQ[pos];let have=healthyAt(tid,pos),g2=0;
     while(have<need&&g2++<6){
-      if(capRoom(tid)<.75){const cnt=p=>healthyAt(tid,p.pos)>REQ[p.pos],st=new Set(starterIds(tid));
+      if(capRoom(tid)<.75||roster(tid).length>=RMAX){const cnt=p=>healthyAt(tid,p.pos)>REQ[p.pos],st=new Set(starterIds(tid));
         const c=roster(tid).filter(p=>p.pos!==pos&&!st.has(p.id)&&cnt(p)).sort((a,b)=>cutScore(b)-cutScore(a))[0];if(!c)break;toFA(c,.9);}
       let fa=bestFA(pos,capRoom(tid));if(!fa&&capRoom(tid)>=.75){fa=genFA(pos,48);fa.ask=.75;fa.askY=1;}if(!fa)break;sign(fa,tid);have++;}
   });}

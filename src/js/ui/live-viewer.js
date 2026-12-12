@@ -115,7 +115,7 @@ function livePlan(g,L){
   if(L.plan&&L.plan.sp===L.speed&&L.plan.n===g.plays.length)return L.plan.a;
   /* Fast: exactly Normal's plays on Normal's scripts, played three times as fast; the pauses between plays shrink with
      it, but cards stay up long enough to read */
-  if(L.speed===2){const a1=livePlan(g,{...L,speed:1,plan:null}),a=a1.map((s,i)=>{const o={...s};['fly','ko','pat','kick'].forEach(k=>{if(o[k])o[k]/=3;});
+  if(L.speed===2){const a1=livePlan(g,{...L,speed:1,plan:null}),a=a1.map((s,i)=>{const o={...s};['fly','ko','pat','kick'].forEach(k=>{if(o[k])o[k]/=3;});if(o.show)o.show=Math.min(o.show,6000);   /* the halftime show runs its shorter Fast cut */
       o.pre=(o.pre||0)/3;if(o.card)o.pre=Math.max(o.pre,900);const mo=(g.plays[i]&&g.plays[i].type!=='note'&&liveMoment(g,i)&&!declTD(g,i+1))||declTD(g,i);o.hold=Math.max((o.hold||0)/3,mo?1000:200);return o;});
     L.plan={sp:2,n:g.plays.length,a};return a;}
   const P=g.plays,sp=L.speed,fd=(i,ko)=>fvDurEst(g,i,ko);let a=P.map((p,i)=>{const h=playHeat(g,i);return {heat:h,tier:heatTier(h)};});

@@ -29,7 +29,7 @@ function gameStories(g,add){
         ...(()=>{try{return PWc=pwWrite({g,W,L,m:Math.abs(g.hs-g.as),sW:fxSd(W.id),sL:fxSd(L.id),road:false,hero:mvp||null,lh:tl[0]||null,noLead:1},3,[],r,true);}catch(e){console.error(e);return [];}})(),
         [ctxLine,advLine,(()=>{const gw=gmOf(W.id),prior=gw?gmRecord(gw).gb:0,gm=prior>=1?`It is title No. ${prior+1} for general manager ${coachN(W)}.`:tenure(W)<=1?`${coachN(W)} won it in his first season as general manager.`:tenure(W)===2?`${coachN(W)} won it in only his second season as general manager.`:`${coachN(W)} has his first ring after ${nWord(tenure(W))} seasons as general manager.`;
           return wxTitles(W.id)+1>1?`It is the franchise's ${ordW(wxTitles(W.id)+1)} title. ${gm}`:gm;})()].filter(Boolean).join(' '),
-        `${(()=>{const lost=(G.history||[]).filter(h=>h.ru===L.id&&h.y<G.year).length;return lost?`It is ${possT(L)} ${ordW(lost+1)} loss in the ${CUP}.`:lpick(r,[`${cn(L)} ${vb(L,'finishes','finish')} one win short, at ${recStr(L)}.`,`For ${cn(L)}, ${aOf(recStr(L))} ${recStr(L)} season ends one game short.`,`${cn(L)} came within one game of a title.`]);})()}${tl[0]?(PWc.some(z=>z.includes(fname(tl[0].p)))?'':` ${fname(tl[0].p)} did his part (${perfLine(tl[0].o,tl[0].p.pos)}), but it was not enough.`):` ${cn(L)} never found its footing.`}${loseExtra}`].filter(Boolean),
+        `${(()=>{const lost=(G.history||[]).filter(h=>h.ru===L.id&&h.year<G.year).length;return lost?`It is ${possT(L)} ${ordW(lost+1)} loss in the ${CUP}.`:lpick(r,[`${cn(L)} ${vb(L,'finishes','finish')} one win short, at ${recStr(L)}.`,`For ${cn(L)}, ${aOf(recStr(L))} ${recStr(L)} season ends one game short.`,`${cn(L)} came within one game of a title.`]);})()}${tl[0]?(PWc.some(z=>z.includes(fname(tl[0].p)))?'':` ${fname(tl[0].p)} did his part (${perfLine(tl[0].o,tl[0].p.pos)}), but it was not enough.`):` ${cn(L)} never found its footing.`}${loseExtra}`].filter(Boolean),
       quotes:[[coachN(W),`${cn(W)} general manager`,qpick(r,[bkW?`Everybody wrote us off when ${bkW.st.l} went down. ${bkW.bk.l} just won us a championship.`:'',cfirst?`We brought the first one home to ${W.city}. Nobody can ever take that away.`:'',`I told them in camp this group could do something special. Beating a team like ${cn(L)} to prove it makes it even sweeter.`,`This one's for ${W.city}. Every single person in that building earned this.`,...QB.champGM].filter(Boolean))],
         ...(mvp?[[fname(mvp.p),`${mvp.p.pos}, ${cn(W)}`,qpick(r,[mvpDbl?`The MVP trophy is great. This is the one I actually wanted.`:'',g.ot?`In overtime, nobody blinked. We knew we were walking out with that trophy.`:'',`I dreamed about this as a kid. Doing it for ${W.city} feels better than the dream.`,`We left everything out there against ${cn(L)}. Every last thing.`,...QB.champMVP].filter(Boolean))]]:[]),
         [coachN(L),`${cn(L)} general manager`,qpick(r,[`Credit to ${cn(W)}. They made the plays when the trophy was on the line.`,`Getting this close and coming up short hurts worse than anything in football.`,`I'm proud of this locker room, even if it doesn't feel like much consolation tonight.`,...QB.poLoss])]],
@@ -172,7 +172,7 @@ function wxGameHighlights(g,pid){
     else if((m=/^(.+?) returns the (kickoff|punt|blocked punt) (\d+) yards for a TOUCHDOWN/.exec(t))){item={k:'retTD',who:N(m[1]),what:m[2],y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1]))} ${m[3]}-yard ${m[2]} return touchdown`};out.retTD.push(item);}
     else if(/— SAFETY/.test(t)){item={k:'safety',q:e.q,c:e.c,tid:e.tid,str:`a safety`};out.safety.push(item);}
     else if((m=/^(.+?) (?:deep )?pass complete to (.+?) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'pass',a:N(m[1]),b:N(m[2]),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1]))} ${m[3]}-yard touchdown pass to ${N(m[2])}`};if(+m[3]>=40)out.bigTD.push(item);}
-    else if((m=/^(.+?) (runs|keeps it) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'run',a:N(m[1]),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1]))} ${m[3]}-yard touchdown run`};if(+m[3]>=35)out.bigTD.push(item);}
+    else if((m=/^(.+?) (runs|keeps it|(?:shakes off the sack|escapes the rush) and scrambles) for (\d+) yds? — TOUCHDOWN/.exec(t))){item={k:'run',a:N(m[1]),y:+m[3],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1]))} ${m[3]}-yard touchdown run`};if(+m[3]>=35)out.bigTD.push(item);}
     else if((m=/^(.+?) (\d+)-yd field goal is GOOD/.exec(t))){item={k:'fg',a:N(m[1]),y:+m[2],q:e.q,c:e.c,tid:e.tid,str:`${possN(N(m[1]))} ${m[2]}-yard field goal`};}
     if(/Two-point try is GOOD/.test(txt))out.twoPt.push({good:1,q:e.q,tid:e.tid});
     if(/Two-point try fails/.test(txt))out.twoPt.push({good:0,q:e.q,tid:e.tid});
@@ -310,12 +310,12 @@ function upsetStory(g,W,L,fvW,sc,hero,heroL,b){
 function comebackStory(g,W,L,sc,tw,tl,wq,lq,b){
   const r=seeded(g.id*53+9),half=[cum(wq,2),cum(lq,2)],q3=[cum(wq,3),cum(lq,3)],after=[cum(wq,9)-half[0],cum(lq,9)-half[1]],q4=[(wq[3]||0)+(wq[4]||0),(lq[3]||0)+(lq[4]||0)];
   const keyQ=q3[0]<q3[1]?`${aOf(q4[0])} ${q4[0]}–${q4[1]} fourth quarter${g.ot?' and overtime':''}`:`${aOf(after[0])} ${after[0]}–${after[1]} second half`,hs=heat(L);
-  const all=G.sched.flat().filter(x=>x.played&&x.cb&&x.id!==g.id),bigger=all.filter(x=>x.cb>=g.cb).length;
+  const all=G.sched.flat().filter(x=>x.played&&x.cb&&x.id!==g.id),bigger=all.filter(x=>x.cb>g.cb).length,tied=all.some(x=>x.cb===g.cb);
   const wBefore=wxRes(W.id).filter(x=>x.g.id!==g.id&&x.g.cb>=14&&x.w).length,lBlown=wxRes(L.id).filter(x=>x.g.id!==g.id&&x.g.cb>=10&&!x.w).length,lRun=wxRunBefore(L.id,g.id);
   const bkW=wxBackupQBIn(g,W.id),dv=wxDivCtx(W,L),hiG=wxGameHighlights(g),wPulse=tw[0]?wxPlayerPulse(tw[0].p,W):null;
   const lh=tl[0],F=[];
-  if(!bigger&&all.length>20)F.push({s:30,t:pickS(r,[`It is the largest comeback in the league this season.`,`No team has come back from more this year.`])});
-  else if(bigger<=2&&all.length>20)F.push({s:14,t:`Only ${nWord(bigger)} comeback${bigger===1?'':'s'} this season ${bigger===1?'has':'have'} been bigger.`});
+  if(!bigger&&!tied&&all.length>20)F.push({s:30,t:pickS(r,[`It is the largest comeback in the league this season.`,`No team has come back from more this year.`])});
+  else if(bigger&&bigger<=2&&all.length>20)F.push({s:14,t:`Only ${nWord(bigger)} comeback${bigger===1?'':'s'} this season ${bigger===1?'has':'have'} been bigger.`});
   if(bkW)F.push({s:34,g:'game',t:`${cn(W)} pulled it off with backup quarterback ${fname(bkW.bk)}, who refused to fold after falling behind by ${g.cb}.`});
   if(hiG.defTD.length&&hiG.defTD[0].tid===W.id)F.push({s:26,g:'game',t:`The spark came from the defense: ${hiG.defTD[0].str}.`});
   else if(hiG.retTD.length&&hiG.retTD[0].tid===W.id)F.push({s:26,g:'game',t:`Special teams lit the fuse: ${hiG.retTD[0].str}.`});

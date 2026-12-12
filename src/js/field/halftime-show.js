@@ -159,9 +159,9 @@ function liveTT(g,n){const P=g.plays,tt=[0,1].map(()=>({pY:0,rY:0,plays:0,to:0,s
     if(p.type!=='note'&&p.pos!=null){const nx=P[i+1];if(i+1<n||n>=P.length)tt[p.pos].top+=nx&&nx.q===p.q?Math.max(0,p.clk-nx.clk):Math.max(0,p.clk);}
     if(p.nul||p.pos==null)continue;
     if(!['note','punt','fg','miss'].includes(p.type))tt[p.pos].plays++;
-    if(p.type==='fum'||p.type==='int')tt[p.pos].to++;
-    if(p.type==='sack'||(p.type==='fum'&&p.m&&p.m.sf))tt[p.pos].sk++;
-    if((p.type==='run'||p.type==='pass')&&p.post&&p.post[0]===p.pos&&p.post[2]===1)tt[p.pos].fd++;}
+    if(p.type==='fum'||p.type==='int')tt[p.pos].to++;else if(p.type==='punt'&&p.m&&p.m.muff)tt[1-p.pos].to++;else if(p.kf)tt[p.kf-1].to++;
+    if(p.type==='sack'||((p.type==='fum'&&p.m&&p.m.sf)||(p.type==='safety'&&p.m&&p.m.sk)))tt[p.pos].sk++;
+    if(((p.type==='run'||p.type==='pass')&&p.post&&p.post[0]===p.pos&&p.post[2]===1)||p.type==='td')tt[p.pos].fd++;else if(p.pfd)tt[p.pos].fd++;}
   const {tot}=liveAgg(g,n);tt.forEach((t,k)=>{t.pY=tot[k].pY;t.rY=tot[k].rY;});return tt;}
 function liveAgg(g,n){
   const agg=[{},{}],tot=[{pY:0,rY:0},{pY:0,rY:0}];   /* (only the yards are read: liveTT counts plays, turnovers, sacks and flags itself) */
@@ -189,7 +189,7 @@ function liveDrives(g,n){const D=[];let cur=null;
     d.n=ps.filter(p=>!['punt','fg','miss'].includes(p.type)).length;
     /* the drive starts at its first snap, a flagged one included: a foul's note carries the spot after it, so step back */
     const f0=d.items.map(i=>g.plays[i]).find(p=>p.type!=='note'||p.pen)||ps[0],y0=f0.pen&&f0.type==='note'?f0.yl+(f0.pt===d.pos?(f0.py||0):-(f0.py||0)):f0.yl;
-    const endY=e.type==='td'?100:e.post&&e.post[0]===d.pos?e.post[1]:e.yl;d.yds=endY-y0;
+    const endY=e.type==='td'?100:e.post&&e.post[0]===d.pos?e.post[1]:e.post&&(e.type==='run'||e.type==='pass'||(e.type==='fum'&&!(e.m&&e.m.rt)))?100-e.post[1]:e.yl;   /* downs or a fumble: the ball changed hands where the last play ended */d.yds=endY-y0;
     d.secs=Math.max(0,(e.q-f0.q)*900+(f0.clk-e.clk));
     d.res={td:'Touchdown',fg:'Field goal',miss:'Missed FG',punt:'Punt',int:'Interception',fum:'Fumble',safety:'Safety'}[e.type]||(e.post&&e.post[0]!==d.pos?'Downs':'');});
   return D;}

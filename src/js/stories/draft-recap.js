@@ -132,7 +132,7 @@ function featArt2(x,big){
         <span class="ctr-sg"><b class="ctr-nm">${oxEsc((P0.f||'').slice(0,1))}${P0.f?'. ':''}${oxEsc(P0.l)}</b></span>
         <s class="ctr-st">SIGNED</s></span>
       <span class="ctr-more">${t3.slice(1).map(([p,t,f])=>`<span><i>${oxFace(p)}</i><b>${oxEsc(p.l)}</b>${f?`<u class="o">${logoSVG(f)}</u>`:''}<em>›</em><u>${logoSVG(t)}</u></span>`).join('')}</span></span>`;}
-  if(x.k==='awards'&&F.faces){
+  if(x.k==='awards'&&F.faces&&F.faces.length){
     if(!big)return `<span class="sx sx-th sx-aw"><span class="sx-fig">${AWFIG}</span></span>`;
     /* the envelope, please: marquee bulbs chase around the frame, the envelope opens and the MVP card rises out, the other four winners light up in turn */
     const [m0,...oth]=F.faces.slice(0,5),MP=anyP(m0[0]),bulbs=n=>Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('');
@@ -149,7 +149,7 @@ function featArt2(x,big){
     return `<span class="sx fa ox ox-mkt"><span class="ox-hd l"><small>${y} free agency</small><b>THE <em>MARKET</em></b></span><span class="mt-live"><i></i>LIVE</span>
       <span class="mt-bd">${F.top3.map(([pid,ovr],i)=>{const p=anyP(pid);return p?`<span class="mt-r" style="--d:${(.2+i*.18).toFixed(2)}s"><em>${i+1}</em><i>${oxFace(p)}</i><b>${oxEsc(p.l).toUpperCase()}</b><small>${p.pos}</small><small class="o">${ovr}</small><u>${moneyW(p.ask||askSalary(p))}<s>▲</s></u></span>`:'';}).join('')}</span>
       <span class="mt-tape"><span class="mt-run">${tape}${tape}</span></span></span>`;}
-  if(x.k==='draftgrades'&&F.top3){
+  if(x.k==='draftgrades'&&F.top3&&F.top3.length){
     const t0=G.teams[F.top3[0][1]]?T(F.top3[0][1]):null;
     if(!big)return `<span class="sx sx-th sx-dr"><span class="sx-dlg">${gflLogo()}</span></span>`;
     /* the report card: the top picks are written onto the page one line at a time, and each grade gets circled in red ink */

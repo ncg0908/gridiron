@@ -851,7 +851,7 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
   });
 
   /* tight-end chip on edge rusher */
-  const chip=(()=>{const TE=by('oTE');if(!TE||!th||isScr||isRO||R()<.45)return null;if(B.some(b=>b.k==='h'&&b.a===TE&&b.t0>=tR-rs(60))||(p.m.tg!=null&&TE.pl&&TE.pl.id===p.m.tg))return null;
+  const chip=(()=>{const TE=by('oTE');if(!TE||!th||isScr||isRO||R()<.45)return null;if(B.some(b=>b.k==='h'&&b.a===TE&&b.t0>=tR-rs(60))||(p.m.tg!=null&&(fvActPl(S,TE)||{}).id===p.m.tg))return null;
     const p0=fvAt(TE.k,ts),p1=fvAt(TE.k,tR);if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])<3.2)return null;
     let bj=-1,bd=1e9;[0,3].forEach(j=>{const d0=fvAt(DL[j].k,ts),dd=Math.hypot(d0[0]-p0[0],d0[1]-p0[1]);if(dd<bd){bd=dd;bj=j;}});
     if(bj<0||bd>5.5)return null;const tc0=ts+rs(150),tc1=ts+rs(620);
@@ -917,9 +917,9 @@ function fvRush(S,g,i,ko){const p=ko?null:g.plays[i];if(!p||!p.m)return S;const 
   });
 
   /* collect stay-in blockers so blitzers get visibly stonewalled instead of running free in slow motion */
-  const stayBlockers=['oRB','oTE','oT0','oT1'].map(by).filter(a=>{if(!a)return false;const p0=fvAt(a.k,ts),p1=fvAt(a.k,tR);
+  const stayBlockers=['oRB','oTE','oW1','oW2'].map(by).filter(a=>{if(!a)return false;const p0=fvAt(a.k,ts),p1=fvAt(a.k,tR);
     if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])>3.6)return false;
-    if(B.some(b=>b.k==='h'&&b.a===a)||(p.m.tg!=null&&a.pl&&a.pl.id===p.m.tg))return false;return true;});
+    if(B.some(b=>b.k==='h'&&b.a===a)||(p.m.tg!=null&&(fvActPl(S,a)||{}).id===p.m.tg))return false;return true;});
   const usedBlocker=new Set(),sackHitters=new Set(isSack?(S.fx||[]).map(f=>f.a):[]);
   let centerBusy=false;
   const bzPlans=[];
@@ -1747,7 +1747,7 @@ function fvReceivers(S,g,i,ko){
       try{fvSplice(a,t0,t1,t=>{const q=fvAt(kk,t),f=clamp((t-t0)/(t1-t0),0,1);return [q[0],q[1]+side*amp*Math.sin(Math.PI*f)*(1-.2*f)];},rs(200),false);}catch(e){softErr('fvSplice',e);}}
     return S;}
   const rcv=S.act.filter(a=>a.tm===S.ot&&/^o(W\d|TE|RB)$/.test(a.key.slice(1))),dfs=S.act.filter(a=>a.tm!==S.ot);
-  {const T=p.m&&p.m.tg!=null?rcv.find(a=>a.pl&&a.pl.id===p.m.tg&&!/RB/.test(a.key)):null;
+  {const T=p.m&&p.m.tg!=null?rcv.find(a=>(fvActPl(S,a)||{}).id===p.m.tg&&!/RB/.test(a.key)):null;
     if(T&&th.t1>ts){const tc=th.t1,P0=fvAt(T.k,ts),C=fvAt(T.k,tc),Tr=(tc-ts)*K/1000,L0=Math.hypot(C[0]-P0[0],C[1]-P0[1]),dep=S.dir*(C[0]-S.P0);
       if(Tr>.9&&L0/Tr<4.2&&dep>=-1&&!/\.(bub|scr)/.test((p.m&&p.m.pc)||'')){const vf=5.8,vb=3.2;let h=3;const L1=()=>Math.hypot(C[0]+S.dir*h-P0[0],C[1]-P0[1]);
         while(h>.8&&(L1()/vf+h/vb)>Tr*.92)h-=.2;

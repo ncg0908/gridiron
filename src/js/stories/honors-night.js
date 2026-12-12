@@ -34,7 +34,7 @@ function awardsStory(A){
     `${cap1(nWord(AW.length))} trophies, ${nWord(AW.length)} speeches. Here is who won on Honors Night, and whether they should have.`]));
   L.b('hnsum');
   const order=r()<.5?AW.slice():[...AW.filter(a=>a.k!=='mvp'),...AW.filter(a=>a.k==='mvp')];
-  order.forEach((a,i)=>{L.b('hn:'+a.k);L.p(a.txt);if(a.k==='mvp')L.b('q0');else if(rb&&a.k===rb.a.k)L.b('q1');});
+  order.forEach((a,i)=>{L.b('hn:'+a.k);L.p(a.txt);if(a.k==='mvp')L.b('q0');if(rb&&a.k===rb.a.k)L.b('q1');});
   L.h(Pk([`The scorecard`,`Grading the voters`,`Final tally`]));
   L.p(robbed.length>1?`That makes ${nWord(robbed.length)} awards we would have voted differently. Expect the debate to rage.`:robbed.length?`One miss on the night. Otherwise, the voters got it right.`:Pk([`A clean sweep for the voters. Every winner earned it.`,`No complaints from this desk. The right names were called all night.`]));
   L.b('hnteams');

@@ -306,11 +306,11 @@ to{opacity:1;transform:none}}
 .offer{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .rv{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;margin-right:8px;color:var(--muted)}
 .lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.lvb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
-.lvb span{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.lvb b{font-family:var(--display);font-size:18px}
-.lvb small{font-size:12px;color:var(--muted)}
-.lvb.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.offer .lvb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.offer .lvb span{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.offer .lvb b{font-family:var(--display);font-size:18px}
+.offer .lvb small{font-size:12px;color:var(--muted)}
+.offer .lvb.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .offer .lvb{position:relative}
 .offer .lvb.sent{animation:lvbSent .5s cubic-bezier(.2,.8,.3,1)}
 .offer .lvb.sent::after{content:'✓';position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:800 13px/22px var(--body);text-align:center;animation:lvbChk .34s .08s cubic-bezier(.2,.9,.3,1.4) both;/* free agency: the chosen offer keeps its highlight, no tick */display:none}

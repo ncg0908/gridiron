@@ -120,6 +120,7 @@ function buildRoster(t){
 const leagueOvr=()=>{const r=G.players.filter(p=>p.tid!=null);return r.length?r.reduce((a,p)=>a+p.ovr,0)/r.length:64.4;};
 const talentDrift=()=>(G.ovrNow??leagueOvr())-(G.ovrBase||64.4)-2.5*clamp((G.year-(G.rlY??G.year))/8,0,1);
 function resetCaches(){
+  if(typeof _sideC!=='undefined')_sideC.clear();   /* keyed by game id, and a new league numbers its games from 1 again */
   GIQ_C=null;lgODc=null;PO_ODDS={k:null};DORD={k:null};SMC={k:null};_oxY=null;asgOvrC=null;_gdC=null;_NREF=null;WX_CAP=null;MO_LAST=null;MO_SEEN=null;MOR_CTX.n=-1;
   logoCache.clear();tghC.clear();ATC.clear();GM_LEAN.clear();ORG_LEAN.clear();FV_LU.clear();PCV_SEEN.clear();SEG_LAST.clear();_popC.clear();PBI.clear();_faPr.clear();_faF.clear();faceCache.clear();
   if(FV&&FV.sc){FV.sc.clear();FV.gid=-1;}

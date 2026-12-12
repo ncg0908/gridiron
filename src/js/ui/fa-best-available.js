@@ -35,7 +35,7 @@ function faPreviewStory(){
   if(young.length)opt.push(()=>{L.h(Pk([`Still getting better`,`The young ones`,`Upside plays`]));L.p(`${young.map(p=>`${fname(p)} (${p.pos}, ${p.age})`).join(', ')} ${young.length===1?'is':'are'} 25 or younger, which is rare on the open market.`);L.b('fayoung');});
   opt.map(f=>({f,z:r()})).sort((x,y)=>x.z-y.z).slice(0,2).forEach(o=>o.f());
   L.h(Pk([`Who can spend`,`Follow the money`,`The teams with room`]));
-  L.p(`${rooms.slice(0,3).map(z=>`${cn(z.t)} (${moneyW(z.r)})`).join(', ')} have the most room. ${tightCont?`By contrast, playoff team ${cn(tightCont.t)} ${tv(cn(tightCont.t),'has')} ${tightCont.r<.05?'no room at all':`just ${moneyW(tightCont.r)}`} and will have to shop for bargains. `:''}${rooms.filter(z=>z.r<5).length?`${cap1(nWord(rooms.filter(z=>z.r<5).length))} team${rooms.filter(z=>z.r<5).length===1?' has':'s have'} less than $5M to work with.`:''}`);
+  L.p(`${andList(rooms.slice(0,3).map(z=>`${cn(z.t)} (${moneyW(z.r)})`))} ${rooms.length>1?'have':tv(cn(rooms[0].t),'has')} the most room. ${tightCont?`By contrast, playoff team ${cn(tightCont.t)} ${tv(cn(tightCont.t),'has')} ${tightCont.r<.05?'no room at all':`just ${moneyW(tightCont.r)}`} and will have to shop for bargains. `:''}${rooms.filter(z=>z.r<5).length?`${cap1(nWord(rooms.filter(z=>z.r<5).length))} team${rooms.filter(z=>z.r<5).length===1?' has':'s have'} less than $5M to work with.`:''}`);
   L.b('faroom');
   L.b('q1');
   const richT=rooms[0].t;

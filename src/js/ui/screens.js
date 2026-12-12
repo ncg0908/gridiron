@@ -37,7 +37,7 @@ function renderDraft(){
   const ledK=rev?'r'+last.n:trB?'t'+D.idx:'c'+D.idx,ledNew=UI.dLedK!==ledK;if(ledNew)UI.dLedK=ledK;
   const tmS=UI.dTm&&live&&!me?`animation-duration:${UI.dTm.dur}ms;animation-delay:-${Math.min(UI.dTm.dur,Date.now()-UI.dTm.at)}ms`:'';
 
-  let h=`<div class="dn">${steps(2)}
+  let h=`<div class="dnw">${steps(2)}
     <div class="dn-top"><span class="dn-yr">${G.year}<i class="dn-gfl">${gflLogo()}</i><b>DRAFT</b></span><span class="dn-rd"><span>Rd ${rd} · Pick ${inRd}</span><small>${pick} overall</small></span></div>
     ${rev?(()=>{const pt=T(last.tid);return `<div class="dn-stage" style="--tc:${pt.color};--tc2:${pt.c2||'#FFFFFF'}"><button class="dn-led rv${ledNew?'':' nofl'}" data-act="player" data-v="${lp.id}"><div class="dn-ledi"><span class="dn-pf2">${faceSVG(lp)}<span class="dn-pfl">${logoSVG(pt)}</span></span><div class="dn-lt"><span>The pick is in · #${last.n}${last.tr!=null?` · Trade with ${T(last.tr).abbr}`:''}</span><b>${fname(lp)}</b><small>${lp.pos} · ${lp.col||'—'} · ${cn(pt)}</small><em class="plab ${potLabel(lp).toLowerCase()}">${potLabel(lp)}</em></div></div></button></div>`;})()
     :trB?(()=>{const U=T(trB.up),Dn=T(trB.dn);return `<div class="dn-stage" style="--tc:${U.color};--tc2:${U.c2||'#FFFFFF'}"><div class="dn-led tr${ledNew?'':' nofl'}"><div class="dn-ledi"><span class="dn-trl">${logoSVG(Dn)}<i>⇄</i>${logoSVG(U)}</span><div class="dn-lt"><span>Trade · Pick ${trB.n}</span><b>${U.abbr} trade up</b><small>${U.city} ${U.name} get it from ${Dn.abbr}</small></div></div></div></div>`;})()
@@ -248,7 +248,7 @@ function txSheet(s){
   const x=(G.tx||[]).find(y=>y.id===s.id);if(!x||x.k!=='trade')return '';
   const pm=new Map(G.players.map(p=>[p.id,p]));
   const side=(tid,got)=>`<div class="card"><div class="card-h"><span class="tteam">${badge(T(tid))}<h3>${cn(T(tid))} ${tv(cn(T(tid)),'gets')}</h3></span></div><div class="list">
-    ${got.pl.map(q=>{const p=pm.get(q.id);return `<button class="row" ${p?`data-act="player" data-v="${q.id}"`:''} style="grid-template-columns:46px minmax(0,1fr) auto">${p?ph(p):''}<div style="min-width:0"><div class="nm">${q.n}</div><div class="meta">${q.pos} · age ${q.age} at the trade</div></div><span class="ovr ${ovrCls(q.ovr)}">${ovrS(q)}</span></button>`;}).join('')}
+    ${got.pl.map(q=>{const p=pm.get(q.id);return `<button class="row" ${p?`data-act="player" data-v="${q.id}"`:''} style="grid-template-columns:46px minmax(0,1fr) auto">${p?ph(p):'<span></span>'}<div style="min-width:0"><div class="nm">${q.n}</div><div class="meta">${q.pos} · age ${q.age} at the trade</div></div><span class="ovr ${ovrCls(q.ovr)}">${ovrS(q)}</span></button>`;}).join('')}
     ${got.pk.map(k=>`<div class="row" style="grid-template-columns:46px minmax(0,1fr)"><span class="pkb big">R${k.rd}</span><div class="nm">${k.lbl}</div></div>`).join('')}${!got.pl.length&&!got.pk.length?'<div class="empty">Nothing</div>':''}</div></div>`;
   return `<div class="eyebrow">Trade · ${x.y}${x.ph==='regular'?' · Week '+x.wk:''}</div><h2>${cn(T(x.a))} – ${cn(T(x.b))}</h2>${side(x.a,x.gb)}${side(x.b,x.ga)}`;
 }
@@ -465,7 +465,9 @@ function awardChips(p){return (p.aw||[]).length?`<div class="awchips">${p.aw.sli
 /* while a game is being watched live, hide that game's numbers from season stats until the final */
 function liveHide(p){const L=UI.live;if(!L||!p||!p.s)return p;const g=liveGame();if(!g||!g.played||!g.plays||(L.idx||0)>=g.plays.length)return p;
   if(p.tid!==g.h&&p.tid!==g.a)return p;if(g.neutral||(G.po&&G.po.rounds.some(r=>r.some(x=>x.id===g.id))))return p;const e=(g.box||[]).find(b=>b[0]===p.id),s={...p.s};
-  if(e)for(const k in e[2])s[k]=(s[k]||0)-e[2][k];
+  /* counting stats come off; a longest-play stat is a maximum, so it goes back to the best of the season's other games */
+  if(e)for(const k in e[2]){if(!MAXK.has(k)){s[k]=(s[k]||0)-e[2][k];continue;}
+    let m=0;(G.sched||[]).forEach(wk=>(wk||[]).forEach(x=>{if(x===g||!x.played)return;const b=(x.box||[]).find(b=>b[0]===p.id);if(b&&b[2][k]>m)m=b[2][k];}));s[k]=m;}
   if((e||starterIds(p.tid).includes(p.id))&&s.gp>0)s.gp--;return {...p,s};}
 const TRADED_NOTE=oneLine('Traded this season · can’t be traded again until next season','muted','14',2.05,'margin:0');
 const tradedNote=p=>pendFA(p)?oneLine('Contract up · can’t be traded until he has a new deal','muted','14',2.05,'margin:0'):TRADED_NOTE;
