@@ -228,11 +228,11 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .q4{color:var(--q4)}
 .q5{color:var(--q5)}
 .q6{color:var(--q6)}
-.qb1{background:var(--q1);color:#FFFFFF}
+.qb1{background:var(--q1)!important;color:#FFFFFF!important}
 .qb2{background:var(--q2)!important;color:#FFFFFF!important}
 .qb3{background:var(--q3)!important;color:#FFFFFF!important}
-.qb4{background:var(--q4);color:#1A1405}
-.qb5{background:var(--q5);color:#FFFFFF}
+.qb4{background:var(--q4)!important;color:#1A1405!important}
+.qb5{background:var(--q5)!important;color:#FFFFFF!important}
 .qb6{background:var(--q6)!important;color:#FFFFFF!important}
 .sal{font-size:13px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px}
 .sel{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--accent-ink)}
@@ -1074,9 +1074,9 @@ to{transform:translateY(60%);opacity:0}}
 .bug-t .badge{width:34px;height:34px}
 .bug-n{display:flex;flex-direction:column;line-height:1;flex:none;white-space:nowrap}
 .bug-t.r .bug-n{text-align:right}
-.bug-n b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.04em;color:#FFFFFF}
-.bug-n small{font-size:10.5px;color:rgba(255,255,255,.75);margin-top:2px}
-.bug-s{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;color:#FFFFFF;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bug-n b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.04em;color:var(--bk,#FFFFFF)}
+.bug-n small{font-size:10.5px;color:color-mix(in srgb,var(--bk,#FFFFFF) 75%,transparent);margin-top:2px}
+.bug-s{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;color:var(--bk,#FFFFFF);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .bug-s.pop{animation:scorepop .9s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes scorepop{0%{transform:scale(1)}
 30%{transform:scale(1.55);color:#F6D98A}
@@ -3350,14 +3350,15 @@ main:has(>.jo){padding-bottom:0}
 main:has(>.bc){padding-bottom:0}   /* no tab bar here, so none of the room kept for it */
 /* the whole screen fits without scrolling: header and cards keep their size and the beach gives up the difference (it crops the sky first) */
 .bc-hd,.bc-body{flex-shrink:0}
-.bc-scene>svg{position:absolute;inset:0;height:100%!important;width:100%;height:auto;display:block}
+.bc-scene>svg{position:absolute;inset:0;width:100%;height:100%!important;display:block}
 .bc-many .bc-scene{display:none}   /* two or more offers at once: the cards need the room */
-/* THE BEACH KEEPS ITS SIZE. It used to take whatever height was left, so when a call or an offer came in (a taller card) the
+/* THE BEACH KEEPS ITS SIZE (and fills the screen: it used to keep room for the tallest card, a team's call, which left it a thin strip
+   most of the year; now that card may scroll a little on smaller phones instead). It used to take whatever height was left, so when a call or an offer came in (a taller card) the
    picture shrank. Now it is one fixed size on a given screen, all year: as tall as it can be while the tallest card (an offer)
    still fits below it, and never taller than the picture itself. */
-.bc-scene{flex:none;min-height:0;max-height:none;--bcn:calc((min(100vw - 16px,640px) - 32px)*236/360);height:clamp(96px,calc(100vh - 685px),var(--bcn));height:clamp(96px,calc(100dvh - 685px),var(--bcn))}
-@media (max-height:760px){.bc-scene{height:clamp(80px,calc(100vh - 600px),var(--bcn));height:clamp(80px,calc(100dvh - 600px),var(--bcn))}}
-@media (max-height:700px){.bc-scene{height:clamp(52px,calc(100vh - 560px),var(--bcn));height:clamp(52px,calc(100dvh - 560px),var(--bcn))}}
+.bc-scene{flex:none;min-height:0;max-height:none;--bcn:calc((min(100vw - 16px,640px) - 32px)*236/360);height:clamp(150px,calc(100vh - 520px),var(--bcn));height:clamp(150px,calc(100dvh - 520px),var(--bcn))}
+@media (max-height:760px){.bc-scene{height:clamp(120px,calc(100vh - 450px),var(--bcn));height:clamp(120px,calc(100dvh - 450px),var(--bcn))}}
+@media (max-height:700px){.bc-scene{height:clamp(96px,calc(100vh - 410px),var(--bcn));height:clamp(96px,calc(100dvh - 410px),var(--bcn))}}
 .bc-body{display:flex;flex-direction:column;gap:14px}
 .bc-hd{text-align:center}
 .bc-yr{font:800 72px/0.95 var(--display);letter-spacing:.01em;color:var(--ink);display:flex;justify-content:center}
@@ -6829,7 +6830,7 @@ function perfStory(g,p,o,k,what,won,tm,op,sc,s0){
       ['mean',won||!dk?'':G.phase==='playoffs'?lpick(r,[`It was not enough. ${possT(tm)} season is over.`,`It came in a loss that ends ${possT(tm)} season.`,`The rest of the team could not match it, and ${possT(tm)} season ends here.`]):lpick(r,[`It was not enough. ${cn(tm)} ${vb(tm,'drops','drop')} to ${recStr(tm)}.`,`${cn(tm)} still lost, and ${vb(tm,'falls','fall')} to ${recStr(tm)}.`,`It came in a loss, though. ${cn(tm)} ${vb(tm,'is','are')} ${recStr(tm)}.`,`All of it came in a defeat that leaves ${cn(tm)} at ${recStr(tm)}.`,`The scoreboard did not cooperate. ${cn(tm)} ${vb(tm,'is','are')} now ${recStr(tm)}.`,`The rest of the team could not match it, and ${cn(tm)} ${vb(tm,'slips','slip')} to ${recStr(tm)}.`])]],
     quotes:[[fname(p),`${p.pos}, ${cn(tm)}`,pQuote,'game'],...(won&&r()<.55?[[coachN(tm),`${cn(tm)} general manager`,qpick(r,[`${L} took over the game against ${cn(op)}. There's no scheme for what he did today.`,`When ${L} gets in that rhythm, you just stay out of his way and let him cook.`,`Days like this are why we built around ${L}.`]),'season']]:[])],
 
-    facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordW(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
+    facts:[['Line',perfLine(o,p.pos)],[`Season ${lab}`,wxNum(tot)],['League rank',ordn(rk)]],gid:g.id,pid:p.id,act:'player',v:p.id};
 }
 
 /* ---------- Upset ---------- */
@@ -6876,7 +6877,7 @@ function upsetStory(g,W,L,fvW,sc,hero,heroL,b){
       ['game',hero?lpick(r,[`${heroL} was the difference.`,`${heroL} did most of the damage.`,`${heroL} led the way.`]):''],...facts.slice(1).map(tagF(F,'mean'))],
     quotes:[[coachN(W),`${cn(W)} general manager`,qpick(r,[bkW?`Everybody wrote us off when ${bkW.st.l} went down. ${bkW.bk.l} walked into this game and owned it.`:'',`Only ${fvW}% picked us against ${cn(L)}. We put that number on the wall Wednesday morning.`,g.a===W.id?`Coming into ${L.city} and stealing one like that tells you who this locker room is.`:`Beating a team like ${cn(L)} in our building is a statement.`,...QB.upsetW].filter(Boolean)),'game'],
       [coachN(L),`${cn(L)} general manager`,qpick(r,[firstLoss?`We knew the unbeaten talk would end if we didn't match ${possN(cn(W))} energy. We didn't.`:'',heat(L)>.35?`I know how this loss looks from the outside. That's on me, nobody else.`:'',`Credit ${cn(W)}. They punched us in the mouth and we never answered.`,...QB.upsetL].filter(Boolean)),'mean']],
-    facts:[['Fan vote',`${fvW}% ${W.abbr}`],['Final',sc],...(wr&&lr?[['Power rank',`${ordW(wr)} vs ${ordW(lr)}`]]:[])],gid:g.id,tids:[W.id],act:'game',v:g.id};
+    facts:[['Fan vote',`${fvW}% ${W.abbr}`],['Final',sc],...(wr&&lr?[['Power rank',`${ordn(wr)} vs ${ordn(lr)}`]]:[])],gid:g.id,tids:[W.id],act:'game',v:g.id};
 }
 
 /* ---------- Comeback ---------- */
@@ -7137,7 +7138,7 @@ function runStory(t,sk,r,wk){
       :lpick(r,[`${cn(t)} ${vb(t,'has','have')} dropped ${nWord(sk.n)} straight and ${vb(t,'is','are')} ${recStr(t)}.`,`Another week, another loss for ${cn(t)}: that is ${nWord(sk.n)} straight, and the record is ${recStr(t)}.`,`${cn(t)} ${vb(t,'has','have')} not won in ${nWord(sk.n)} weeks. The record is ${recStr(t)}.`,`The losses keep piling up for ${cn(t)}, now ${recStr(t)} after ${nWord(sk.n)} straight.`])],...facts.map(tagF(F,'mean'))],
     quotes:[[coachN(t),`${cn(t)} general manager`,qpick(r,W?[no?`${cap1(nWord(sk.n))} straight feels good, sure, but ${cn(no)} ${tv(cn(no),"doesn't")} care what we did last month.`:'',`Winning ${nWord(sk.n)} in a row in this league takes the whole roster buying in.`,...QB.streakW]:[no?`${cap1(nWord(sk.n))} straight hurts. ${cn(no)} ${tv(cn(no),'is')} our chance to stop the bleeding and look ourselves in the mirror.`:'',`You don't dodge ${nWord(sk.n)} straight losses. Every person in ${t.city} has to be better.`,...QB.skidL]),'next'],...((W&&qb)?[[fname(qb.p),`QB, ${cn(t)}`,qpick(r,[`When you rattle off ${nWord(sk.n)} straight, everybody walks into the huddle expecting to score.`,...QB.streakQB]),'who']]:[])],
 
-    facts:[[W?'Streak':'Skid',`${W?'W':'L'}${sk.n}`],['Record',recStr(t)],['Conf. rank',ordW(rk)],...(no?[['Next',no.abbr]]:[])],tids:[t.id],act:'team',v:t.id};
+    facts:[[W?'Streak':'Skid',`${W?'W':'L'}${sk.n}`],['Record',recStr(t)],['Conf. rank',ordn(rk)],...(no?[['Next',no.abbr]]:[])],tids:[t.id],act:'team',v:t.id};
 }
 /* ---------- league-wide weekly stories ---------- */
 function weeklyStories(add){
@@ -7278,9 +7279,11 @@ function lockStories(add,quick){
         ['road',tp.missing.length?`They got there without ${posW(tp.missing[0].pos)} ${fname(tp.missing[0])}, who remains ${tp.missing[0].inj&&tp.missing[0].inj.wks>0?`sidelined with ${an(tp.missing[0].inj.t)}`:'out on suspension'}.`:''],
         ['road',pre(t)>=14?`Nobody saw this coming in September: ${C} started the year ${ordW(pre(t))} in the power rankings.`:pre(t)<=4?`The preseason projections had ${C} near the top, and ${C} ${vb(t,'has','have')} played like it.`:''],
         ['road',gm?(tenure(t)<=1?`In his first season, general manager ${gmName(gm)} has a playoff team.`:`General manager ${gmName(gm)} is in his ${ordW(tenure(t))} season in charge.`):''],
-        ['next',left?(()=>{const cf=G.teams.filter(q=>q.conf===t.conf).sort((a,b)=>pct(b)-pct(a)||b.w-a.w),i=cf.indexOf(t),gb=(a,b)=>((a.w-b.w)+(b.l-a.l))/2,gs=v=>v===.5?'half a game':`${v%1?v:nWord(v)} game${v===1?'':'s'}`;
+        ['next',left?(()=>{const cf=seedOrder(t.conf),i=cf.indexOf(t),gb=(a,b)=>((a.w-b.w)+(b.l-a.l))/2,gs=v=>v===.5?'half a game':`${v%1?v:nWord(v)} game${v===1?'':'s'}`;
           if(i===0){const n2=cf[1],d=gb(t,n2);return d>0?`${C} ${vb(t,'holds','hold')} the ${possN(CONF_S[t.conf])} top seed, ${gs(d)} clear of ${cn(n2)}. The bye is ${d>=2?'close to locked up':'still up for grabs'}.`:`${C} and ${cn(n2)} are level at the top of the ${CONF_S[t.conf]}, with the bye on the line.`;}
-          const d=gb(cf[0],t);return `What is left is seeding: ${C} ${vb(t,'is','are')} ${ordW(i+1)} in the ${CONF_S[t.conf]}, ${d>0?`${gs(d)} behind ${cn(cf[0])} for the top seed and the bye`:`tied with ${cn(cf[0])} on record`}.`;})():'']],
+          const d=gb(cf[0],t),at=`What is left is seeding: ${C} ${vb(t,'is','are')} ${ordW(i+1)} in the ${CONF_S[t.conf]}`;
+          if(i>=4)return d<0?`${at}, holding a wild card for now. ${C} ${vb(t,'has','have')} a better record than ${cn(cf[0])}, but the top seeds go to division winners.`:`${at}, holding a wild card for now.`;
+          return `${at}, ${d>0?`${gs(d)} behind ${cn(cf[0])} for the top seed and the bye`:`level with ${cn(cf[0])} on record but behind on tiebreakers for the top seed`}.`;})():'']],
       quotes,facts:[['Record',recStr(t)],['Games left',left],['Preseason rank',ordn(pre(t))]]});};
   const elimS=t=>{const C=cn(t),lh=wxLastSeason(t),gm=gmOf(t.id),tp=wxTeamPulse(t),star=tp.core.find(p=>!out(p))||tp.core[0];
     const draftSlot=G.teams.filter(q=>pct(q)<pct(t)||(pct(q)===pct(t)&&(q.pf-q.pa)<(t.pf-t.pa))).length+1;
@@ -7323,7 +7326,7 @@ function mileStory(m){const p=m.p,t=T(p.tid),r=seeded(p.id*7+m.T),lab=MILE_LAB[m
     quotes:[[N,`${p.pos}, ${C}`,qpick(r,[`I'll appreciate it when I'm done. Right now I want the next one${won?', and I am glad it came in a win':''}.`,`That's a lot of people blocking, catching and believing in me in ${t.city}.`,`My dad's going to frame that game ball.`,`Cool number. Bigger goals for ${C}.`,`You don't think about it until somebody tells you. Then you think about how fast it went.`]),'lead'],
       [coachN(t),`${C} general manager`,qpick(r,[`You don't stumble into ${m.T.toLocaleString()} ${lab.replace('career ','')}. ${p.l} brings it every single Sunday.`,`We're watching a special career unfold right here in ${t.city}.`,`Every young guy in our locker room should study how ${p.l} prepares.`]),'car']],
     rowsT:`All-time ${MILE_LAB[m.k].replace('career ','')}`,rows:top.map(o=>({rk:all.indexOf(o)+1,pid:o.q.id,tid:o.q.tid!=null?o.q.tid:null,pos:o.q.pos,n:o.n||fname(o.q),sub:`${o.q.pos} · ${o.q.ret?'Retired':o.q.tid!=null?cn(T(o.q.tid)):'Free agent'}`,st:[[fmt(o.v),'Career']]})),
-    facts:[['Career',fmt(m.now)],['All-time rank',ordW(ahead+1)],['Season',ordW(yrs)]]});}
+    facts:[['Career',fmt(m.now)],['All-time rank',ordn(ahead+1)],['Season',ordn(yrs)]]});}
 /* the week's league-wide features, after the game stories */
 function wireWeekly(add,games,quick){
   if(G.phase!=='regular')return;const wk=G.week+1;
@@ -7364,7 +7367,7 @@ function retireStory(p){
   const facts=F.filter(f=>f&&f.t).map(f=>({...f,z:f.s+r()*12})).sort((a,b)=>b.z-a.z).slice(0,6).sort((a,b)=>a.o-b.o).map(f=>[f.o<=3?'car':f.o<=5?'num':'legacy',f.t]);
   const head=exp==='above'&&!dr?`From undrafted to ${pk.o} overall: ${fname(p)} retires`:rings&&teams.length===1?`${cn(teams[0].t)} lifer ${fname(p)} calls it a career`:o>=.85?pickS(r,[`${fname(p)}, a sure Hall of Famer, retires`,`A legend walks away: ${fname(p)} retires`]):pickS(r,[`${fname(p)} retires after ${plz(yrs2,'season')}`,`${p.pos} ${fname(p)} calls it a career at ${p.age}`,`${fname(p)} hangs it up`]);
   return mkStory({k:'retire',tag:'Retirement',s:40+(pk.o-78)+o*30+awL.length*4+rings*3,h:head,dek:`${o>=.85?'A first-ballot Hall of Famer walks away.':o>=.4?'Is he a Hall of Famer? The debate starts now.':exp==='above'?(dr&&dr.rd===1?'A career that lived up to the billing, in review.':'A career nobody saw coming, in review.'):exp==='below'?'A career that never quite matched the hype, in review.':'A look back at a career well played.'}`,
-    body:[['lead',`${posW(p.pos)} ${fname(p)} announced his retirement at ${p.age}, ending a career that ran from ${y0} to ${y1}.`],...facts],
+    body:[['lead',`${capF(posW(p.pos))} ${fname(p)} announced his retirement at ${p.age}, ending a career that ran from ${y0} to ${y1}.`],...facts],
     quotes:[[fname(p),`retiring ${p.pos}`,qpick(r,[...QB.retireP,`I gave this game everything I had. It gave me even more.`,`My body told me before my heart did. It's time.`,t?`To the fans in ${t.city}: thank you. Every Sunday in front of you was a gift.`:`To the fans: thank you. Every Sunday was a gift.`,dr?`I'll never forget the phone call from ${dr.t.city} on draft night.`:`Nobody drafted me. I'm proud of every single snap.`,rings?`Holding that ${CUP} trophy is the moment I'll keep forever.`:`I wish I'd brought home a ring. I gave it everything trying.`]),'lead'],...(t?[[coachN(t),`${cn(t)} general manager`,qpick(r,[...QB.retireGM,`You don't replace a guy like ${L}. You just try to honor how he played.`,`${L} set the standard in our building in ${t.city}.`,`Every young player we bring in hears about ${L}.`]),'legacy']]:[])],
     facts:[['Seasons',yrs2],['Peak OVR',pk.o],['Drafted',dr?`R${dr.rd} #${dr.pk}`:'Undrafted'],['HOF odds',o>=1?'Inducted':Math.round(o*100)+'%']],pid:p.id,rp:{...p,r:null,moP:null,dev:null,neg:null,ret:1},tids:t?[t.id]:null});
 }
@@ -7724,7 +7727,7 @@ function giqBuild(){
     const favCnt=myG.filter(x=>x.p>=.5).length;
     const youTail=`Across ${myG.length} games, ${cn(U)} ${vb(U,'is','are')} favored in ${favCnt}${swing?`, with Week ${swing.i+1} (${vsTxt(swing.g,u)}, ${Math.round(swing.p*100)}%) grading out as the purest coin flip on the slate`:''}.`;
     const body=`<div class="gq-big" style="--tc:${fxCol(U)}"><div><b>${rec(u)}</b><span>Projected record</span></div><div><b>${po!=null?pct(po):'—'}</b><span>Playoff odds</span></div><div><b>${pct((ts.find(x=>x.t.id===u)||{p:0}).p)}</b><span>Title odds</span></div></div>
-      <div class="gq-kv"><div><span>Offense</span><b>${ordW(offRk)}</b></div><div><span>Defense</span><b>${ordW(defRk)}</b></div><div><span>Schedule</span><b>${ordW(sosRk)}</b></div></div>
+      <div class="gq-kv"><div><span>Offense</span><b>${ordn(offRk)}</b></div><div><span>Defense</span><b>${ordn(defRk)}</b></div><div><span>Schedule</span><b>${ordn(sosRk)}</b></div></div>
       <div class="gq-road-w"><div class="gq-road-h"><span>Week-by-week forecast</span></div><div class="gq-road" style="--n:${G.sched.length}">${roadCells}</div><div class="gq-ql"><span><i style="background:#3FB950"></i>Favored</span><span><i style="background:#F5B73B"></i>Toss-up</span><span><i style="background:#F85149"></i>Underdog</span></div></div>
       <ul class="gq-l"><li><i class="up"></i><span><b>Identity.</b> ${PN[best.p]} ${['QB','RB','TE'].includes(best.p)?'ranks':'rank'} ${ordW(best.rk)} in the league (${best.v} avg).</span></li><li><i class="dn"></i><span><b>Pressure point.</b> ${PN[hole.p]} ${['QB','RB','TE'].includes(hole.p)?'sits':'sit'} ${ordW(hole.rk)} (${hole.v} avg).</span></li>
       ${hard?`<li><i class="dn"></i><span><b>Toughest gauntlet.</b> ${winStr(hard)}.</span></li>`:''}${soft&&soft.i!==(hard&&hard.i)?`<li><i class="up"></i><span><b>Best runway.</b> ${winStr(soft)}.</span></li>`:''}
@@ -7903,7 +7906,7 @@ function giqBuild(){
       M.age=sec('The final chapters','Veterans still defying time',c.map(p=>{const rg=pRings(p);return pRow(p,`${p.pos} · ${T(p.tid).abbr} · age ${p.age}${rg?` · ${rg}× champ`:' · still chasing a ring'}${p.yrs<=1?' · final year':''}`,p.ovr);}).join(''),`${fname(c[0])} is ${c[0].age} and still grading out at ${c[0].ovr} OVR for ${cn(T(c[0].tid))}. ${pRings(c[0])?`He already owns ${nWord(pRings(c[0]))} ring${pRings(c[0])===1?'':'s'}, yet he is still playing at an All-Pro clip.`:`Every season past 33 is borrowed time, and this may be his cleanest remaining shot at a ${CUP}.`}`);}}
 
   /* ---- 17. Schedule luck ---- */
-  {const col=(L,l)=>`<div class="gq-dv"><div class="gq-dh">${l}</div>${L.map(t=>tRow(t,`${rec(t.id)} proj · ${sos[t.id].toFixed(1)} avg opp`,ordW(bySOS.findIndex(z=>z.id===t.id)+1))).join('')}</div>`;
+  {const col=(L,l)=>`<div class="gq-dv"><div class="gq-dh">${l}</div>${L.map(t=>tRow(t,`${rec(t.id)} proj · ${sos[t.id].toFixed(1)} avg opp`,ordn(bySOS.findIndex(z=>z.id===t.id)+1))).join('')}</div>`;
     const uSos=bySOS.findIndex(t=>t.id===u)+1;
     M.sos=sec('Schedule breaks','Strength of schedule',col(bySOS.slice(0,3),'Hardest slates')+col(bySOS.slice(-3).reverse(),'Easiest slates'),`Before a whistle blows, the calendar has already handed out advantages. ${Nm(bySOS[0])} ${vb(bySOS[0],'stares','stare')} down the league's nastiest gauntlet (${bySOS[0].abbr}: ${sos[bySOS[0].id].toFixed(1)} average opponent rating), while ${nm(bySOS[bySOS.length-1])} drew the gentlest path. ${uSos<=10?`${cap1(cn(U))} drew a brutal road (${ordW(uSos)} hardest) — worth a game or two of friction.`:uSos>=23?`${cap1(cn(U))} caught a real break at ${ordW(uSos)} hardest.`:`${cap1(cn(U))} landed right in the middle of the pack (${ordW(uSos)}).`}`);}
 
@@ -10437,6 +10440,22 @@ function bcSwap(el,html,k){const calm=window.matchMedia&&matchMedia('(prefers-re
   if(el.__t)return;   /* already leaving: the newest cards go in when it finishes */
   el.classList.remove('bc-in');el.classList.add('bc-out');
   el.__t=setTimeout(()=>{el.__t=null;const h=el.__pend;el.__pend=null;el.classList.remove('bc-out');el.innerHTML=h;el.__html=h;void el.offsetWidth;el.classList.add('bc-in');bcSettle(el);},190);}
+/* THE BEACH FILLS THE QUIET SCREEN AND KEEPS THAT SIZE ALL YEAR. Its height is worked out once for each screen size: what is left
+   under the header when only the quiet card and the Wait button sit below it (measured on a hidden copy, so it is the same whatever
+   card is showing now). A call or an offer is taller, so on smaller phones it scrolls a little; the picture never shrinks for it. The
+   style sheet's own height stays as the fallback where nothing can be measured. */
+function bcSize(){const w=document.querySelector('#main .bc'),sc=w&&w.querySelector('.bc-scene'),hd=w&&w.querySelector('.bc-hd');if(!sc||!hd||!hd.offsetHeight)return;
+  const vh=Math.round(innerHeight),vw=Math.round(innerWidth),[fw,fh]=(sc.dataset.fit||'0x0').split('x').map(Number);
+  /* Safari's toolbar coming and going changes the height a little: only a real change (turning the phone) sizes it again */
+  if(fw===vw&&Math.abs(fh-vh)<100)return;const key=vw+'x'+vh;
+  const cs=getComputedStyle(w),gap=parseFloat(cs.rowGap||cs.gap)||0,pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  const q=document.createElement('div');q.className='bc-body';q.setAttribute('aria-hidden','true');q.style.cssText='position:absolute;width:'+sc.offsetWidth+'px;visibility:hidden;pointer-events:none';
+  q.innerHTML='<div class="card bc-card"><p class="bc-quiet">No more calls this offseason.</p></div><div class="btns bc-wait"><button class="btn primary">Wait for next year</button></div>';
+  w.appendChild(q);const qh=q.offsetHeight;q.remove();
+  const bcn=(Math.min(vw-16,640)-32)*236/360,min=vh<=700?96:vh<=760?120:150;
+  const h=Math.round(Math.max(min,Math.min(bcn,vh-16-pad-2*gap-hd.offsetHeight-qh)));
+  sc.style.height=h+'px';sc.dataset.fit=key;
+  if(!bcSize.on){bcSize.on=1;const re=()=>bcSize();addEventListener('resize',re);addEventListener('orientationchange',()=>setTimeout(re,250));}}
 function bcSettle(el){clearTimeout(el.__s);el.__s=setTimeout(()=>el.classList.remove('bc-in'),800);}   /* once they have arrived, a later redraw does not replay the entrance */
 /* the terms a team on the phone is offering, in a few words */
 function awTerms(tid){const A=G.away,g=userGM(),tm=(A&&A.terms&&A.terms[tid])||jobTerms(A&&A.rz!=null?A.rz:gmResume(g||{yrs:[],ovr:70,age:40}),tid,'open',seeded(tid*53+G.year));if(A){(A.terms=A.terms||{})[tid]=tm;}
@@ -10493,6 +10512,7 @@ function renderAway(){
     <div class="bc-scene" data-g="${g.id}" data-r="${ringing?1:0}">${beachSVG(g,ringing)}</div>
     <div class="bc-body bc-in" data-k="${bKey}">${bodyH}</div></div>`;
   {const nb=document.querySelector('#main .bc-body');if(nb&&!nb.__html){nb.__html=bodyH;bcSettle(nb);}}
+  try{bcSize();}catch(e){softErr('bcSize',e);}
   {const w=document.querySelector('#main .bc');if(w)w.classList.toggle('bc-many',!sim&&A.stage==='beach'&&(A.offers||[]).filter(id=>A.hold.includes(id)).length>=2);}
   renderSheet();
   {const w=document.getElementById('welc');if(w)w.remove();}
@@ -12679,7 +12699,7 @@ function faRecapStory(){
     body:L.body,lay:L.lay,quotes,
     fx:{top:top.map(x=>[x.pid,x.tid,x.from,x.amt,x.yrs,x.why||'luck',x.offers.length,x.ovr,x.pos]),rows:rows.map(x=>[x.t,x.d,x.g,x.n,x.best?x.best.pid:null,x.lost[0]?x.lost[0].pid:null]),
       why:whyL,val:val.map(x=>[x.pid,x.tid,x.amt,x.yrs]),big:pricey.map(x=>[x.pid,x.tid,x.amt,x.yrs]),av:Math.floor(r()*3)},
-    facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordW(myRk):'—']],pid:a?a.pid:null,act:null});
+    facts:[['Signed',res.length],['Spent',moneyW(tot)+'/yr'],['Top grade',`${bt.abbr} ${best[0].g}`],[`${meT.abbr} rank`,mine?ordn(myRk):'—']],pid:a?a.pid:null,act:null});
 }
 function axFrSign(m,big){const [pid,tid,from,amt,yrs,why,no,ovr,pos]=m,p=anyP(pid),t=G.teams[tid]?T(tid):null,f=from!=null&&G.teams[from]?T(from):null;if(!p||!t)return '';
   return `<button class="fx-card ax-frs${big?' big':''}${tid===G.user?' me':''}" data-act="player" data-v="${pid}" style="--tc:${fxCol(t)}"><span class="ax-frf">${faceSVG(p)}</span>
@@ -13501,7 +13521,7 @@ function gameSheet(s){
     if(g.fv!=null&&!g.asg){const hv=g.fv;body+=`<button class="gx-fvb" data-act="book" data-v="${g.id}"><div class="gx-fvh"><span class="apk-ttl"><span class="gx-sec">Fan vote</span>${FV_SPON}</span><b class="gx-fvgo">Bets settled ›</b></div><div class="gx-fv"><span>${A.abbr} ${100-hv}%</span><div><i style="width:${100-hv}%;background:${A.color}"></i><i style="width:${hv}%;background:${H.color}"></i></div><span>${hv}% ${H.abbr}</span></div></button>`;}
   }
   else if(gt==='team'){const tt=g.tt;if(!tt)body='<div class="empty">Team stats are not available for this game.</div>';else{
-    body=teamStatsHTML(A,H,tt);}}
+    body=teamStatsHTML(A,H,tt,null,sideCols(g));}}
   else if(g.box){const pm=new Map(G.players.map(p=>[p.id,p]));
     const list=g.box.filter(x=>x[1]===s.team).map(([id,,o])=>({p:pm.get(id),o})).filter(x=>x.p);
     body=`<div class="seg tseg">${[A,H].map((t,i)=>`<button class="${s.team===i?'on':''}" data-act="boxTeam" data-v="${i}" style="--tc:${t.color}">${badge(t,'xs')} ${cn(t)}</button>`).join('')}</div>${statTables(list)}`;}
@@ -18030,6 +18050,10 @@ function fvColors(g){
   const ringOf=f=>lumOf(f)>.5?dk:'rgba(255,255,255,.92)';
   return [{fill:aFill,ring:ringOf(aFill),core:null,lw:1.4},{fill:hFill,ring:ringOf(hFill),core:null,lw:1.4}];
 }
+/* the two sides' colours everywhere in a live game (scoreboard, win-probability line, team stats): the same pair the dots on the field
+   wear, which is chosen so the two sides never look alike */
+const _sideC=new Map();
+function sideCols(g){const k=g.id+'|'+G.user;let c=_sideC.get(k);if(!c){c=fvColors(g).map(x=>x.fill);_sideC.set(k,c);}return c;}
 /* start a script: `ms` is how long it should take on screen; a set (pre-snap) scene just holds the first frame.
    Players already on screen glide from where they stand; anyone new fades in, anyone gone fades out. */
 function fvStart(S,ms,set,blend,delay,cut){
@@ -18790,10 +18814,10 @@ function teamStatsRows(tt){
   const defs=[['Total yards',t=>t.pY+t.rY],['Passing',t=>t.pY],['Rushing',t=>t.rY],...(tt[0].fd!=null?[['First downs',t=>t.fd]]:[]),['Plays',t=>t.plays],['Sacks allowed',t=>t.sk,1],['Turnovers',t=>t.to,1],...(tt[0].pen!=null?[['Penalties',t=>t.pen,1],['Penalty yards',t=>t.penY,1]]:[]),...(tt[0].top!=null?[['Possession',t=>t.top,0,1]]:[])];
   return defs.map(([l,f,low,clk])=>{const a=f(tt[0])||0,h=f(tt[1])||0,pa=Math.max(0,a),ph=Math.max(0,h),tot=pa+ph;
     return {l,av:clk?fmtTop(a):String(a),hv:clk?fmtTop(h):String(h),aw:low?a<h:a>h,hw:low?h<a:h>a,ap:tot?pa/tot*100:0,hp:tot?ph/tot*100:0};});}
-function teamStatsHTML(A,H,tt,gid){
-  const rows=teamStatsRows(tt);
+function teamStatsHTML(A,H,tt,gid,cols){
+  const rows=teamStatsRows(tt),C=cols||[A.color,H.color];
   return `<div class="gx-ts"${gid!=null?` data-g="${gid}"`:''}><div class="gx-tsh"><span>${badge(A,'xs')}${A.abbr}</span><span>${H.abbr}${badge(H,'xs')}</span></div>${rows.map(r=>
-    `<div class="gx-tr"><div class="gx-tl"><b class="${r.aw?'w':''}">${r.av}</b><span>${r.l}</span><b class="${r.hw?'w':''}">${r.hv}</b></div><div class="gx-tb"><i style="width:${r.ap}%;background:${A.color}"></i><i style="width:${r.hp}%;background:${H.color}"></i></div></div>`).join('')}</div>`;}
+    `<div class="gx-tr"><div class="gx-tl"><b class="${r.aw?'w':''}">${r.av}</b><span>${r.l}</span><b class="${r.hw?'w':''}">${r.hv}</b></div><div class="gx-tb"><i style="width:${r.ap}%;background:${C[0]}"></i><i style="width:${r.hp}%;background:${C[1]}"></i></div></div>`).join('')}</div>`;}
 function teamStatsPatch(ts,tt){
   const rows=teamStatsRows(tt),trs=ts.querySelectorAll('.gx-tr');
   if(trs.length!==rows.length)return false;
@@ -18958,7 +18982,7 @@ function renderLive(isNew){
   /* records shown in the bug must not give away the result: until the final whistle, take this game back out of a regular-season record */
   const gw=G.sched.findIndex(w=>w.some(x=>x.id===g.id));
   const rec=t=>{if(t.asg)return 'All-Stars';if(gw<0)return `${t.w}–${t.l}`;let w=0,l=0;for(let k=0;k<=gw;k++){if(k===gw&&!st.final)break;const x=G.sched[k].find(y=>(y.h===t.id||y.a===t.id)&&y.played);if(!x)continue;if((x.hs>x.as?x.h:x.a)===t.id)w++;else l++;}return `${w}–${l}`;};
-  const tm=i=>{const t=sides[i],pop=scD[i]!==prevSc[i]&&isNew;return `<div class="bug-t ${i?'r':''}" style="--tc:${t.color};--tc2:${t.c2||'#FFFFFF'}">${badge(t)}<div class="bug-n"><b>${t.abbr}</b><small>${rec(t)}</small></div><span class="bug-gap">${!st.final&&!st.note&&st.pos===i?'<i class="bug-poss"></i>':''}</span><span class="bug-s ${pop?'pop':''}">${scD[i]}</span></div>`;};
+  const SC=sideCols(g);const tm=i=>{const t=sides[i],pop=scD[i]!==prevSc[i]&&isNew;return `<div class="bug-t ${i?'r':''}" style="--tc:${SC[i]};--tc2:${t.c2||'#FFFFFF'};--bk:${lumOf(SC[i])>.42?'#10141A':'#FFFFFF'}">${badge(t)}<div class="bug-n"><b>${t.abbr}</b><small>${rec(t)}</small></div><span class="bug-gap">${!st.final&&!st.note&&st.pos===i?'<i class="bug-poss"></i>':''}</span><span class="bug-s ${pop?'pop':''}">${scD[i]}</span></div>`;};
   const wp=liveWP(g,n),hp=Math.round(wp*100);
   const pts=[];const step=Math.max(1,Math.ceil(n/90));for(let i=0;i<=n;i+=step)pts.push(liveWP(g,i));if(pts.length<2)pts.push(wp);else pts[pts.length-1]=wp;
   const path=pts.map((v,i)=>`${(i/(Math.max(1,pts.length-1))*100).toFixed(2)},${(26-v*24).toFixed(2)}`).join(' ');
@@ -18968,7 +18992,7 @@ function renderLive(isNew){
   const drives=liveDrives(g,n);
 
   /* nothing sits above the scoreboard: the round already shows on the field and the bug */
-  const bugH=`<div class="bug${sc[0]>=10&&sc[1]>=10?' tight':''}">${tm(0)}<div class="bug-c"><b>${st.final?'FINAL':st.q<4?['1ST','2ND','3RD','4TH'][st.q]:'OT'}</b><small>${st.final?'':fmtClk(st.clk)}</small></div>${tm(1)}</div>`,ddH=`<div class="bug-dd"${!st.final&&st.pos!=null&&sides[st.pos]?` style="background:${ddBg(sides[st.pos])}"`:''}>${dd}</div>`,lnH=`${st.final||st.note||st.ko||koFlag?'':`<div class="fl-ln los" style="left:${X(abs)}%"></div>${goal?'':`<div class="fl-ln fd" style="left:${X(fdAbs)}%"></div>`}`}`,pogH=`${done?(()=>{const wS=sc[1]>sc[0]?1:0,W=sides[wS],tw=topOf(g,wS)[0];const L=UI.live,fresh=L&&L.pogG!==g.id;if(fresh){L.pogG=g.id;}return tw?`<button class="fl-pog${fresh?'':' still'}" data-act="player" data-v="${tw.p.id}" style="--tc:${W.color}"><span class="lv-pogf">${faceSVG(tw.p)}</span><div><div class="fl-pk">${g.neutral?`${CUP} MVP`:'Player of the game'}</div><b>${fname(tw.p)}</b><small>${tw.p.pos} · ${W.abbr} · ${perfLine(tw.o,tw.p.pos)}</small></div></button>`:'';})():''}`,wpbH=`<div class="wpb"><span><i style="background:${A.color}"></i>${A.abbr} ${100-hp}%</span><div class="wp-ch"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><line x1="0" y1="14" x2="100" y2="14" class="wp-mid"/><polyline points="${path}" class="wp-ln"/></svg></div><span>${hp}% ${H.abbr}<i style="background:${H.color}"></i></span></div>`;
+  const bugH=`<div class="bug${sc[0]>=10&&sc[1]>=10?' tight':''}">${tm(0)}<div class="bug-c"><b>${st.final?'FINAL':st.q<4?['1ST','2ND','3RD','4TH'][st.q]:'OT'}</b><small>${st.final?'':fmtClk(st.clk)}</small></div>${tm(1)}</div>`,ddH=`<div class="bug-dd"${!st.final&&st.pos!=null&&sides[st.pos]?` style="background:${ddBg(sides[st.pos])}"`:''}>${dd}</div>`,lnH=`${st.final||st.note||st.ko||koFlag?'':`<div class="fl-ln los" style="left:${X(abs)}%"></div>${goal?'':`<div class="fl-ln fd" style="left:${X(fdAbs)}%"></div>`}`}`,pogH=`${done?(()=>{const wS=sc[1]>sc[0]?1:0,W=sides[wS],tw=topOf(g,wS)[0];const L=UI.live,fresh=L&&L.pogG!==g.id;if(fresh){L.pogG=g.id;}return tw?`<button class="fl-pog${fresh?'':' still'}" data-act="player" data-v="${tw.p.id}" style="--tc:${W.color}"><span class="lv-pogf">${faceSVG(tw.p)}</span><div><div class="fl-pk">${g.neutral?`${CUP} MVP`:'Player of the game'}</div><b>${fname(tw.p)}</b><small>${tw.p.pos} · ${W.abbr} · ${perfLine(tw.o,tw.p.pos)}</small></div></button>`:'';})():''}`,wpbH=`<div class="wpb"><span><i style="background:${SC[0]}"></i>${A.abbr} ${100-hp}%</span><div class="wp-ch"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><line x1="0" y1="14" x2="100" y2="14" class="wp-mid"/><polyline points="${path}" class="wp-ln"/></svg></div><span>${hp}% ${H.abbr}<i style="background:${SC[1]}"></i></span></div>`;
   /* the turf wears as the game goes on: every snap chews up the grass where the lines meet, runs churn it most,
      and by the fourth quarter the hashes between the 30s are mostly dirt */
   const wearH=(()=>{const P=g.plays||[],B=new Map(),add=(a,top,w)=>{const k=Math.round(clamp(a,1,99)/2)*2+'|'+top;B.set(k,(B.get(k)||0)+w);};let m=0;
@@ -19021,7 +19045,7 @@ function renderLive(isNew){
   }else if(L.tab==='teams'){
     const tt=liveTT(g,n),ts=lb.querySelector('.gx-ts');
     if(ts&&ts.dataset.g===String(g.id)&&teamStatsPatch(ts,tt))return;
-    b+=teamStatsHTML(A,H,tt,g.id);
+    b+=teamStatsHTML(A,H,tt,g.id,sideCols(g));
   }else{
     const {agg}=liveAgg(g,n);
     b+=`<div class="lv-sec" style="margin-top:0"><div class="seg tseg">${[0,1].map(i=>`<button class="${L.team===i?'on':''}" data-act="liveTeam" data-v="${i}" style="--tc:${sides[i].color}">${badge(sides[i],'xs')} ${cn(sides[i])}</button>`).join('')}</div></div>`;

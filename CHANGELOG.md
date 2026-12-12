@@ -2,6 +2,75 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Five things that broke on the iPhone, fixed, each with a check that catches it
+
+Each of these was working before round 1 and was broken by one of its changes. Each now has a test that fails if it
+comes back.
+
+- **Ranks spelled out in stat boxes.** The strength-of-schedule story and other stat boxes showed "first", "second" and
+  "third" where a stat box needs 1st, 2nd, 3rd. Round 1's wording change (commit 975b20e) switched ranks to words
+  everywhere, including the stat boxes, where words don't belong. Stat boxes, power-rank pairs and the all-time and
+  season ranks are numbers again; ranks inside a sentence stay as words. The text test now fails on a rank spelled out
+  in a stat box.
+- **"receiver" with a small r.** Retirement stories for receivers began with a small "receiver ... announced his retirement". The same
+  commit dropped the capital. Fixed, and the text test now fails on any story sentence that starts with a small letter.
+- **Draft grades lost their color.** Some grade badges (A+, B-, C) came out grey. Round 1's style clean-up (commit
+  67a6983) took the priority marker off three grade colors, so a later plain grey rule for the badge painted over
+  them. All six grade colors have it back. A new test, `looks`, works out the final color of every grade badge in
+  every place the badges are shown, and the browser test checks the same in Chromium.
+- **Look-alike team colors in live games.** Two red teams (or two blues) were hard to tell apart on the scoreboard.
+  The scoreboard, the win-probability line and the team stats bars now use the same pair of clearly different colors
+  as the dots on the field, and the scoreboard text switches between dark and white to stay readable on them. The
+  `looks` test checks all 1,984 pairings of teams: the closest pair is now 28.7 apart on the usual color-difference
+  scale (under about 25 starts to look alike).
+- **The beach was too short.** On the out-of-a-job screen the beach picture had been sized to leave room for the
+  tallest card (a team's call), which left a thin strip most of the year. Now its height is worked out on the phone
+  itself: it fills the screen when only the quiet card sits under it, and keeps that size all year, so a call or an
+  offer scrolls a little on smaller phones instead of shrinking the picture. The browser test checks that the quiet
+  screen doesn't scroll, that the beach is a proper size, and that it doesn't change size when a call comes in.
+
+**The picture check was comparing the wrong pictures.** While checking the new beach and grade pictures, it turned out
+that every saved picture since the browser test was added showed the same thing: the league scoreboard that opens after
+a week is played. It covered the whole page, so every screen (home, team, league, box score and the rest) was a picture
+of the week's scores, and the second week never got played because the scoreboard was in the way. The browser test now
+closes the scoreboard before each screen, fails if anything covers a screen, fails if two screens come out as the same
+picture, and checks that two weeks really were played. It also closes any open card (a player card stayed on top of
+the next three screens), and pictures what the phone screen shows rather than a mostly empty 3,700 px page. The screen
+snapshots in the page-model test had the same problem (whether the scoreboard was still open depended on timing), so it
+closes the scoreboard too. All the saved pictures and snapshots were thrown out and taken again.
+
+**Why the picture check missed the beach and the grades.** The saved pictures it compares against were taken after
+round 1, when both were already broken, and neither screen was among the pictures (no draft recap and no beach in
+the first two weeks of a new league). Both are now part of the browser test at all three iPhone sizes: a page of every
+grade badge, the quiet beach and the beach with a call. When a screen is added to the test, the GitHub check saves
+its first picture and commits it; a picture that changes is never saved over, it fails.
+
+## Stories: every claim checked against the game
+
+A new test, `stories`, plays four seasons in each of three leagues (about 1,470 stories) and checks every fact a
+story states against the game's own data at the moment the story was written:
+
+- **Records:** every W–L quoted for a team (now or last season), conference rank ("third in the AGC"), the top
+  seed, first place in a division, games out of the last playoff spot, and record-book entries.
+- **Streaks:** winning and losing streaks, "won N straight", when a streak ran, and the points scored and allowed
+  during it.
+- **Ages:** players' ages and the years of a retiring player's career.
+- **"First since":** first playoff trip, playoff win, title-game trip or Gridiron Bowl trip "since" a year, "first
+  in franchise history", and straight trips to the Gridiron Bowl.
+- **Clinch and elimination:** a team said to have clinched a playoff spot or its division cannot be caught on the
+  remaining schedule, a team said to be eliminated or out of the race cannot get in, and the games left are right.
+- **Trade reasons:** the record and power ranking given for each side, "win now" or "rebuild" claims that fit the
+  team's record, newcomers said to step straight into the lineup, and cap space cleared.
+- **Cap room:** money a team is said to have under the cap.
+
+About 1,940 claims are checked. Before the fix, 12 were wrong, all of one kind: when a team clinched, the story said
+where it stood in the conference by raw record, not by the real seeding (division winners first, then
+tiebreakers). For example, "Division champion: Atlanta" said Atlanta was sixth in the NGC when it was the fourth
+seed. Clinch stories now use the real seed order. A wild card is described as holding a wild card for now (and, when
+its record beats the top seed's, that the top seeds go to division winners), and a team tied with the top seed on
+record is described as behind on tiebreakers. Every other kind had 0 wrong claims. After the fix: 0 wrong. Game
+results are unchanged.
+
 ## Live field: four new checks, and the fixes they called for
 
 The live audit (`tests/suites/live.js`) now checks four more things on every play of four games, plus 24 extra games

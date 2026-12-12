@@ -12,13 +12,16 @@ const SIZES=[[375,667,'iPhone SE'],[390,844,'iPhone 14'],[430,932,'iPhone 14 Pro
 const DIR=path.join(__dirname,'../baseline/screens');
 async function screens(P){
   /* each entry: name, how to get there */
-  const tab=v=>async()=>{P.w.eval('UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false');const t=P.buttons().find(b=>b.dataset.act==='tab'&&b.dataset.v===v);if(t)await P.press(t,3000);};
+  const tab=v=>async()=>{await closeBoard(P);P.w.eval('UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false');const t=P.buttons().find(b=>b.dataset.act==='tab'&&b.dataset.v===v);if(t)await P.press(t,3000);};
   const first=a=>async()=>{const b=P.find(a);if(b)await P.press(b,3000);};
   return [['home',tab('home')],['home-games',async()=>{await tab('home')();const b=P.buttons().find(x=>x.dataset.act==='homeTab'&&x.dataset.v==='games');if(b)await P.press(b);}],
     ['team',tab('team')],['market',tab('market')],['league',tab('league')],['history',tab('history')],
     ['player-card',async()=>{await tab('team')();await first('player')();}],['team-page',async()=>{await tab('league')();await first('team')();}],
     ['story',async()=>{await tab('home')();await first('story')();}],['box-score',async()=>{await tab('league')();await first('game')();}]];
 }
+/* the league scoreboard that opens after a week is played covers the page: close it, so a snapshot shows its own screen
+   (whether it was still open used to depend on timing) */
+async function closeBoard(P){if(P.w.eval("(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;})()"))await sleep(450);}
 function digest(s){return crypto.createHash('sha1').update(JSON.stringify(s)).digest('hex').slice(0,12);}
 function diff(a,b){const out=[];const A=new Map(a.elements.map(e=>[e.path,e])),B=new Map(b.elements.map(e=>[e.path,e]));
   for(const [p,e] of A){const f=B.get(p);if(!f){out.push('gone: '+p);continue;}if(e.text!==f.text)out.push(`text: ${p}: "${e.text}" -> "${f.text}"`);
@@ -34,7 +37,8 @@ async function run(ctx){
       await sleep(1500);const env={width:w,height:h};
       const title=snapshot(P.d,env);const list=[['title',null]];
       await newLeague(P);const wc=P.find('welcomeClose');if(wc)await P.press(wc);
-      for(let i=0;i<2;i++){const b=P.find('play');if(b)await P.press(b,15000);}
+      for(let i=0;i<2;i++){await closeBoard(P);const b=P.find('play');if(b)await P.press(b,15000);}
+      await closeBoard(P);
       const snaps={title};for(const [name,go] of await screens(P)){await go();await sleep(200);snaps[name]=snapshot(P.d,env);}
       for(const name in snaps){const key=`${name}@${w}x${h}`,file=path.join(DIR,key+'.json.gz'),s=snaps[name];
         out.screens[key]={elements:s.elements.length,digest:digest(s)};

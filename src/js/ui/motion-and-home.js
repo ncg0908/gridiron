@@ -503,6 +503,22 @@ function bcSwap(el,html,k){const calm=window.matchMedia&&matchMedia('(prefers-re
   if(el.__t)return;   /* already leaving: the newest cards go in when it finishes */
   el.classList.remove('bc-in');el.classList.add('bc-out');
   el.__t=setTimeout(()=>{el.__t=null;const h=el.__pend;el.__pend=null;el.classList.remove('bc-out');el.innerHTML=h;el.__html=h;void el.offsetWidth;el.classList.add('bc-in');bcSettle(el);},190);}
+/* THE BEACH FILLS THE QUIET SCREEN AND KEEPS THAT SIZE ALL YEAR. Its height is worked out once for each screen size: what is left
+   under the header when only the quiet card and the Wait button sit below it (measured on a hidden copy, so it is the same whatever
+   card is showing now). A call or an offer is taller, so on smaller phones it scrolls a little; the picture never shrinks for it. The
+   style sheet's own height stays as the fallback where nothing can be measured. */
+function bcSize(){const w=document.querySelector('#main .bc'),sc=w&&w.querySelector('.bc-scene'),hd=w&&w.querySelector('.bc-hd');if(!sc||!hd||!hd.offsetHeight)return;
+  const vh=Math.round(innerHeight),vw=Math.round(innerWidth),[fw,fh]=(sc.dataset.fit||'0x0').split('x').map(Number);
+  /* Safari's toolbar coming and going changes the height a little: only a real change (turning the phone) sizes it again */
+  if(fw===vw&&Math.abs(fh-vh)<100)return;const key=vw+'x'+vh;
+  const cs=getComputedStyle(w),gap=parseFloat(cs.rowGap||cs.gap)||0,pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  const q=document.createElement('div');q.className='bc-body';q.setAttribute('aria-hidden','true');q.style.cssText='position:absolute;width:'+sc.offsetWidth+'px;visibility:hidden;pointer-events:none';
+  q.innerHTML='<div class="card bc-card"><p class="bc-quiet">No more calls this offseason.</p></div><div class="btns bc-wait"><button class="btn primary">Wait for next year</button></div>';
+  w.appendChild(q);const qh=q.offsetHeight;q.remove();
+  const bcn=(Math.min(vw-16,640)-32)*236/360,min=vh<=700?96:vh<=760?120:150;
+  const h=Math.round(Math.max(min,Math.min(bcn,vh-16-pad-2*gap-hd.offsetHeight-qh)));
+  sc.style.height=h+'px';sc.dataset.fit=key;
+  if(!bcSize.on){bcSize.on=1;const re=()=>bcSize();addEventListener('resize',re);addEventListener('orientationchange',()=>setTimeout(re,250));}}
 function bcSettle(el){clearTimeout(el.__s);el.__s=setTimeout(()=>el.classList.remove('bc-in'),800);}   /* once they have arrived, a later redraw does not replay the entrance */
 /* the terms a team on the phone is offering, in a few words */
 function awTerms(tid){const A=G.away,g=userGM(),tm=(A&&A.terms&&A.terms[tid])||jobTerms(A&&A.rz!=null?A.rz:gmResume(g||{yrs:[],ovr:70,age:40}),tid,'open',seeded(tid*53+G.year));if(A){(A.terms=A.terms||{})[tid]=tm;}
@@ -559,6 +575,7 @@ function renderAway(){
     <div class="bc-scene" data-g="${g.id}" data-r="${ringing?1:0}">${beachSVG(g,ringing)}</div>
     <div class="bc-body bc-in" data-k="${bKey}">${bodyH}</div></div>`;
   {const nb=document.querySelector('#main .bc-body');if(nb&&!nb.__html){nb.__html=bodyH;bcSettle(nb);}}
+  try{bcSize();}catch(e){softErr('bcSize',e);}
   {const w=document.querySelector('#main .bc');if(w)w.classList.toggle('bc-many',!sim&&A.stage==='beach'&&(A.offers||[]).filter(id=>A.hold.includes(id)).length>=2);}
   renderSheet();
   {const w=document.getElementById('welc');if(w)w.remove();}

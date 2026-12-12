@@ -537,7 +537,7 @@ function gameSheet(s){
     if(g.fv!=null&&!g.asg){const hv=g.fv;body+=`<button class="gx-fvb" data-act="book" data-v="${g.id}"><div class="gx-fvh"><span class="apk-ttl"><span class="gx-sec">Fan vote</span>${FV_SPON}</span><b class="gx-fvgo">Bets settled ›</b></div><div class="gx-fv"><span>${A.abbr} ${100-hv}%</span><div><i style="width:${100-hv}%;background:${A.color}"></i><i style="width:${hv}%;background:${H.color}"></i></div><span>${hv}% ${H.abbr}</span></div></button>`;}
   }
   else if(gt==='team'){const tt=g.tt;if(!tt)body='<div class="empty">Team stats are not available for this game.</div>';else{
-    body=teamStatsHTML(A,H,tt);}}
+    body=teamStatsHTML(A,H,tt,null,sideCols(g));}}
   else if(g.box){const pm=new Map(G.players.map(p=>[p.id,p]));
     const list=g.box.filter(x=>x[1]===s.team).map(([id,,o])=>({p:pm.get(id),o})).filter(x=>x.p);
     body=`<div class="seg tseg">${[A,H].map((t,i)=>`<button class="${s.team===i?'on':''}" data-act="boxTeam" data-v="${i}" style="--tc:${t.color}">${badge(t,'xs')} ${cn(t)}</button>`).join('')}</div>${statTables(list)}`;}

@@ -1,6 +1,7 @@
 /* Real browser (Chromium through Playwright). Two checks the page-model suites can't make:
-   1. Pixel screenshots of every main screen at three iPhone sizes, compared with saved pictures in
-      tests/baseline/pixels. A screen fails when more than 0.1% of its pixels differ noticeably.
+   1. Pixel screenshots (what the screen shows) of every main screen at three iPhone sizes, compared with saved pictures in
+      tests/baseline/pixels. A screen fails when more than 0.1% of its pixels differ noticeably. Also: every draft grade
+      badge keeps its grade colour, and the beach (out of a job) fills the quiet screen and keeps its size when a call comes.
    2. Live-game speed with the CPU slowed down 4 times (Chrome's own throttling, roughly an older iPhone):
       how long each play takes to prepare, and the frame rate of the field in clear weather, rain and snow.
    Needs Playwright and its Chromium. Where there is none (the machine this suite was written on has no
@@ -55,21 +56,26 @@ async function newLeague(page){
   await click(page,'[data-act=welcomeClose]',600);
   const ph=await page.evaluate(()=>G.phase);if(ph!=='regular')throw new Error('new league did not reach the regular season: '+ph);
 }
-const reset=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;});
+/* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
+const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;try{render();}catch(e){}});await page.waitForTimeout(300);};
+/* opens the first matching item even when it sits off screen or in a hidden list, the way the page-model tests do */
+async function domClick(page,sel,wait=900){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true;},sel);if(!ok)throw new Error('nothing to open: '+sel);await page.waitForTimeout(wait);}
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
   ['home-games',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');}],
   ['team',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');}],
   ['market',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=market]');}],
   ['league',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');}],
   ['history',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=history]');}],
-  ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await click(p,'[data-act=player]');}],
-  ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=team]');}],
-  ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=story]');}],
-  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=game]');}]];
+  ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'[data-act=player]');}],
+  ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await domClick(p,'#main [data-act=team]');}],
+  ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=news]');await domClick(p,'[data-act=story]');}],
+  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
 
 async function shot(page){
   await page.waitForTimeout(400);
-  return page.screenshot({fullPage:true,animations:'disabled',caret:'hide'});
+  /* what the phone screen shows (a full-page picture came out about 3,700 px tall, mostly empty) */
+  return page.screenshot({fullPage:false,animations:'disabled',caret:'hide'});
 }
 
 /* live game with the CPU slowed 4 times: prep time of each play (fvCast, the build itself: fvScript also answers from its cache) and the
@@ -118,11 +124,39 @@ async function run(ctx){
         await page.goto('file://'+ctx.file);await page.waitForTimeout(1500);
         const snaps={title:await shot(page)};
         await newLeague(page);
-        for(let i=0;i<2;i++){await click(page,'[data-act=play]',500);await settle(page);}
-        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);snaps[name]=await shot(page);}
+        const wk0=await page.evaluate(()=>G.week);
+        for(let i=0;i<2;i++){await closeBoard(page);await click(page,'[data-act=play]',500);await settle(page);}
+        await closeBoard(page);const wk1=await page.evaluate(()=>G.week);
+        if(wk1-wk0!==2)problems.push(`${label}: playing two weeks moved the season ${wk1-wk0} weeks`);
+        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);
+          /* a picture is only worth comparing if it shows its own screen: nothing may cover it */
+          const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
+          if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
+          snaps[name]=await shot(page);}
+        /* every draft grade badge, in each place the badges are shown, must wear its grade colour (a plain rule that comes
+           later once painted them all grey, and no screen above shows them) */
+        await reset(page);await page.evaluate(()=>{const gc=axGradeC;
+          document.getElementById('main').innerHTML='<div class="wrap" id="grades-fixture">'+['','ax-ggrid','fx-pk','ax-bigg','ax-frdv'].map(pl=>`<div class="${pl}" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${['A+','A','A-','B+','B','B-','C+','C','D'].map(g=>`<span class="ar-g ${gc(g)}">${g}</span>`).join('')}</div>`).join('')+'</div>';});
+        await page.waitForTimeout(300);snaps['grades']=await shot(page);
+        const grey=await page.evaluate(()=>[...document.querySelectorAll('#grades-fixture .ar-g')].filter(e=>{const n=(e.className.match(/qb(\d)/)||[])[1];const pr=document.createElement('i');pr.style.background=`var(--q${n})`;document.body.appendChild(pr);const want=getComputedStyle(pr).backgroundColor;pr.remove();return getComputedStyle(e).backgroundColor!==want;}).map(e=>`${e.textContent} in "${e.parentElement.className||'a plain list'}"`));
+        if(grey.length)problems.push(`${label}: ${grey.length} draft grade badges lost their grade colour (${grey.slice(0,4).join(', ')})`);
+        /* the beach (out of a job): the picture fills the quiet screen with nothing to scroll, and keeps its size when a call comes in */
+        const geo=()=>page.evaluate(()=>{const sc=document.querySelector('#main .bc-scene'),r=sc&&sc.getBoundingClientRect();return {h:r?Math.round(r.height):0,bcn:Math.round((Math.min(innerWidth-16,640)-32)*236/360),vh:innerHeight,doc:document.documentElement.scrollHeight};});
+        await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];G.away={y0:G.year-1,from:null,stage:'beach',calls:[],i:0,offers:[],hold:[],vac:{}};G.user=-1;render();});
+        await page.waitForTimeout(1200);const bq=await geo();snaps['beach']=await shot(page);
+        await page.evaluate(()=>{G.away.stage='call';G.away.calls=[{k:'team',tid:G.teams[0].id}];G.away.cur=G.away.calls[0];render();});
+        await page.waitForTimeout(1200);const bk=await geo();snaps['beach-call']=await shot(page);
+        out.beach=out.beach||{};out.beach[label]={quiet:bq,call:bk};
+        if(!bq.h)problems.push(`${label}: the beach did not show`);
+        else{if(bq.doc>bq.vh+2)problems.push(`${label}: the quiet beach screen scrolls (${bq.doc} px tall on a ${bq.vh} px screen)`);
+          if(bq.h<Math.min(bq.bcn,Math.round(bq.vh*.25)))problems.push(`${label}: the beach is only ${bq.h} px tall (the picture is ${bq.bcn} px, the screen ${bq.vh} px)`);
+          if(Math.abs(bk.h-bq.h)>1)problems.push(`${label}: the beach changed size when a call came in (${bq.h} -> ${bk.h} px)`);}
+        /* no two screens may come out as the same picture (once, every picture showed the week's scoreboard) */
+        {const names=Object.keys(snaps);for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)if(Buffer.compare(snaps[names[i]],snaps[names[j]])===0)problems.push(`${label}: the ${names[i]} and ${names[j]} pictures are identical`);}
         for(const name in snaps){const key=`${name}@${w}x${h}`,f=path.join(DIR,key+'.png');
           if(update){fs.mkdirSync(DIR,{recursive:true});fs.writeFileSync(f,snaps[name]);out.screens[key]={saved:true};}
-          else if(!fs.existsSync(f))problems.push(key+': no saved picture to compare with');
+          /* a screen added since the pictures were saved: its first picture is saved (the workflow commits new pictures, never changed ones) */
+          else if(!fs.existsSync(f)){fs.mkdirSync(DIR,{recursive:true});fs.writeFileSync(f,snaps[name]);out.screens[key]={saved:true,new:true};}
           else{const d=comparePng(fs.readFileSync(f),snaps[name]);out.screens[key]=d;
             if(d.sizeChanged||d.share>PIX_TOL){problems.push(`${key}: ${d.sizeChanged?'page size changed '+d.sizeChanged:(100*d.share).toFixed(2)+'% of pixels differ (rows '+d.rows+')'}`);
               fs.mkdirSync(path.join(__dirname,'../results/pixels'),{recursive:true});fs.writeFileSync(path.join(__dirname,'../results/pixels',key+'.png'),snaps[name]);}}}
@@ -143,9 +177,9 @@ async function run(ctx){
     if(!base&&out.speed.length===3&&out.speed.every(s=>s.frames)){fs.mkdirSync(path.dirname(SPEED_FILE),{recursive:true});fs.writeFileSync(SPEED_FILE,JSON.stringify(Object.fromEntries(out.speed.map(s=>[s.weather,{fpsMedian:s.fpsMedian,prepMedianMs:s.prepMedianMs,prepP95Ms:s.prepP95Ms,slowFrameMs:s.slowFrameMs}])),null,1)+'\n');out.speedSaved=true;}
     out.speedBase=base;
   }finally{await browser.close();}
-  const n=Object.keys(out.screens).length,sp=out.speed.map(s=>`${s.weather} ${s.fpsMedian} fps, prep ${s.prepMedianMs} ms`).join('; ');
+  const n=Object.keys(out.screens).length,nn=Object.values(out.screens).filter(x=>x.new).length,bch=Object.entries(out.beach||{}).map(([k,v])=>`${k.replace('iPhone ','')} ${v.quiet.h}`).join(', '),sp=out.speed.map(s=>`${s.weather} ${s.fpsMedian} fps, prep ${s.prepMedianMs} ms`).join('; ');
   out.mode=update?'saved new pictures':'compared with saved pictures';
-  return {pass:!problems.length,summary:`Chromium: ${n} screenshots (${SIZES.length} iPhone sizes), ${out.mode}${problems.length?', '+problems.length+' problems':''}; CPU slowed 4x: ${sp}`,problems,details:out};
+  return {pass:!problems.length,summary:`Chromium: ${n} screenshots (${SIZES.length} iPhone sizes), ${out.mode}${nn?` (${nn} new screens saved)`:''}${bch?`; beach ${bch} px`:''}${problems.length?', '+problems.length+' problems':''}; CPU slowed 4x: ${sp}`,problems,details:out};
 }
 module.exports={name:'browser',title:'Real browser: pixels and speed (Chromium)',run,readPng,comparePng};
 if(require.main===module)run({file:process.argv[2]||path.join(__dirname,'../../index.html'),updateScreens:!!process.env.UPDATE}).then(r=>{console.log(JSON.stringify(r,null,1).slice(0,6000));process.exit(0);});

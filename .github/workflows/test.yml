@@ -1,7 +1,7 @@
 # Runs the full test suite (npm test) on every pull request, including the real-browser suite (Chromium).
 # The suites are split into four groups that run side by side, so the whole run takes about as long as the slowest group.
-# The first time the browser suite runs there are no saved pictures to compare with: it saves them and this
-# workflow commits them to the pull request's branch, so every later pull request is compared against them.
+# When a screen has no saved picture yet (the first run, or a screen newly added to the browser suite) the suite saves
+# one and this workflow commits it to the pull request's branch, so every later pull request is compared against it.
 name: Tests
 on:
   pull_request:
@@ -31,8 +31,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           if [ "${{ matrix.shard }}" = 3 ]; then npx playwright install --with-deps chromium; fi
-      - name: Remember whether there are saved browser pictures
-        run: echo "HAD_PIXELS=$(ls tests/baseline/pixels/*.png 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
       - name: npm test
         env:
           CI: "true"
@@ -45,13 +43,17 @@ jobs:
           grep -E '^(PASS|FAIL|SKIP)  |^        - ' test-output.txt | while IFS= read -r line; do
             case "$line" in FAIL*) echo "::error title=Test::$line";; "        - "*) echo "::error title=Problem::${line#        - }";; *) echo "::notice title=Test::$line";; esac
           done || true
-      - name: Save first browser pictures
-        if: always() && matrix.shard == 3 && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
+      - name: Save pictures of new screens
+        if: always() && matrix.shard == 3 && github.event_name == 'pull_request'
         run: |
+          # only pictures that did not exist before (a screen added to the suite, or the very first run); a picture that
+          # changed is never saved here: that is a failure to look at, and a new picture is only made on purpose
+          NEW=$(git ls-files --others --exclude-standard tests/baseline/pixels tests/baseline/browser-speed.json)
+          [ -n "$NEW" ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/baseline/pixels tests/baseline/browser-speed.json || true
-          git commit -m "Save the first real-browser pictures and speed numbers (made by the Tests workflow)" || exit 0
+          git add $NEW
+          git commit -m "Save the real-browser pictures of new screens (made by the Tests workflow)" || exit 0
           git push
       - name: Keep the pictures that differ
         if: failure() && matrix.shard == 3
