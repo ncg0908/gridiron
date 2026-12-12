@@ -7278,9 +7278,11 @@ function lockStories(add,quick){
         ['road',tp.missing.length?`They got there without ${posW(tp.missing[0].pos)} ${fname(tp.missing[0])}, who remains ${tp.missing[0].inj&&tp.missing[0].inj.wks>0?`sidelined with ${an(tp.missing[0].inj.t)}`:'out on suspension'}.`:''],
         ['road',pre(t)>=14?`Nobody saw this coming in September: ${C} started the year ${ordW(pre(t))} in the power rankings.`:pre(t)<=4?`The preseason projections had ${C} near the top, and ${C} ${vb(t,'has','have')} played like it.`:''],
         ['road',gm?(tenure(t)<=1?`In his first season, general manager ${gmName(gm)} has a playoff team.`:`General manager ${gmName(gm)} is in his ${ordW(tenure(t))} season in charge.`):''],
-        ['next',left?(()=>{const cf=G.teams.filter(q=>q.conf===t.conf).sort((a,b)=>pct(b)-pct(a)||b.w-a.w),i=cf.indexOf(t),gb=(a,b)=>((a.w-b.w)+(b.l-a.l))/2,gs=v=>v===.5?'half a game':`${v%1?v:nWord(v)} game${v===1?'':'s'}`;
+        ['next',left?(()=>{const cf=seedOrder(t.conf),i=cf.indexOf(t),gb=(a,b)=>((a.w-b.w)+(b.l-a.l))/2,gs=v=>v===.5?'half a game':`${v%1?v:nWord(v)} game${v===1?'':'s'}`;
           if(i===0){const n2=cf[1],d=gb(t,n2);return d>0?`${C} ${vb(t,'holds','hold')} the ${possN(CONF_S[t.conf])} top seed, ${gs(d)} clear of ${cn(n2)}. The bye is ${d>=2?'close to locked up':'still up for grabs'}.`:`${C} and ${cn(n2)} are level at the top of the ${CONF_S[t.conf]}, with the bye on the line.`;}
-          const d=gb(cf[0],t);return `What is left is seeding: ${C} ${vb(t,'is','are')} ${ordW(i+1)} in the ${CONF_S[t.conf]}, ${d>0?`${gs(d)} behind ${cn(cf[0])} for the top seed and the bye`:`tied with ${cn(cf[0])} on record`}.`;})():'']],
+          const d=gb(cf[0],t),at=`What is left is seeding: ${C} ${vb(t,'is','are')} ${ordW(i+1)} in the ${CONF_S[t.conf]}`;
+          if(i>=4)return d<0?`${at}, holding a wild card for now. ${C} ${vb(t,'has','have')} a better record than ${cn(cf[0])}, but the top seeds go to division winners.`:`${at}, holding a wild card for now.`;
+          return `${at}, ${d>0?`${gs(d)} behind ${cn(cf[0])} for the top seed and the bye`:`level with ${cn(cf[0])} on record but behind on tiebreakers for the top seed`}.`;})():'']],
       quotes,facts:[['Record',recStr(t)],['Games left',left],['Preseason rank',ordn(pre(t))]]});};
   const elimS=t=>{const C=cn(t),lh=wxLastSeason(t),gm=gmOf(t.id),tp=wxTeamPulse(t),star=tp.core.find(p=>!out(p))||tp.core[0];
     const draftSlot=G.teams.filter(q=>pct(q)<pct(t)||(pct(q)===pct(t)&&(q.pf-q.pa)<(t.pf-t.pa))).length+1;
