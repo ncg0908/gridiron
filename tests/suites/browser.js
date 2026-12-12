@@ -14,6 +14,9 @@
 const path=require('path'),fs=require('fs'),zlib=require('zlib');
 const SIZES=[[375,667,'iPhone SE'],[390,844,'iPhone 14'],[430,932,'iPhone 14 Pro Max']];
 const DIR=path.join(__dirname,'../baseline/pixels');
+/* the quick tier takes pictures at the 390-wide size: these core screens, any screen named with --screens, and any screen that has no
+   saved picture yet at any size (so a screen a change adds always gets checked and saved); no speed test. The full suite takes every screen at every size. */
+const CORE=['home','team','player-card','league','box-score'];
 const PIX_TOL=0.001;            /* share of pixels that may differ */
 const CH_TOL=40;                /* a pixel differs when any colour channel moves by more than this (0-255) */
 const FPS_MIN=30,PREP_MAX=1500; /* with the CPU slowed 4 times, in clear weather: median frame rate at least 30, median prep under 1.5 s */
@@ -129,7 +132,10 @@ async function run(ctx){
   const update=!!ctx.updateScreens||!fs.existsSync(DIR)||!fs.readdirSync(DIR).some(f=>f.endsWith('.png'));
   const problems=[],out={screens:{},speed:[]};
   try{
-    for(const [w,h,label] of SIZES){
+    const Q=!!ctx.quick,extra=(ctx.screens||'').split(',').filter(Boolean),pic=(n,w,h)=>path.join(DIR,`${n}@${w}x${h}.png`);
+    /* quick: the 390-wide phone, plus any other size where a screen has no saved picture yet (only those screens are taken there) */
+    const sizes=Q?SIZES.filter(([w,h])=>w===390||SCREENS.some(([n])=>!fs.existsSync(pic(n,w,h)))):SIZES;
+    for(const [w,h,label] of sizes){
       const c=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true});
       const page=await c.newPage();const errs=[];page.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
       await page.addInitScript(SEED_SCRIPT(61));
@@ -141,7 +147,8 @@ async function run(ctx){
         for(let i=0;i<2;i++){await closeBoard(page);await click(page,'[data-act=play]',500);await settle(page);}
         await closeBoard(page);const wk1=await page.evaluate(()=>G.week);
         if(wk1-wk0!==2)problems.push(`${label}: playing two weeks moved the season ${wk1-wk0} weeks`);
-        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);
+        for(const [name,go] of SCREENS){if(Q&&fs.existsSync(pic(name,w,h))&&(w!==390||!CORE.includes(name)&&!extra.includes(name)))continue;
+          await go(page);await settle(page,4000);
           /* a picture is only worth comparing if it shows its own screen: nothing may cover it */
           const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
           if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
@@ -178,7 +185,7 @@ async function run(ctx){
       await c.close();
     }
     const base=!ctx.updateScreens&&fs.existsSync(SPEED_FILE)?JSON.parse(fs.readFileSync(SPEED_FILE,'utf8')):null;
-    for(const wx of [null,['rain',52],['snow',28]]){
+    for(const wx of ctx.quick?[]:[null,['rain',52],['snow',28]]){
       try{const s=await liveSpeed(browser,ctx.file,wx);out.speed.push(s);const b=base&&base[s.weather];
         if(!s.live||!s.frames)problems.push(`live ${s.weather}: the live game did not animate`);
         else{if(s.weather==='clear'&&s.fpsMedian<FPS_MIN)problems.push(`live clear: ${s.fpsMedian} frames a second with the CPU slowed 4x (needs ${FPS_MIN})`);
@@ -187,12 +194,12 @@ async function run(ctx){
           if(b&&b.prepMedianMs!=null&&s.prepMedianMs>b.prepMedianMs*PREP_GROW+PREP_SLACK)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare, up from ${b.prepMedianMs} on the first run`);}
       }catch(e){problems.push(`live ${wx?wx[0]:'clear'} crashed: `+String(e.message||e).split('\n')[0]);}
     }
-    if(!base&&out.speed.length===3&&out.speed.every(s=>s.frames)){fs.mkdirSync(path.dirname(SPEED_FILE),{recursive:true});fs.writeFileSync(SPEED_FILE,JSON.stringify(Object.fromEntries(out.speed.map(s=>[s.weather,{fpsMedian:s.fpsMedian,prepMedianMs:s.prepMedianMs,prepP95Ms:s.prepP95Ms,slowFrameMs:s.slowFrameMs}])),null,1)+'\n');out.speedSaved=true;}
+    if(!ctx.quick&&!base&&out.speed.length===3&&out.speed.every(s=>s.frames)){fs.mkdirSync(path.dirname(SPEED_FILE),{recursive:true});fs.writeFileSync(SPEED_FILE,JSON.stringify(Object.fromEntries(out.speed.map(s=>[s.weather,{fpsMedian:s.fpsMedian,prepMedianMs:s.prepMedianMs,prepP95Ms:s.prepP95Ms,slowFrameMs:s.slowFrameMs}])),null,1)+'\n');out.speedSaved=true;}
     out.speedBase=base;
   }finally{await browser.close();}
   const n=Object.keys(out.screens).length,nn=Object.values(out.screens).filter(x=>x.new).length,bch=Object.entries(out.beach||{}).map(([k,v])=>`${k.replace('iPhone ','')} ${v.quiet.h}`).join(', '),sp=out.speed.map(s=>`${s.weather} ${s.fpsMedian} fps, prep ${s.prepMedianMs} ms`).join('; ');
   out.mode=update?'saved new pictures':'compared with saved pictures';
-  return {pass:!problems.length,summary:`Chromium: ${n} screenshots (${SIZES.length} iPhone sizes), ${out.mode}${nn?` (${nn} new screens saved)`:''}${bch?`; beach ${bch} px`:''}${problems.length?', '+problems.length+' problems':''}; CPU slowed 4x: ${sp}`,problems,details:out};
+  return {pass:!problems.length,summary:`Chromium: ${n} screenshots (${ctx.quick?'quick: 1 iPhone size':SIZES.length+' iPhone sizes'}), ${out.mode}${nn?` (${nn} new screens saved)`:''}${bch?`; beach ${bch} px`:''}${problems.length?', '+problems.length+' problems':''}; CPU slowed 4x: ${sp}`,problems,details:out};
 }
 module.exports={name:'browser',title:'Real browser: pixels and speed (Chromium)',run,readPng,comparePng};
 if(require.main===module)run({file:process.argv[2]||path.join(__dirname,'../../index.html'),updateScreens:!!process.env.UPDATE}).then(r=>{console.log(JSON.stringify(r,null,1).slice(0,6000));process.exit(0);});

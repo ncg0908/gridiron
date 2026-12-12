@@ -1,18 +1,78 @@
-# Runs the full test suite (npm test) on every pull request, including the real-browser suite (Chromium).
-# The suites are split into four groups that run side by side, so the whole run takes about as long as the slowest group.
-# When a screen has no saved picture yet (the first run, or a screen newly added to the browser suite) the suite saves
-# one and this workflow commits it to the pull request's branch, so every later pull request is compared against it.
+# Two tiers.
+# Quick tier, on every pull request: everything that can break a save or a game result (load, same results from the same seed,
+# box score totals, save and old-save loading, the story fact checks, one season of autoplay) and real-browser pictures of a
+# small core set of screens, plus any screen that has no saved picture yet. Two groups side by side. Branch protection on main
+# requires both quick groups to pass before a pull request can merge.
+# Full suite (npm test), every night, on every push to main (so every build that can be delivered has a full run) and on demand:
+# all twelve suites in four groups side by side, every screen at three iPhone sizes, the speed test.
+# When a screen has no saved picture yet the browser suite saves one and, on a pull request, this workflow commits it to the
+# pull request's branch, so every later run is compared against it.
 name: Tests
 on:
   pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 7 * * *'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: tests-${{ github.event.pull_request.number || github.ref }}
+  group: tests-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
+  quick:
+    if: github.event_name == 'pull_request'
+    name: quick tests (group ${{ matrix.shard }} of 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test tools
+        run: |
+          npm install --no-audit --no-fund
+          if [ "${{ matrix.shard }}" = 1 ]; then npx playwright install --with-deps chromium; fi
+      - name: quick tests
+        env:
+          CI: "true"
+        run: |
+          set -o pipefail
+          npm test -- --quick --shard ${{ matrix.shard }}/2 --jobs 3 2>&1 | tee test-output.txt
+      - name: Show the results
+        if: always()
+        run: |
+          grep -E '^(PASS|FAIL|SKIP)  |^        - ' test-output.txt | while IFS= read -r line; do
+            case "$line" in FAIL*) echo "::error title=Test::$line";; "        - "*) echo "::error title=Problem::${line#        - }";; *) echo "::notice title=Test::$line";; esac
+          done || true
+      - name: Save pictures of new screens
+        if: always() && matrix.shard == 1
+        run: |
+          # only pictures that did not exist before (a screen newly added to the suite); a changed picture is a failure to look at
+          NEW=$(git ls-files --others --exclude-standard tests/baseline/pixels)
+          [ -n "$NEW" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $NEW
+          git commit -m "Save the real-browser pictures of new screens (made by the Tests workflow)" || exit 0
+          git push
+      - name: Keep the pictures that differ
+        if: failure() && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: differing-pictures-quick
+          path: tests/results/pixels
+          if-no-files-found: ignore
   test:
+    if: github.event_name != 'pull_request'
     name: npm test (group ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -23,7 +83,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,7 +104,7 @@ jobs:
             case "$line" in FAIL*) echo "::error title=Test::$line";; "        - "*) echo "::error title=Problem::${line#        - }";; *) echo "::notice title=Test::$line";; esac
           done || true
       - name: Save pictures of new screens
-        if: always() && matrix.shard == 3 && github.event_name == 'pull_request'
+        if: always() && matrix.shard == 3 && github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
         run: |
           # only pictures that did not exist before (a screen added to the suite, or the very first run); a picture that
           # changed is never saved here: that is a failure to look at, and a new picture is only made on purpose

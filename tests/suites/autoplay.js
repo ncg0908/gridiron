@@ -82,7 +82,7 @@ async function run(ctx){
     out.saveBytes=storage?Math.max(0,...Object.values(storage).map(v=>v.length)):0;
   }catch(e){out.problems.push('crashed: '+String(e.stack||e).split('\n').slice(0,3).join(' | '));if(P){out.errors.push(...P.errs);P.close();}}
   out.seconds=Math.round((Date.now()-t0)/1000);
-  return {pass:!out.problems.length&&!out.errors.length,summary:`${out.seasons} seasons through the menus, ${out.steps} taps, ${out.reloads} save reopens, ${out.errors.length} page errors, ${out.seconds}s`,problems:out.problems,details:out};
+  return {pass:!out.problems.length&&!out.errors.length,summary:`${out.seasons} season${out.seasons===1?"":"s"} through the menus, ${out.steps} taps, ${out.reloads} save reopens, ${out.errors.length} page errors, ${out.seconds}s`,problems:out.problems,details:out};
 }
 module.exports={name:'autoplay',title:'Multi-season autoplay through the real menus',run,fixRoster};
 if(require.main===module)run({file:process.argv[2]||require('path').join(__dirname,'../../index.html'),seasons:+(process.env.SEASONS||10),log:console.log,storage:process.env.FROM_SAVE?JSON.parse(require('fs').readFileSync(process.env.FROM_SAVE,'utf8')):null}).then(r=>{console.log(JSON.stringify(r,null,1).slice(0,3000));process.exit(r.pass?0:1);});
