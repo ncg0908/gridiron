@@ -127,7 +127,7 @@ function act(a,v,k,el){
   const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'&&a!=='skRespec'){UI.cfm=null;clearTimeout(cfmTimer);}
   switch(a){
     case 'slotSel':slSelect(id);return;
-    case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);}catch(e){softErr('hireUserGM',e);}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
+    case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);careerMigrate();}catch(e){softErr('hireUserGM',e);}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
     case 'startGo':if(G.user!=null){UI.confirmFresh=true;break;}UI.startGo=true;break;
     case 'freshNo':UI.confirmFresh=false;break;
     case 'freshYes':{UI.confirmFresh=false;zGen++;SAVE_Z=false;zDirty=false;try{localStorage.removeItem(KEY);}catch(e){/* harmless: storage blocked (private browsing): there is no save to remove */}clearTimers();Object.assign(UI,{trade:{tid:null,mine:[],theirs:[],mineP:[],theirsP:[]},offCache:{},offMemo:[],sheet:null,sheetStack:[],tab:'home',live:null,awOpen:false,menu:false,startGo:true,gmDone:false,jobPool:null,jobView:null,slotWin:null,slotSel:null,lotShow:null,coverOpen:false,welcome:false,poAnim:null,poMoment:null,poFresh:false});generateLeague();window.scrollTo(0,0);break;}

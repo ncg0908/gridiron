@@ -81,12 +81,12 @@ const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][da
   ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'[data-act=player]');}],
   ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await domClick(p,'#main [data-act=team]');}],
   ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=news]');await domClick(p,'[data-act=story]');}],
-  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
+  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}],
   ['gm-profile',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');}],
   ['gm-profile-end',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await p.evaluate(()=>{const e=document.getElementById('sheetPanel');if(e)e.scrollTop=e.scrollHeight;});}],
   ['skill-sheet',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await domClick(p,'[data-act=skills]');}],
   ['job-offers',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(600);}],
-  ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}],
+  ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}]];
 
 async function shot(page){
   await page.waitForTimeout(400);

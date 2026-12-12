@@ -1,6 +1,6 @@
 # Test baseline
 
-Recorded 2026-12-11 at commit c7cea67. Run the suite with `npm test`; this file is rewritten by `npm test -- --baseline`.
+Recorded 2026-12-12 at commit 24e4346. Run the suite with `npm test`; this file is rewritten by `npm test -- --baseline`.
 
 | Suite | Result | Summary |
 |---|---|---|

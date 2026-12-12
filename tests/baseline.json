@@ -24,16 +24,16 @@
     "seasons": 2,
     "seeds": {
      "7": {
-      "results": 1722202367,
-      "full": -1902435147
+      "results": 1946651120,
+      "full": -1948261847
      },
      "2024": {
-      "results": 1437458827,
-      "full": 2074634292
+      "results": 396671375,
+      "full": 1974308297
      }
     }
    },
-   "seconds": 81,
+   "seconds": 49,
    "title": "Same seed gives the same league"
   },
   "boxscore": {
@@ -582,6 +582,6 @@
    "title": "Multi-season autoplay through the real menus"
   }
  },
- "date": "2026-12-11T23:42:31.321Z",
- "commit": "c7cea67"
+ "date": "2026-12-12T06:51:02.529Z",
+ "commit": "24e4346"
 }
