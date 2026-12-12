@@ -369,6 +369,8 @@ html:has(.st-splash),html:has(.st-splash) body{overflow:hidden;overscroll-behavi
 @keyframes stPress{0%{transform:scale(1)}18%{transform:scale(.93);box-shadow:0 4px 14px -6px #C1272D}52%{transform:scale(1.05);box-shadow:0 0 0 6px rgba(255,255,255,.18),0 16px 44px -8px #E0393F;filter:brightness(1.18)}100%{transform:scale(1.02);box-shadow:0 0 0 14px rgba(255,255,255,0),0 16px 44px -8px #E0393F;filter:brightness(1.1)}}
 .st-splash.st-leave>:not(.st-go){animation:stLeave .4s ease .12s both}
 @keyframes stLeave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-14px)}}
+/* start screens: the pressed button leaves together with the rest of its screen */
+@keyframes stPressOut{0%{transform:scale(1);opacity:1}20%{transform:scale(.93);opacity:1}45%{transform:scale(1.03);opacity:1;filter:brightness(1.15)}100%{transform:translateY(-14px) scale(.98);opacity:0;filter:brightness(1.1)}}
 .btn.st-go{width:min(330px,86vw);min-height:64px!important;justify-content:center;position:relative;flex:none;margin-top:18px;padding:0 34px;font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#C1272D;color:#FFFFFF;border-color:transparent;box-shadow:0 10px 30px -10px #C1272D;animation:rise .6s .8s both}.btn.st-go.st-cont{justify-content:flex-start}
 .dl-tag{border:0;background:#D7322A;color:#FFFFFF;font:800 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;line-height:1.2}
 .slm-reel.pick{cursor:pointer}.slm-reel.pick:active{transform:scale(.97)}
@@ -384,6 +386,8 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 #main .gmx .gmq-card{position:relative;overflow:hidden;isolation:isolate;padding:16px 16px 18px;border-radius:24px;background-origin:border-box;
   background:radial-gradient(ellipse 75% 70% at 0% 0%,rgba(179,36,46,.5),transparent 70%),radial-gradient(ellipse 75% 70% at 100% 100%,rgba(30,79,163,.55),transparent 70%),linear-gradient(160deg,#1D161C 0%,#121019 55%,#0B0C12 100%);
   box-shadow:0 24px 44px -22px #000,inset 0 1px 0 rgba(255,255,255,.08)}
+/* a gradient behind a 1px border starts over under the right and bottom edge, leaving a sliver of its first color there: paint it from the border's outer edge */
+.lt-p,.slm,.ch-facts,.ch-g,.hx,.lsb-hero,#aw .aw-c,#aw .aw-sr,.awh .aw-sr,.bk-mu,.fx-room,.jp-hero,#main .slx .slx-op{background-origin:border-box}
 #main .gmx .gmq-card::after,#main .gmx .gmq-form::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #main .gmx .gmq-card::after{background:linear-gradient(120deg,#C8343E,#6C2A60 50%,#2E63C8)}
 /* a slow sheen crosses the card, like light on a laminated badge */
@@ -447,6 +451,8 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
   box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 30px -12px #000,inset 0 2px 0 rgba(255,255,255,.3)}
 #main .gmx .btn.st-go.gmx-go:not(.st-press){opacity:1;transform:none;background-color:#C8222C;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.18));animation:slGoPulse 2.6s ease-in-out infinite}
 .gmx.st-leave>:not(.gmx-go){animation:stLeave .4s ease .12s both}
+.st-leave .btn.st-go.st-press{animation:stPressOut .5s cubic-bezier(.3,.7,.3,1) forwards}
+.st-splash.st-leave>.st-go:not(.st-press){animation:stLeave .4s ease .12s both}
 @media (prefers-reduced-motion: reduce){#main .gmx .gmq-sheen,#main .gmx .btn.st-go.gmx-go:not(.st-press){animation:none}}
 /* ---- start: franchise slots ---- */
 
@@ -516,7 +522,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-beam.a{left:-20vw;animation:ltsw 7s ease-in-out infinite alternate}.lt-beam.b{right:-20vw;animation:ltsw 6s ease-in-out -3s infinite alternate-reverse}
 @keyframes ltsw{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 .lt-in{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
-.lt-skip{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:3;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);color:#FFFFFF;font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px)}
+.lt-skip{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:3;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px);border-color:transparent;background:var(--tu,rgba(0,0,0,.35));color:var(--tui,#FFFFFF)}
 .lt-hd{text-align:center;margin:8px 0 14px}
 .lt-hd .lg{width:52px;height:52px;margin:0 auto 6px;filter:drop-shadow(0 4px 14px rgba(255,226,122,.35))}.lt-hd .lg svg{width:100%;height:100%}
 .lt-hd small{display:block;font:800 12px var(--display);letter-spacing:.32em;text-transform:uppercase;color:#FFFFFF;font-size:clamp(10.5px,1.4vh,12px)}
@@ -533,7 +539,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-o .pc{font:800 13px var(--display);text-align:right}
 @keyframes ltrow{from{opacity:0;transform:translateY(6px)}}
 .lt-cap{display:flex;justify-content:space-between;font:800 10.5px var(--display);letter-spacing:.16em;text-transform:uppercase;opacity:.55;padding:8px 10px 4px}
-.lt-skip.go{background:#FFFFFF;color:#10141A;border-color:transparent;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.lt-skip.go{box-shadow:0 4px 16px rgba(0,0,0,.35);background:var(--tu,#FFFFFF);color:var(--tui,#10141A);border-color:transparent}
 
 /* the board: picks land from the bottom of the lottery up */
 
@@ -541,8 +547,9 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-p{display:grid;grid-template-columns:40px 34px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,var(--tc),rgba(0,0,0,.35) 85%);border:1px solid rgba(255,255,255,.12);animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both;position:relative;overflow:hidden}
 .lt-p .k{font:900 22px var(--display);text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}.lt-p .lg svg{width:100%;height:100%}
 .lt-p b{font:800 16px var(--display);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;flex-wrap:wrap;align-items:center;min-width:0;/* the record line sits right under the team name: tight line boxes so the two read as one block, centred in the card */line-height:1.05;row-gap:2px;align-content:center}.lt-p b span{display:block;font:600 11.5px var(--body,inherit);letter-spacing:0;text-transform:none;opacity:.75;flex-basis:100%;font-size:min(11.5px,calc(var(--rh,34px)*.38));line-height:1.15;margin-top:-1px}
-.lt-mv{font:800 11px var(--display);letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.35)}.lt-mv.up{color:#7CF0A0}.lt-mv.dn{color:#FF8A80}
+.lt-mv{font:800 11px var(--display);letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.35)}.lt-mv.up{color:#7CF0A0}.lt-mv.dn{color:#FF8A80;padding:0 2px}   /* (draft night's .dn class also lands on the down arrows: keep their own padding) */
 @keyframes ltin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes ltrev{from{filter:grayscale(1) brightness(.55);transform:scale(.97)}60%{transform:scale(1.015)}}
 .lt-p.small{grid-template-columns:34px 26px 1fr auto}.lt-p.small b span{display:none}
 
 /* the final two */
@@ -565,15 +572,24 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-o .n,.lt-o .pc{font-size:min(13px,calc(var(--rh,34px)*.48))}
 .lt-o .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}
 .lt-o b{font-size:min(14px,calc(var(--rh,34px)*.52))}
-.lt-list{flex:1 1 0;min-height:0;overflow:hidden;gap:calc(var(--rh,34px)*.1)}
+.lt-list{flex:1 1 0;min-height:0;gap:calc(var(--rh,34px)*.1);overflow:visible;clip-path:inset(-4px -14px)}
 .lt-p{flex:none;box-sizing:border-box;height:calc(var(--rh,34px)*1.4);padding:0 12px;gap:10px}
 .lt-p .k{font-size:min(22px,calc(var(--rh,34px)*.78))}.lt-p .lg{width:min(32px,calc(var(--rh,34px)*1.02));height:min(32px,calc(var(--rh,34px)*1.02))}
 .lt-p b{font-size:min(16px,calc(var(--rh,34px)*.54))}
 .lt-p.small{height:var(--rh,34px);padding:0 10px}.lt-p.small .k{font-size:min(17px,calc(var(--rh,34px)*.6))}.lt-p.small .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}.lt-p.small b{font-size:min(14px,calc(var(--rh,34px)*.5))}
-.lt-p.win1{height:calc(var(--rh,34px)*1.7);padding:0 12px}.lt-p.win1 .k{font-size:min(28px,calc(var(--rh,34px)*.95))}.lt-p.win1 .lg{width:min(42px,calc(var(--rh,34px)*1.3));height:min(42px,calc(var(--rh,34px)*1.3))}.lt-p.win1 b{font-size:min(19px,calc(var(--rh,34px)*.62))}
+.lt-p.win1{height:calc(var(--rh,34px)*1.7);padding:0 12px;box-shadow:none;animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both}.lt-p.win1 .k{font-size:min(28px,calc(var(--rh,34px)*.95))}.lt-p.win1 .lg{width:min(42px,calc(var(--rh,34px)*1.3));height:min(42px,calc(var(--rh,34px)*1.3))}.lt-p.win1 b{font-size:min(19px,calc(var(--rh,34px)*.62))}
 .lt-p b .nm,.lt-p b em.via{line-height:1.05}
-.lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));padding:2px 6px}
+.lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));background:none;padding:0 2px}
 @media (max-height:600px){.lt-hd p{display:none}}
+.lt-p.me,.lt-p.win1.me{box-shadow:0 0 0 2px var(--tp),0 0 22px color-mix(in srgb,var(--tp) 45%,transparent)}
+.lt-p.lt-slot,.lt-p.win1.lt-slot{animation:none;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);box-shadow:none}
+.lt-p.lt-slot .k{color:rgba(255,255,255,.28);text-shadow:none}
+.lt-p.rev,.lt-p.win1.rev{animation:ltrev .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.lt-p.rev,.lt-p.win1.rev{animation:none}}
+.lt-o.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tpu) 20%,transparent),transparent)}
+.lt-o.me b{color:var(--tpu)}
+/* Skip, while the draw runs, is plain grey and white (Start and Continue keep your team's color) */
+.lt-skip:not(.go){background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.28)}
 
 .ch{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#FFFFFF;animation:spfade .45s ease-out}
 .ch-bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--tc) 85%,#FFFFFF 15%) 0%,var(--tc) 28%,color-mix(in srgb,var(--tc) 35%,#05070B) 70%,#05070B 100%)}
@@ -695,7 +711,7 @@ to{transform:none}}
 @keyframes down{from{transform:none;opacity:1}
 to{transform:translateY(60%);opacity:0}}
 @keyframes sbgout{to{opacity:0}}
-.bigovr{display:flex;gap:18px;align-items:flex-start;margin-top:-3px;margin-bottom:-9.5px}
+.bigovr{display:flex;gap:18px;margin-top:-3px;margin-bottom:-9.5px;align-items:flex-end}
 .bigovr div{display:flex;flex-direction:column}
 .bigovr b{font-family:var(--display);font-weight:800;font-size:46px;line-height:.9;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;transform:translateX(-50%);animation:toastIn .26s cubic-bezier(.2,.8,.3,1);bottom:calc(73px + env(safe-area-inset-bottom,0px));padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:90;max-width:calc(100% - 32px);text-align:center}
@@ -739,8 +755,8 @@ to{transform:translateY(60%);opacity:0}}
 .fr-card .frow::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--tp)}
 .fr-card .frow .meta b{font-weight:inherit;color:inherit}
 .fr-card .frow .meta{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tt-t{display:flex;align-items:center;gap:2px;color:var(--gold)}
-.tt-t b{font-family:var(--display);font-size:22px}
+.tt-t{display:flex;align-items:center;color:#F4F6F9;gap:7px}
+.tt-t b{font-family:var(--display);font-size:25px;color:#F4F6F9}
 .tt-t svg,.fr-cups svg{width:20px;height:20px;fill:none;stroke:#F4F6F9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* franchise history: a touch of the team's colors on the standard layout */
 .fr-wrap{display:flex;flex-direction:column;gap:inherit}
@@ -770,8 +786,12 @@ to{transform:translateY(60%);opacity:0}}
 .asg-n small{display:block;font-size:12px;color:var(--muted)}.asg-o{font:900 20px var(--display);text-align:right}.asg-r.me{background:var(--accent-soft)!important;border-radius:10px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px;width:calc(100% + 20px);border-top-color:transparent}.asg-r.me+.asg-r{border-top-color:transparent}
 .fr-head{display:flex;gap:14px;align-items:center}
 .fr-cups{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
-.fr-cups span{display:inline-flex;align-items:center;gap:3px;font-family:var(--display);font-weight:800;color:var(--gold);font-size:15px}
+.fr-cups span{display:inline-flex;align-items:center;font-family:var(--display);font-weight:800;color:#F4F6F9;font-size:18px;gap:4px}
 .fr-cups svg{width:16px;height:16px}
+/* the Gridiron Bowl trophy as a small icon (team and player history) */
+svg.gbcup,.tt-t svg.gbcup,.fr-cups svg.gbcup{display:inline-block;width:auto;height:26px;overflow:visible;vertical-align:middle;flex:none;fill:initial;stroke:none}
+svg.gbcup.pcup{height:20px;margin-top:-4px}
+.fr-cups svg.gbcup{height:23px}
 .yby td.gold b{color:var(--gold)}
 .flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .fl .eyebrow{margin-bottom:4px}
@@ -819,6 +839,45 @@ to{transform:translateY(60%);opacity:0}}
 .hofr{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--v)*1%),var(--line) 0)}
 .hofr i{width:35px;height:35px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:14px;line-height:1}
 .hofr i small{font-size:8px}
+/* player card: the team as a real label */
+.ps-tm{display:flex;align-items:center;min-width:0;gap:10px}
+.ps-tm .badge{flex:none;/* player / GM card: a bigger name and team label so the header fills its row */width:42px;height:42px}
+.ps-tm .badge svg{width:100%;height:100%}
+.ps-tm span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ps-tm small{font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9AA4B2);font-size:13px}
+.ps-tm b{font:900 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:24px}
+h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* player / GM profile header */
+.pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.pf-ph{display:block;width:84px;height:84px}
+.pf-ph .fw.xl{display:block}
+.pf-id{min-width:0;container-type:inline-size}
+.pf-top h2.ps-nm{margin-top:7px;font-size:min(38px,calc(170cqw / var(--n,12)))}
+/* the team is a quiet label over the name: small logo, muted city, white team name */
+.pf-top .ps-tm{gap:8px}
+.pf-top .ps-tm .badge{width:30px;height:30px}
+.pf-top .ps-tm small{font-size:10.5px;letter-spacing:.16em}
+.pf-top .ps-tm b{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.pf-ovr{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;align-self:center}
+.pf-ovr b{font-family:var(--display);font-weight:800;font-size:48px;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-ovr .sdl{font-size:16px;top:0}
+.pf-ovr:has(.sdl){padding-right:var(--sdw,18px)}
+/* the sheet stacks blocks with a 14px gap: pull the header rows together */
+.pf-meta{display:flex;align-items:center;gap:10px;margin-top:-6px;container-type:inline-size}
+.pf-vit{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 min(13.5px,calc((100cqw - 74px) * 1.85 / var(--n,30)))/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.pf-vit b{color:var(--ink);font-weight:800}
+.pf-hof{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 2px 2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font:800 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.pf-hof .hofr{width:26px;height:26px}
+.pf-hof .hofr i{width:20px;height:20px;font-size:9.5px}
+.pf-hof .hofr i small{font-size:6px}
+.pf-hof.gold{padding:5px 10px;color:var(--gold)}
+.pf-ct{display:grid;grid-template-columns:repeat(var(--c,3),1fr);margin-top:-4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.pf-ct.c2{--c:2}
+.pf-ct.c3{--c:3}
+.pf-ct>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;text-align:center;min-width:0}
+.pf-ct>div+div{border-left:1px solid var(--line)}
+.pf-ct b{font:800 19px/1.05 var(--display);text-transform:uppercase;white-space:nowrap}
+.pf-ct span{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
 .hofbig svg,.hofstat svg{width:100%;height:100%;display:block}
 
@@ -1657,6 +1716,11 @@ to{clip-path:inset(0 0 0 0)}}
 .bzb-s{background:var(--tb,rgba(255,255,255,.04))}
 .bzb-s.tbd{background:rgba(255,255,255,.04)}
 .bzb-s.l{background:#2A2F36!important;filter:grayscale(1)}
+/* bracket: the bowl logo in the middle */
+.bzb-c.bzb-lg{width:100%;padding:2px 0}
+.bzb-c.bzb-lg .gblogo{width:86%;margin:0 auto;height:auto}
+/* bracket: the bowl winner gets no gold ring or wash */
+.bzb-s.w{box-shadow:none;background:var(--tb)}
 
 /* FA slot reels */
 .reel{display:block;width:34px;height:34px;overflow:hidden;border-radius:8px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line),inset 0 6px 8px -6px rgba(0,0,0,.35),inset 0 -6px 8px -6px rgba(0,0,0,.35)}
@@ -2777,6 +2841,12 @@ button,.row,.btn{touch-action:manipulation}
 .fa-rc2.r1 .rc-g{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 85%,#05080C),color-mix(in srgb,var(--tc) 55%,#05080C));display:grid;grid-template-columns:1fr 1fr}
 
 .fa-rc2.r1 .rc-l{background:rgba(5,8,12,.55)}
+/* playoff recap cover: a scoreboard per game, logos out wide and the two scores meeting in the middle */
+.fa-rc2:not(.r1) .rc-w{justify-content:space-between;padding:0 5% 0 3%}
+.fa-rc2:not(.r1) .rc-l{flex-direction:row;justify-content:space-between;padding:0 3% 0 5%}
+.fa-rc2:not(.r1) .rc-g i{height:88%;max-width:48%}
+.fa-rc2.r2 .rc-g i{height:64%}
+.fa-rc2:not(.r1) .rc-g b{font-size:min(11.5cqh,27px)}
 .po-cv.seen .rc-g,.po-cv.seen .rc-l i svg{animation:none}
 .po-cv.seen .rc-l u{animation:none;transform:rotate(-40deg) scaleX(1)}
 .po-cv.seen .rc-w i{animation:rcpulse 2.6s ease-in-out infinite}
@@ -3684,132 +3754,38 @@ main:has(>.wb){padding-bottom:0}
 .pill.t-game-of-the-week{background:#6D28D9;color:#FFFFFF;box-shadow:none}
 .pill.t-upset{background:#A855F7;color:#FFFFFF;box-shadow:none}
 .pill.t-comeback{background:#D8B4FE;color:#2E1065;box-shadow:none}
-.pill.t-scorigami{background:#F0ABFC!important;color:#4A044E!important;box-shadow:none!important}
+.pill.t-scorigami{background:#F0ABFC;color:#4A044E;box-shadow:none}
 .pill.t-big-day{background:#F59E0B;color:#1F1300;box-shadow:none}
-.pill.t-record{background:#FDE047!important;color:#3A2E00!important;box-shadow:none!important}
-.pill.t-milestone{background:#92400E!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-record{background:#FDE047;color:#3A2E00;box-shadow:none}
+.pill.t-milestone{background:#92400E;color:#FFFFFF;box-shadow:none}
 .pill.t-streak{background:#0EA5E9;color:#FFFFFF;box-shadow:none}
-.pill.t-skid{background:#475569!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-skid{background:#475569;color:#FFFFFF;box-shadow:none}
 .pill.t-injury{background:#DC2626;color:#FFFFFF;box-shadow:none}
 .pill.t-suspension{background:#9F1239;color:#FFFFFF;box-shadow:none}
-.pill.t-hot-seat{background:#EA580C!important;color:#FFFFFF!important;box-shadow:none!important}
-.pill.t-gm-change{background:#DB2777!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-hot-seat{background:#EA580C;color:#FFFFFF;box-shadow:none}
+.pill.t-gm-change{background:#DB2777;color:#FFFFFF;box-shadow:none}
 .pill.t-front-office{background:#F9A8D4;color:#500724;box-shadow:none}
-.pill.t-league{background:#CBD5E1!important;color:#1E293B!important;box-shadow:none!important}
+.pill.t-league{background:#CBD5E1;color:#1E293B;box-shadow:none}
 .pill.t-trade{background:#2563EB;color:#FFFFFF;box-shadow:none}
 .pill.t-trade-request{background:#93C5FD;color:#172554;box-shadow:none}
 .pill.t-signing{background:#4338CA;color:#FFFFFF;box-shadow:none}
-.pill.t-re-signed{background:#A5B4FC!important;color:#1E1B4B!important;box-shadow:none!important}
+.pill.t-re-signed{background:#A5B4FC;color:#1E1B4B;box-shadow:none}
 .pill.t-free-agency{background:#0369A1;color:#FFFFFF;box-shadow:none}
-.pill.t-draft{background:#15803D!important;color:#FFFFFF!important;box-shadow:none!important}
-.pill.t-mock-draft{background:#4ADE80!important;color:#052E16!important;box-shadow:none!important}
-.pill.t-rookie-watch{background:#BEF264!important;color:#1A2E05!important;box-shadow:none!important}
-.pill.t-gridiron-iq{background:#22D3EE!important;color:#083344!important;box-shadow:none!important}
-.pill.t-weekly-awards{background:#A5F3FC!important;color:#083344!important;box-shadow:none!important}
-.pill.t-clinched{background:#14B8A6!important;color:#042F2E!important;box-shadow:none!important}
+.pill.t-draft{background:#15803D;color:#FFFFFF;box-shadow:none}
+.pill.t-mock-draft{background:#4ADE80;color:#052E16;box-shadow:none}
+.pill.t-rookie-watch{background:#BEF264;color:#1A2E05;box-shadow:none}
+.pill.t-gridiron-iq{background:#22D3EE;color:#083344;box-shadow:none}
+.pill.t-weekly-awards{background:#A5F3FC;color:#083344;box-shadow:none}
+.pill.t-clinched{background:#14B8A6;color:#042F2E;box-shadow:none}
 .pill.t-division-champs{background:#0F766E;color:#FFFFFF;box-shadow:none}
-.pill.t-playoffs{background:#99F6E4!important;color:#134E4A!important;box-shadow:none!important}
-.pill.t-champions{background:#B8862B!important;color:#FFFFFF!important;box-shadow:none!important}
-.pill.t-conference-champs{background:#7A5A1E!important;color:#FFFFFF!important;box-shadow:none!important}
-.pill.t-awards{background:#E7CF8E!important;color:#3D2B05!important;box-shadow:none!important}
-.pill.t-mvp-race{background:#FED7AA!important;color:#431407!important;box-shadow:none!important}
-.pill.t-retirement{background:#A8A29E!important;color:#1C1917!important;box-shadow:none!important}
-.pill.t-eliminated{background:#57534E!important;color:#FFFFFF!important;box-shadow:none!important}
+.pill.t-playoffs{background:#99F6E4;color:#134E4A;box-shadow:none}
+.pill.t-champions{background:#B8862B;color:#FFFFFF;box-shadow:none}
+.pill.t-conference-champs{background:#7A5A1E;color:#FFFFFF;box-shadow:none}
+.pill.t-awards{background:#E7CF8E;color:#3D2B05;box-shadow:none}
+.pill.t-mvp-race{background:#FED7AA;color:#431407;box-shadow:none}
+.pill.t-retirement{background:#A8A29E;color:#1C1917;box-shadow:none}
+.pill.t-eliminated{background:#57534E;color:#FFFFFF;box-shadow:none}
 @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both!important}
-</style>
-<style id="ui6">
-/* draft lottery: only your pick is ringed, in your colour; the winner just gets the bigger row */
-.lt-p.win1{box-shadow:none;animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both}
-.lt-p.me,.lt-p.win1.me{box-shadow:0 0 0 2px var(--tp),0 0 22px color-mix(in srgb,var(--tp) 45%,transparent)}
-.lt-p.lt-slot,.lt-p.win1.lt-slot{animation:none;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);box-shadow:none}
-.lt-p.lt-slot .k{color:rgba(255,255,255,.28);text-shadow:none}
-.lt-p.rev,.lt-p.win1.rev{animation:ltrev .5s ease-out both}
-@keyframes ltrev{from{filter:grayscale(1) brightness(.55);transform:scale(.97)}60%{transform:scale(1.015)}}
-@media (prefers-reduced-motion:reduce){.lt-p.rev,.lt-p.win1.rev{animation:none}}
-.lt-o.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tpu) 20%,transparent),transparent)}
-.lt-o.me b{color:var(--tpu)}
-.lt-skip{border-color:transparent;background:var(--tu,rgba(0,0,0,.35));color:var(--tui,#FFFFFF)}
-.lt-skip.go{background:var(--tu,#FFFFFF);color:var(--tui,#10141A);border-color:transparent}
-/* Skip, while the draw runs, is plain grey and white (Start and Continue keep your team's color) */
-.lt-skip:not(.go){background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.28)}
-/* playoff recap cover: a scoreboard per game, logos out wide and the two scores meeting in the middle */
-.fa-rc2:not(.r1) .rc-w{justify-content:space-between;padding:0 5% 0 3%}
-.fa-rc2:not(.r1) .rc-l{flex-direction:row;justify-content:space-between;padding:0 3% 0 5%}
-.fa-rc2:not(.r1) .rc-g i{height:88%;max-width:48%}
-.fa-rc2.r2 .rc-g i{height:64%}
-.fa-rc2:not(.r1) .rc-g b{font-size:min(11.5cqh,27px)}
-/* player card: the team as a real label */
-.ps-tm{display:flex;align-items:center;min-width:0;gap:10px}
-.ps-tm .badge{flex:none;/* player / GM card: a bigger name and team label so the header fills its row */width:42px;height:42px}
-.ps-tm .badge svg{width:100%;height:100%}
-.ps-tm span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ps-tm small{font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9AA4B2);font-size:13px}
-.ps-tm b{font:900 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:24px}
-</style>
-<style id="ui8">
-h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* the Hall of Fame ring sits on the same baseline as the numbers */
-.bigovr{align-items:flex-end}
-/* bracket: the bowl logo in the middle */
-.bzb-c.bzb-lg{width:100%;padding:2px 0}
-.bzb-c.bzb-lg .gblogo{width:86%;margin:0 auto;height:auto}
-/* the Gridiron Bowl trophy as a small icon (team and player history) */
-svg.gbcup,.tt-t svg.gbcup,.fr-cups svg.gbcup{display:inline-block;width:auto;height:26px;overflow:visible;vertical-align:middle;flex:none;fill:initial;stroke:none}
-
-svg.gbcup.pcup{height:20px;margin-top:-4px}
-</style>
-<style id="ui9">
-/* team history: white title count, a little bigger, with room before the trophy */
-.tt-t{color:#F4F6F9;gap:7px}
-.tt-t b{font-size:25px;color:#F4F6F9}
-/* team history header: the title years next to the trophy in white, a little larger */
-.fr-cups span{color:#F4F6F9;font-size:18px;gap:4px}.fr-cups svg.gbcup{height:23px}
-/* bracket: the bowl winner gets no gold ring or wash */
-.bzb-s.w{box-shadow:none;background:var(--tb)}
-</style>
-<style id="ui10">
-/* a gradient behind a 1px border starts over under the right and bottom edge, leaving a sliver of its first color there: paint it from the border's outer edge */
-.lt-p,.slm,.ch-facts,.ch-g,.hx,.lsb-hero,#aw .aw-c,#aw .aw-sr,.awh .aw-sr,.bk-mu,.fx-room,.jp-hero,#main .slx .slx-op{background-origin:border-box}
-/* draft lottery: the up and down arrows sit right on the row, with no dark box behind them */
-.lt-mv{background:none;padding:0 2px}
-/* the rows still fit the screen, but your team's ring and glow are no longer cut off at the sides (or at the top, when you hold the first pick) */
-.lt-list{overflow:visible;clip-path:inset(-4px -14px)}
-/* start screens: the pressed button leaves together with the rest of its screen */
-@keyframes stPressOut{0%{transform:scale(1);opacity:1}20%{transform:scale(.93);opacity:1}45%{transform:scale(1.03);opacity:1;filter:brightness(1.15)}100%{transform:translateY(-14px) scale(.98);opacity:0;filter:brightness(1.1)}}
-.st-leave .btn.st-go.st-press{animation:stPressOut .5s cubic-bezier(.3,.7,.3,1) forwards}
-.st-splash.st-leave>.st-go:not(.st-press){animation:stLeave .4s ease .12s both}
-</style>
-<style id="pf">
-/* player / GM profile header */
-.pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
-.pf-ph{display:block;width:84px;height:84px}
-.pf-ph .fw.xl{display:block}
-.pf-id{min-width:0;container-type:inline-size}
-.pf-top h2.ps-nm{margin-top:7px;font-size:min(38px,calc(170cqw / var(--n,12)))}
-/* the team is a quiet label over the name: small logo, muted city, white team name */
-.pf-top .ps-tm{gap:8px}
-.pf-top .ps-tm .badge{width:30px;height:30px}
-.pf-top .ps-tm small{font-size:10.5px;letter-spacing:.16em}
-.pf-top .ps-tm b{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
-.pf-ovr{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;align-self:center}
-.pf-ovr b{font-family:var(--display);font-weight:800;font-size:48px;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pf-ovr .sdl{font-size:16px;top:0}
-.pf-ovr:has(.sdl){padding-right:var(--sdw,18px)}
-/* the sheet stacks blocks with a 14px gap: pull the header rows together */
-.pf-meta{display:flex;align-items:center;gap:10px;margin-top:-6px;container-type:inline-size}
-.pf-vit{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 min(13.5px,calc((100cqw - 74px) * 1.85 / var(--n,30)))/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-.pf-vit b{color:var(--ink);font-weight:800}
-.pf-hof{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 2px 2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font:800 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.pf-hof .hofr{width:26px;height:26px}
-.pf-hof .hofr i{width:20px;height:20px;font-size:9.5px}
-.pf-hof .hofr i small{font-size:6px}
-.pf-hof.gold{padding:5px 10px;color:var(--gold)}
-.pf-ct{display:grid;grid-template-columns:repeat(var(--c,3),1fr);margin-top:-4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
-.pf-ct.c2{--c:2}.pf-ct.c3{--c:3}
-.pf-ct>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;text-align:center;min-width:0}
-.pf-ct>div+div{border-left:1px solid var(--line)}
-.pf-ct b{font:800 19px/1.05 var(--display);text-transform:uppercase;white-space:nowrap}
-.pf-ct span{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
 <body>

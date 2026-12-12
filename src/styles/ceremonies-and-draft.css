@@ -348,6 +348,11 @@ to{clip-path:inset(0 0 0 0)}}
 .bzb-s{background:var(--tb,rgba(255,255,255,.04))}
 .bzb-s.tbd{background:rgba(255,255,255,.04)}
 .bzb-s.l{background:#2A2F36!important;filter:grayscale(1)}
+/* bracket: the bowl logo in the middle */
+.bzb-c.bzb-lg{width:100%;padding:2px 0}
+.bzb-c.bzb-lg .gblogo{width:86%;margin:0 auto;height:auto}
+/* bracket: the bowl winner gets no gold ring or wash */
+.bzb-s.w{box-shadow:none;background:var(--tb)}
 
 /* FA slot reels */
 .reel{display:block;width:34px;height:34px;overflow:hidden;border-radius:8px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line),inset 0 6px 8px -6px rgba(0,0,0,.35),inset 0 -6px 8px -6px rgba(0,0,0,.35)}

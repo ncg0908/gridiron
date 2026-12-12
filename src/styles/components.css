@@ -41,7 +41,7 @@ to{transform:none}}
 @keyframes down{from{transform:none;opacity:1}
 to{transform:translateY(60%);opacity:0}}
 @keyframes sbgout{to{opacity:0}}
-.bigovr{display:flex;gap:18px;align-items:flex-start;margin-top:-3px;margin-bottom:-9.5px}
+.bigovr{display:flex;gap:18px;margin-top:-3px;margin-bottom:-9.5px;align-items:flex-end}
 .bigovr div{display:flex;flex-direction:column}
 .bigovr b{font-family:var(--display);font-weight:800;font-size:46px;line-height:.9;font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;transform:translateX(-50%);animation:toastIn .26s cubic-bezier(.2,.8,.3,1);bottom:calc(73px + env(safe-area-inset-bottom,0px));padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:90;max-width:calc(100% - 32px);text-align:center}
@@ -85,8 +85,8 @@ to{transform:translateY(60%);opacity:0}}
 .fr-card .frow::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--tp)}
 .fr-card .frow .meta b{font-weight:inherit;color:inherit}
 .fr-card .frow .meta{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tt-t{display:flex;align-items:center;gap:2px;color:var(--gold)}
-.tt-t b{font-family:var(--display);font-size:22px}
+.tt-t{display:flex;align-items:center;color:#F4F6F9;gap:7px}
+.tt-t b{font-family:var(--display);font-size:25px;color:#F4F6F9}
 .tt-t svg,.fr-cups svg{width:20px;height:20px;fill:none;stroke:#F4F6F9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* franchise history: a touch of the team's colors on the standard layout */
 .fr-wrap{display:flex;flex-direction:column;gap:inherit}
@@ -116,8 +116,12 @@ to{transform:translateY(60%);opacity:0}}
 .asg-n small{display:block;font-size:12px;color:var(--muted)}.asg-o{font:900 20px var(--display);text-align:right}.asg-r.me{background:var(--accent-soft)!important;border-radius:10px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px;width:calc(100% + 20px);border-top-color:transparent}.asg-r.me+.asg-r{border-top-color:transparent}
 .fr-head{display:flex;gap:14px;align-items:center}
 .fr-cups{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}
-.fr-cups span{display:inline-flex;align-items:center;gap:3px;font-family:var(--display);font-weight:800;color:var(--gold);font-size:15px}
+.fr-cups span{display:inline-flex;align-items:center;font-family:var(--display);font-weight:800;color:#F4F6F9;font-size:18px;gap:4px}
 .fr-cups svg{width:16px;height:16px}
+/* the Gridiron Bowl trophy as a small icon (team and player history) */
+svg.gbcup,.tt-t svg.gbcup,.fr-cups svg.gbcup{display:inline-block;width:auto;height:26px;overflow:visible;vertical-align:middle;flex:none;fill:initial;stroke:none}
+svg.gbcup.pcup{height:20px;margin-top:-4px}
+.fr-cups svg.gbcup{height:23px}
 .yby td.gold b{color:var(--gold)}
 .flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .fl .eyebrow{margin-bottom:4px}
@@ -165,6 +169,45 @@ to{transform:translateY(60%);opacity:0}}
 .hofr{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--v)*1%),var(--line) 0)}
 .hofr i{width:35px;height:35px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:14px;line-height:1}
 .hofr i small{font-size:8px}
+/* player card: the team as a real label */
+.ps-tm{display:flex;align-items:center;min-width:0;gap:10px}
+.ps-tm .badge{flex:none;/* player / GM card: a bigger name and team label so the header fills its row */width:42px;height:42px}
+.ps-tm .badge svg{width:100%;height:100%}
+.ps-tm span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ps-tm small{font:700 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9AA4B2);font-size:13px}
+.ps-tm b{font:900 17px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:24px}
+h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* player / GM profile header */
+.pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.pf-ph{display:block;width:84px;height:84px}
+.pf-ph .fw.xl{display:block}
+.pf-id{min-width:0;container-type:inline-size}
+.pf-top h2.ps-nm{margin-top:7px;font-size:min(38px,calc(170cqw / var(--n,12)))}
+/* the team is a quiet label over the name: small logo, muted city, white team name */
+.pf-top .ps-tm{gap:8px}
+.pf-top .ps-tm .badge{width:30px;height:30px}
+.pf-top .ps-tm small{font-size:10.5px;letter-spacing:.16em}
+.pf-top .ps-tm b{font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.pf-ovr{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;align-self:center}
+.pf-ovr b{font-family:var(--display);font-weight:800;font-size:48px;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-ovr .sdl{font-size:16px;top:0}
+.pf-ovr:has(.sdl){padding-right:var(--sdw,18px)}
+/* the sheet stacks blocks with a 14px gap: pull the header rows together */
+.pf-meta{display:flex;align-items:center;gap:10px;margin-top:-6px;container-type:inline-size}
+.pf-vit{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 min(13.5px,calc((100cqw - 74px) * 1.85 / var(--n,30)))/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.pf-vit b{color:var(--ink);font-weight:800}
+.pf-hof{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 2px 2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font:800 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.pf-hof .hofr{width:26px;height:26px}
+.pf-hof .hofr i{width:20px;height:20px;font-size:9.5px}
+.pf-hof .hofr i small{font-size:6px}
+.pf-hof.gold{padding:5px 10px;color:var(--gold)}
+.pf-ct{display:grid;grid-template-columns:repeat(var(--c,3),1fr);margin-top:-4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.pf-ct.c2{--c:2}
+.pf-ct.c3{--c:3}
+.pf-ct>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;text-align:center;min-width:0}
+.pf-ct>div+div{border-left:1px solid var(--line)}
+.pf-ct b{font:800 19px/1.05 var(--display);text-transform:uppercase;white-space:nowrap}
+.pf-ct span{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
 .hofbig svg,.hofstat svg{width:100%;height:100%;display:block}
 

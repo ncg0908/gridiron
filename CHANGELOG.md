@@ -2,6 +2,31 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Styles: the patch layers merged into the main style files, and 63 !important removed where it provably did nothing
+
+- The five late "patch" style layers (`patch-ui6`, `patch-ui8`, `patch-ui9`, `patch-ui10`, `patch-pf`) are gone. Their
+  rules now live in the main style files beside the rules for the same elements: a few were folded into the existing
+  rule for that element (the draft lottery rows and buttons, the Hall of Fame number, the team history title) and the
+  rest moved in next to their neighbours (lottery and start screen in `base.css`, player card header and trophy in
+  `components.css`, bracket in `ceremonies-and-draft.css`, playoff recap cover in `features.css`). The page now has one
+  main style block, plus the small logo-size block it always had.
+- One rule needed care: draft night's `.dn` class also lands on the lottery's "down" arrows, so the arrows set their own
+  padding on `.lt-mv.dn` instead of relying on coming last.
+- `!important` went from 183 to 120. The 63 removed are the story tag colours (background, text and shadow for 21 tags).
+  For those it was proven, not just observed, that nothing else can win: the only other rule that colours a tag pill is
+  the plain pill rule, which is less specific; nothing sets those colours inline or animates them; and none of the
+  places that colour a plain span ever holds a story tag. A new check in the `looks` test works out every tag's colour
+  in every place story tags appear, so a later rule that paints over them fails the test.
+- The other 120 stay because each one is overriding something real: 30 win against another rule in the saved screens,
+  19 switch animations off for people who ask their phone for reduced motion, and the rest sit where a rule just as
+  specific, an animation or a style set by the game's own code could otherwise win. Round 1 removed !important where the
+  saved screens showed no difference, and that is how the draft grades lost their colour: the clash was on a screen the
+  test runs never reached. So none was removed this time on that evidence alone.
+- How the merge was checked: 422 saved screen states (3 seasons through the menus, 300 random taps and the main screens),
+  each worked out at the three iPhone sizes, old styles against new, for every element and every property, including
+  pressed states: 0 differences. The screen snapshots in `npm test` match, and on GitHub the real-browser test compares
+  its pixel pictures.
+
 ## Five things that broke on the iPhone, fixed, each with a check that catches it
 
 Each of these was working before round 1 and was broken by one of its changes. Each now has a test that fails if it
