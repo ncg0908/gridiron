@@ -1,4 +1,5 @@
 # Runs the full test suite (npm test) on every pull request, including the real-browser suite (Chromium).
+# The suites are split into four groups that run side by side, so the whole run takes about as long as the slowest group.
 # The first time the browser suite runs there are no saved pictures to compare with: it saves them and this
 # workflow commits them to the pull request's branch, so every later pull request is compared against them.
 name: Tests
@@ -12,8 +13,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    name: npm test (group ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +30,7 @@ jobs:
       - name: Install test tools
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          if [ "${{ matrix.shard }}" = 3 ]; then npx playwright install --with-deps chromium; fi
       - name: Remember whether there are saved browser pictures
         run: echo "HAD_PIXELS=$(ls tests/baseline/pixels/*.png 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
       - name: npm test
@@ -32,7 +38,7 @@ jobs:
           CI: "true"
         run: |
           set -o pipefail
-          npm test -- --jobs 2 2>&1 | tee test-output.txt
+          npm test -- --shard ${{ matrix.shard }}/4 --jobs 2 2>&1 | tee test-output.txt
       - name: Show the results
         if: always()
         run: |
@@ -40,7 +46,7 @@ jobs:
             case "$line" in FAIL*) echo "::error title=Test::$line";; "        - "*) echo "::error title=Problem::${line#        - }";; *) echo "::notice title=Test::$line";; esac
           done || true
       - name: Save first browser pictures
-        if: always() && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
+        if: always() && matrix.shard == 3 && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,7 +54,7 @@ jobs:
           git commit -m "Save the first real-browser pictures and speed numbers (made by the Tests workflow)" || exit 0
           git push
       - name: Keep the pictures that differ
-        if: failure()
+        if: failure() && matrix.shard == 3
         uses: actions/upload-artifact@v4
         with:
           name: differing-pictures
