@@ -61,7 +61,7 @@ async function newLeague(page){
 }
 /* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
 const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
-const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;if(G.jobsFx){G.jobs=null;delete G.jobsFx;}if(window.__gmfx){const g=userGM(),o=JSON.parse(window.__gmfx);g.repH=o.repH;g.rep=o.rep;g.ovr=o.ovr;g.sk=o.sk;delete window.__gmfx;}try{render();}catch(e){}});await page.waitForTimeout(300);};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;if(G.jobsFx){G.jobs=null;delete G.jobsFx;}if(window.__chfx){const o=JSON.parse(window.__chfx);G.phase=o.phase;G.champ=o.champ;G.po=o.po;G.celeb=o.celeb;G.history=o.hist;const c=document.getElementById('champ');if(c)c.remove();delete window.__chfx;}if(window.__gmfx){const g=userGM(),o=JSON.parse(window.__gmfx);g.repH=o.repH;g.rep=o.rep;g.ovr=o.ovr;g.sk=o.sk;delete window.__gmfx;}try{render();}catch(e){}});await page.waitForTimeout(300);};
 /* a GM career with something in it: three seasons of reputation history, points in the bank (some about to expire), two areas raised */
 const gmFixture=page=>page.evaluate(()=>{const g=userGM(),S=skState(g);if(window.__gmfx)return;window.__gmfx=JSON.stringify({repH:g.repH||null,rep:g.rep,ovr:g.ovr,sk:S});
   g.repH=[{y:G.year-3,v:56,d:6,why:['10 wins with a roster expected to win 8','won the division']},{y:G.year-2,v:64,d:8,why:['11 wins with a roster expected to win 9','won the division','2 playoff wins']},{y:G.year-1,v:59,d:-5,why:['6 wins with a roster expected to win 9','early success fades a little each year']}];
@@ -70,6 +70,12 @@ const gmFixture=page=>page.evaluate(()=>{const g=userGM(),S=skState(g);if(window
 const jobsFixture=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];const o=G.teams.filter(t=>t.id!==G.user).slice(0,2).map(t=>t.id);
   G.jobs={y:G.year,from:G.user,rz:62,tr:2,offers:[{tid:G.user,kind:'stay',yrs:4,pts:3},{tid:o[0],kind:'open',yrs:5,pts:5,vac:{why:'exp',old:null,ten:3,rec:''}},{tid:o[1],kind:'open',yrs:3,pts:2,vac:{why:'ret',old:null,ten:0,rec:''}}],ten:3,nv:2,nh:0};G.jobsFx=1;
   jobsWrite();UI.jobView=null;render();});
+/* your team has just won the Gridiron Bowl: the champions screen, before Raise the trophy */
+const champFixture=page=>page.evaluate(()=>{window.__chfx=JSON.stringify({phase:G.phase,champ:G.champ??null,po:G.po??null,celeb:G.celeb??null,hist:G.history||[]});
+  const t=T(G.user),o=G.teams.find(x=>x.id!==G.user&&x.conf!==t.conf)||G.teams.find(x=>x.id!==G.user),r=roster(G.user),p=r.find(x=>x.pos==='RB')||r[0],S=[];
+  G.teams.forEach(x=>(S[x.conf]=S[x.conf]||[]).push(x.id));S[t.conf]=[G.user].concat(S[t.conf].filter(i=>i!==G.user));
+  G.po={seeds:S,rounds:[[],[],[],[{h:G.user,a:o.id,hs:34,as:3,w:G.user,l:o.id,played:true,neutral:true,box:[[p.id,1,{car:44,rY:243,rT:1}]]}]]};
+  G.history=[{year:G.year,champ:G.user,ru:o.id}].concat(G.history||[]);G.champ=G.user;G.phase='done';G.celeb={};render();});
 /* opens the first matching item even when it sits off screen or in a hidden list, the way the page-model tests do */
 async function domClick(page,sel,wait=900){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true;},sel);if(!ok)throw new Error('nothing to open: '+sel);await page.waitForTimeout(wait);}
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
@@ -86,6 +92,7 @@ const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][da
   ['skill-sheet',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await domClick(p,'[data-act=skills]');}],
   ['job-offers',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(600);}],
   ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}],
+  ['champ',async p=>{await reset(p);await champFixture(p);await p.waitForTimeout(2500);}],
   ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
 
 async function shot(page){
@@ -152,7 +159,10 @@ async function run(ctx){
           /* a picture is only worth comparing if it shows its own screen: nothing may cover it */
           const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
           if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
-          snaps[name]=await shot(page);}
+          snaps[name]=await shot(page);
+          /* the champions screen fits the phone: nothing to scroll */
+          if(name==='champ'){const f=await page.evaluate(()=>{const e=document.getElementById('champ');return e?[e.scrollHeight,e.clientHeight]:null;});
+            if(!f)problems.push(`${label}: the champions screen did not show`);else if(f[0]>f[1]+2)problems.push(`${label}: the champions screen scrolls (${f[0]} px tall on a ${f[1]} px screen)`);}}
         /* every draft grade badge, in each place the badges are shown, must wear its grade colour (on the Home tab, whichever screen came last) (a plain rule that comes
            later once painted them all grey, and no screen above shows them) */
         await reset(page);await page.evaluate(()=>{UI.tab='home';render();const gc=axGradeC;
@@ -170,6 +180,7 @@ async function run(ctx){
         if(!bq.h)problems.push(`${label}: the beach did not show`);
         else{if(bq.doc>bq.vh+2)problems.push(`${label}: the quiet beach screen scrolls (${bq.doc} px tall on a ${bq.vh} px screen)`);
           if(bq.h<Math.min(bq.bcn,Math.round(bq.vh*.25)))problems.push(`${label}: the beach is only ${bq.h} px tall (the picture is ${bq.bcn} px, the screen ${bq.vh} px)`);
+          if(bk.vh>=840&&bk.doc>bk.vh+2)problems.push(`${label}: a call scrolls the beach screen (${bk.doc} px tall on a ${bk.vh} px screen)`);
           if(Math.abs(bk.h-bq.h)>1)problems.push(`${label}: the beach changed size when a call came in (${bq.h} -> ${bk.h} px)`);}
         /* no two screens may come out as the same picture (once, every picture showed the week's scoreboard) */
         {const names=Object.keys(snaps);for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)if(Buffer.compare(snaps[names[i]],snaps[names[j]])===0)problems.push(`${label}: the ${names[i]} and ${names[j]} pictures are identical`);}

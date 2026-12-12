@@ -234,8 +234,9 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .hall-open{position:relative;margin:14px 0 0;font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--hg)}
 .hall-empty{margin:6px 8px 4px;text-align:center;color:var(--hm);font-size:14px}
 .hall .hall-chips{margin:0 -12px 2px;padding:4px 12px 8px}
-.hall .hall-chips .chip,body.dnight .hall .hall-chips .chip{background:rgba(255,255,255,.04);border-color:rgba(227,188,98,.3);color:#D9CFB8}
-.hall .hall-chips .chip.on,body.dnight .hall .hall-chips .chip.on{background:linear-gradient(#F3D58A,#B98A2E);border-color:transparent;color:#2B1D08}
+.hall .hall-chips{background:rgba(255,255,255,.04);border-color:rgba(227,188,98,.3)}
+.hall .hall-chips .chip,body.dnight .hall .hall-chips .chip{background:none;color:#D9CFB8}
+.hall .hall-chips .chip.on,body.dnight .hall .hall-chips .chip.on{background:linear-gradient(#F3D58A,#B98A2E);color:#2B1D08}
 .hall-cls{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
 .hall-cls i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(227,188,98,.7))}
 .hall-cls i:last-child{transform:scaleX(-1)}

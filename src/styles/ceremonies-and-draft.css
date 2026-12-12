@@ -176,7 +176,8 @@ body.dnight main>*{position:relative;z-index:1}
 body.dnight .dn-seg{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.12)}
 body.dnight .dn-seg button{color:#9FB0C6}
 body.dnight .dn-seg button.on{background:var(--accent);color:var(--accent-ink)}
-body.dnight .chips .chip{background:rgba(10,15,28,.8);color:#C9D4E2;border-color:rgba(255,255,255,.14)}
+body.dnight .chips{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.14)}
+body.dnight .chips .chip{background:none;color:#C9D4E2}
 body.dnight .chips .chip.on{background:var(--accent);color:var(--accent-ink)}
 body.dnight .top{z-index:5}
 body.dnight .tabs{z-index:6}

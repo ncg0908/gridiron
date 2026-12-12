@@ -2,6 +2,22 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Screens: six fixes from play on an iPhone
+
+- **Out of work, one call on the phone:** the call no longer pushes the screen into scrolling. The beach picture keeps its
+  size; the call card got smaller instead (its four facts sit on one row, and the quote and buttons sit closer).
+- **Champions screen:** everything fits on one screen with nothing to scroll. The trophy takes the room that is left, the
+  logo and headline are a little smaller, and the two buttons share a row. Raise the trophy now beats gently and a shine
+  sweeps across it until you press it.
+- **Gridiron Bowl scoreboard:** both teams are labelled Neutral, not Away and Home, since the Bowl is at a neutral site.
+- **Quick sim top box:** a play that wraps to a second line is no longer cut off at the bottom.
+- **Your GM profile:** the reputation bar and the long explanation are gone (the number is still at the top right), and
+  the season-by-season list is now a chart of your reputation over time.
+- **Position filters** (All, QB, RB and so on) look like the game's tabs, such as My roster, My schedule and Morale, and
+  still scroll sideways. The Hall of Fame keeps its gold colours in the same shape.
+- The picture checks now include the champions screen and fail if it scrolls, or if a call scrolls the beach screen on
+  the two larger iPhone sizes.
+
 ## GM career: skill points, reputation and contracts
 
 Your GM now has a long-term loop: do well, your reputation rises, better contract offers come, they pay more skill
