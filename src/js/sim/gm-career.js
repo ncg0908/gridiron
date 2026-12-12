@@ -34,7 +34,7 @@ function skYear(){const g=userGM();if(!g)return;const S=skState(g);
 function skPay(g){const c=g.ctr,s=ctrNow();if(!c||!c.pts||g.tid==null||g.tid!==G.user)return;if((c.paid||0)>=s||s<c.s||s>ctrEnd(c))return;
   const S=skState(g);S.bank.push({y:s,n:c.pts});S.earn+=c.pts;c.paid=s;addNews(`Your contract paid ${plz(c.pts,'skill point')} for the ${s} season.`);}
 /* skill points a team offers each season: more for a respected GM, more from a team that needs rebuilding, fewer from a contender */
-const SKP={b0:0,b1:.035,need:3,hi:6};
+const SKP={b0:.8,b1:.035,need:3,hi:6};
 function ptsFor(rep,tid){const need=1-((strengthMap()[tid])??.5);return clamp(Math.round(SKP.b0+rep*SKP.b1+(need-.5)*SKP.need),1,SKP.hi);}
 /* what each area does, in plain words, at a level */
 function skEffect(k,lv){const s=lv*SKX.step/20,p=x=>Math.round(x*100);

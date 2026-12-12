@@ -2,6 +2,59 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## GM career: skill points, reputation and contracts
+
+Your GM now has a long-term loop: do well, your reputation rises, better contract offers come, they pay more skill
+points, and the points make you a better GM. Skill points are what you can do; reputation is how the league sees you.
+Your points only ever buy the edges the best computer GMs already have, up to the same ceiling, never beyond.
+
+- **Skill points.** Five areas: Development, Draft, Trades, Free agency and Cap. Each starts at 70 and rises 2 a level up
+  to 90, the rating of the best computer GMs. Levels cost 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 points (Development costs half as
+  much again), with a lifetime cap of 60 points, enough to max about two areas. Points come only from your contract,
+  once each offseason; unspent points expire after three seasons, and you get one free respec per career.
+- **What each area does.** Your team gets exactly what a computer GM with that rating would get: Development raises how
+  fast your players grow, by the same formula the computer GMs use; Draft makes your scouting estimates closer to the
+  truth and flags hidden gems your scouts would miss; Trades cuts the extra value other GMs demand from you (about 5%
+  at 70, even at 90); Free agency makes players rate your offers a little higher; Cap gives a small discount on
+  re-signings and extensions.
+- **Reputation replaces your GM rating.** It runs 0 to 100, with 50 neutral. Each season it moves up to 10 points on your
+  wins against what your roster was expected to win, with bonuses for division titles, playoff wins, conference titles
+  and Gridiron Bowls and a penalty for falling far short, then drifts 15% back toward 50, so it reflects recent form. The
+  season-end news says why ("Reputation +7: 12 wins with a roster expected to win 8, won the division"), and your GM
+  profile shows the value and its history. It decides who offers you a contract and how many points they pay, how hard
+  other GMs bargain with you in trades (8% extra at 0, 5% less at 100), and free agents who care about the front office
+  weigh it twice as much as before. Wherever it is compared with a computer GM's rating (job market, Hall of Fame,
+  stories, your GM card), the two scales are mapped onto each other.
+- **Contracts instead of firings.** No GM is fired mid-contract any more, you or the computer GMs. When a contract ends,
+  teams make offers (years and skill points a season); weaker rosters offer more points, contenders fewer. Your own team
+  may decline to renew if your reputation is low; with no offers you sit out a season (you keep your points, earn none,
+  and your reputation drifts toward 50) and the phone rings the next offseason. Computer GMs follow the same rules, so
+  bad organizations still change hands.
+- **Screens.** Your GM profile has a full-width Skill points button at the bottom, with a badge for unspent points that is
+  highlighted when some are about to expire. It opens the skill sheet: the five areas with level, next cost and effect in
+  plain words, points spent against the cap, unspent and expiring points, and the respec. Computer GMs' profiles have no
+  such button. The offseason offers screen shows each team, years, points a season and the roster outlook.
+- **Old saves** open with 0 points, a reputation mapped from the old 55 to 92 rating, and a contract built from your
+  current tenure.
+- **Balance check.** 20-season careers with an auto-GM that manages your team the way a computer GM would, with only the
+  edges your points buy, in 8 leagues per spending plan, against the teams of the five best computer GMs each season:
+
+  | | titles | Gridiron Bowl trips | playoffs | win % |
+  |---|---|---|---|---|
+  | before this change (old game) | 4.3% | 7.2% | 48.9% | 52.1% |
+  | never spends | 3.3% | 8.3% | 45.0% | 54.0% |
+  | spends as it earns, all areas | 2.6% | 5.1% | 48.7% | 53.2% |
+  | spends everything on two areas | 9.0% | 15.4% | 63.5% | 59.9% |
+  | five best computer GMs | 6.0% | 12.1% | 66.1% | 58.9% |
+
+  A maxed-out GM ends up level with the best computer GMs, not above them. Before tuning, the first version paid points
+  too fast and a maxed GM made the playoffs 76% of the time against 68% for the best computer GMs, so point pay was cut
+  to about 2 to 3 a season, which also means the 60-point cap only fills over a long career. Reputation now moves: a
+  typical career spans 30 points (it was 24 on the old rating), and runs of bad seasons cost the job in 4 of 8 leagues.
+  League balance is unchanged with firings gone: team rating spread 3.7 (3.6 before), 60% of bottom-four teams back in
+  the top half within three seasons (64% before, within run-to-run noise), and 2.8 GM changes a season (2.9 before).
+- The balance tools are `tests/balance/career.js` and `tests/balance/career_report.py`.
+
 ## Tests: a quick tier on every pull request, the full suite every night and on every change to main
 
 - Pull requests now run a quick tier instead of the whole suite. It still covers everything that can break a save or a
