@@ -14,8 +14,9 @@ What changed in Gridiron Football League, and why. Newest first.
   side by side.
 - The full suite still runs automatically: every night, on every push to main (so every build that can be handed over
   has had a full run), and on demand. A failing full run blocks the next delivery of the game until it is fixed.
-- Branch protection on main now requires both quick groups to pass before a pull request can merge, for everyone
-  including admins, so nothing merges while checks are still running.
+- Branch protection on main should require both quick groups ("quick tests (group 1 of 2)" and "quick tests (group 2 of
+  2)") to pass before a pull request can merge, for admins too, so nothing merges while checks are still running. That
+  is a repository setting the owner turns on in GitHub; until then, merges wait for every check by hand.
 
 ## Styles: the patch layers merged into the main style files, and 63 !important removed where it provably did nothing
 
