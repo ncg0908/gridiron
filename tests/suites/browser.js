@@ -61,7 +61,15 @@ async function newLeague(page){
 }
 /* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
 const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
-const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;try{render();}catch(e){}});await page.waitForTimeout(300);};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;if(G.jobsFx){G.jobs=null;delete G.jobsFx;}if(window.__gmfx){const g=userGM(),o=JSON.parse(window.__gmfx);g.repH=o.repH;g.rep=o.rep;g.ovr=o.ovr;g.sk=o.sk;delete window.__gmfx;}try{render();}catch(e){}});await page.waitForTimeout(300);};
+/* a GM career with something in it: three seasons of reputation history, points in the bank (some about to expire), two areas raised */
+const gmFixture=page=>page.evaluate(()=>{const g=userGM(),S=skState(g);if(window.__gmfx)return;window.__gmfx=JSON.stringify({repH:g.repH||null,rep:g.rep,ovr:g.ovr,sk:S});
+  g.repH=[{y:G.year-3,v:56,d:6,why:['10 wins with a roster expected to win 8','won the division']},{y:G.year-2,v:64,d:8,why:['11 wins with a roster expected to win 9','won the division','2 playoff wins']},{y:G.year-1,v:59,d:-5,why:['6 wins with a roster expected to win 9','early success fades a little each year']}];
+  g.rep=59;g.ovr=repToOvr(59);S.bank=[{y:G.year-2,n:2},{y:G.year,n:3}];S.lv.dr=2;S.lv.dev=1;S.sp=4;});
+/* Job offers at the end of a contract: your own team and two others */
+const jobsFixture=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];const o=G.teams.filter(t=>t.id!==G.user).slice(0,2).map(t=>t.id);
+  G.jobs={y:G.year,from:G.user,rz:62,tr:2,offers:[{tid:G.user,kind:'stay',yrs:4,pts:3},{tid:o[0],kind:'open',yrs:5,pts:5,vac:{why:'exp',old:null,ten:3,rec:''}},{tid:o[1],kind:'open',yrs:3,pts:2,vac:{why:'ret',old:null,ten:0,rec:''}}],ten:3,nv:2,nh:0};G.jobsFx=1;
+  jobsWrite();UI.jobView=null;render();});
 /* opens the first matching item even when it sits off screen or in a hidden list, the way the page-model tests do */
 async function domClick(page,sel,wait=900){const ok=await page.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true;},sel);if(!ok)throw new Error('nothing to open: '+sel);await page.waitForTimeout(wait);}
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
@@ -73,6 +81,11 @@ const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][da
   ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'[data-act=player]');}],
   ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await domClick(p,'#main [data-act=team]');}],
   ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=news]');await domClick(p,'[data-act=story]');}],
+  ['gm-profile',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');}],
+  ['gm-profile-end',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await p.evaluate(()=>{const e=document.getElementById('sheetPanel');if(e)e.scrollTop=e.scrollHeight;});}],
+  ['skill-sheet',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await domClick(p,'[data-act=skills]');}],
+  ['job-offers',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(600);}],
+  ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}],
   ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
 
 async function shot(page){
@@ -140,9 +153,9 @@ async function run(ctx){
           const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
           if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
           snaps[name]=await shot(page);}
-        /* every draft grade badge, in each place the badges are shown, must wear its grade colour (a plain rule that comes
+        /* every draft grade badge, in each place the badges are shown, must wear its grade colour (on the Home tab, whichever screen came last) (a plain rule that comes
            later once painted them all grey, and no screen above shows them) */
-        await reset(page);await page.evaluate(()=>{const gc=axGradeC;
+        await reset(page);await page.evaluate(()=>{UI.tab='home';render();const gc=axGradeC;
           document.getElementById('main').innerHTML='<div class="wrap" id="grades-fixture">'+['','ax-ggrid','fx-pk','ax-bigg','ax-frdv'].map(pl=>`<div class="${pl}" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${['A+','A','A-','B+','B','B-','C+','C','D'].map(g=>`<span class="ar-g ${gc(g)}">${g}</span>`).join('')}</div>`).join('')+'</div>';});
         await page.waitForTimeout(300);snaps['grades']=await shot(page);
         const grey=await page.evaluate(()=>[...document.querySelectorAll('#grades-fixture .ar-g')].filter(e=>{const n=(e.className.match(/qb(\d)/)||[])[1];const pr=document.createElement('i');pr.style.background=`var(--q${n})`;document.body.appendChild(pr);const want=getComputedStyle(pr).backgroundColor;pr.remove();return getComputedStyle(e).backgroundColor!==want;}).map(e=>`${e.textContent} in "${e.parentElement.className||'a plain list'}"`));

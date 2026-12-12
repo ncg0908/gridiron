@@ -19,7 +19,7 @@ function startOffseason(){
     if(retire){p.ret=true;if(p.tid===G.user)gone.push(p);}});
   G.offNews=[];G.offQuick=[];
   G.players.filter(p=>p.ret&&(p.hist||[]).length).map(p=>({p,o:hofOdds(p)})).filter(x=>x.o>=.3||x.p.ovr>=84).sort((a,b)=>b.o-a.o).slice(0,3).forEach(x=>G.wkEv.push({k:'retire',p:x.p}));
-  try{gmSeasonEnd();gmCarousel();}catch(e){console.error(e);}
+  try{careerMigrate();gmSeasonEnd();gmCarousel();skYear();}catch(e){console.error(e);}
   hofConsider(G.players.filter(p=>p.ret));archiveRetirees(G.players.filter(p=>p.ret));
   G.players=G.players.filter(p=>!p.ret);
   gone.forEach(p=>addNews(`${p.pos} ${fname(p)} retired at ${p.age}.`));
@@ -42,7 +42,7 @@ function startOffseason(){
   const n=G.user>=0?roster(G.user).filter(p=>p.yrs<=0).length:0;
   addNews(n?`${n} of your contracts expired. Decide who to re-sign.`:'No contracts expired this offseason.');
   jobsWrite();
-  {const c=userCtr();if(c&&!G.jobs&&ctrLeft(c)===1)addNews(`This is the final season of your contract. ${c.gy&&ctrGLeft(c)?'':'Your future is on the line.'}`.trim());}
+  {const c=userCtr();if(c&&!G.jobs&&ctrLeft(c)===1)addNews('This is the final season of your contract. What teams offer next comes down to your reputation.');}
 }
 /* what a player asks to re-sign. The market ask, moved by the team's strength, his morale (your players only) and, for veterans, by how much he likes the franchise.
    The organizational discount only fills the room left under the cap on discounts (12%, 7% for a loyal player who also takes a little less), and never takes back
@@ -53,7 +53,10 @@ function negPrice(p,tid,sm,loyal){
   const prem=.1*(1-str)-.03+(p.ovr>=80?.05:0)-(p.age>=32?.05:0)+(rnd-.5)*.08-mu;   /* morale: happy players give up to 8% off, unhappy ones ask up to 6% more */
   let extra=0;
   if(ECO.disc&&p.age>=28){const pr=faPrefs(p),org=clamp(pr.win*(str-.5)*.12+pr.leg*orgLeg(tid)*.05,0,.08);extra=Math.max(0,Math.min(org,(loyal?.07:.12)-Math.max(0,mu)));}
-  return {d:dealMax(Math.max(.75,A*(1+prem-extra))),u:dealMax(Math.max(.75,A*(1+prem+Math.max(0,mu))))};
+  const d=dealMax(Math.max(.75,A*(1+prem-extra))),u=dealMax(Math.max(.75,A*(1+prem+Math.max(0,mu))));
+  /* your Cap skill: the same discount a computer GM's cap skill gets, up to 10%, and with the organizational discount never more than 12% off the undiscounted price */
+  const cs=tid===G.user?usk('cap'):0,dd=cs?Math.min(d,dealMax(Math.max(.75,d*(1-.1*cs),ECO.disc?u*.88:0))):d;
+  return {d:dd,u};
 }
 function negInit(p,tid,sm){
   const str=(sm||strengthMap())[tid];

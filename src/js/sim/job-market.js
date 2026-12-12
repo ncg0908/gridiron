@@ -1,59 +1,52 @@
 /* ===================== your contract and the job market =====================
-   Every job comes with a contract: a number of seasons, the first few of them guaranteed. While a guaranteed season is being played no owner
-   can let you go; once the last guaranteed season ends you are judged like anyone else. The team that hires you at the start of a league gives
-   five seasons, none guaranteed. When a contract runs out (and you were not let go first), the offseason opens on Job offers: your own team,
-   if it still wants you, and every team that wants you make their case, and you choose where to go. How many teams call, how hard they sell
-   and what they offer all follow from how the league rates your work (gmResume). */
+   Every job comes with a contract: a number of seasons and the skill points it pays each season (see gm-career.js). No owner can let you
+   go while it runs. When it runs out, the offseason opens on Job offers: your own team, if it still wants you, and every team that wants
+   you make their case, and you choose where to go. How many teams call, which teams, and what they offer all follow from your reputation.
+   With no offers at all, you sit out a season and hear from teams the next offseason. */
 const ctrEnd=c=>c.s+c.yrs-1;
 const ctrNow=()=>G.phase==='done'?G.year+1:G.year;   /* the next season still to be played (the current one, once it has started) */
 const ctrLeft=c=>Math.max(0,ctrEnd(c)-ctrNow()+1);
-const ctrGLeft=c=>Math.max(0,Math.min(ctrEnd(c)+1,c.s+c.gy)-ctrNow());
-function userCtr(){const g=userGM();if(!g||G.user==null||G.user<0||g.tid!==G.user)return null;if(!g.ctr)g.ctr={s:G.phase==='done'?G.year+1:G.year,yrs:5,gy:0};return g.ctr;}
-/* how the league rates you as a candidate, 0..4 */
+function userCtr(){const g=userGM();if(!g||G.user==null||G.user<0||g.tid!==G.user)return null;if(!g.ctr){const s=G.phase==='done'?G.year+1:G.year;g.ctr={s,yrs:5,pts:ptsFor(repOf(g),G.user),paid:s};}return g.ctr;}
+/* how the league rates you as a candidate, 0..4, from your reputation */
 const jobTier=rz=>rz>=84?4:rz>=70?3:rz>=55?2:rz>=40?1:0;
 const JOB_TIER=[['Long shot','q6'],['Question marks','q5'],['Solid candidate','q3'],['Respected','q2'],['In demand','q1']];
-/* what a team offers: length and guarantees grow with your standing; a weak roster has to buy patience to sell a rebuild, and an owner
-   asking you to replace his own GM pays for it in guarantees */
+/* what a team offers: length grows with your standing; skill points per season grow with your reputation, and a weak roster offers more
+   of them to sell a rebuild, while a contender offers fewer */
 function jobTerms(rz,tid,kind,r){const tr=jobTier(rz),need=1-((strengthMap()[tid])??.5);
-  const Y=[[2,3],[3,4],[4,5],[5,6],[6,8]][tr],Gy=[[0,0],[0,1],[0,1],[1,3],[2,4]][tr];
-  let yrs=Y[0]+Math.floor(r()*(Y[1]-Y[0]+1)),gy=Gy[0]+Math.floor(r()*(Gy[1]-Gy[0]+1));
-  if(need>.62&&tr>=2){yrs++;gy++;}else if(need<.3&&tr<=2)gy=Math.max(0,gy-1);   /* contenders can sell the roster instead */
-  if(kind==='poach')gy++;
-  yrs=clamp(yrs,2,10);gy=clamp(gy,0,yrs-(tr>=4?0:1));return {yrs,gy};}
-/* your own owner's offer, from the same job security that decides firings: secure GMs get more than the market, a warm seat gets a short
-   prove-it deal, and an owner who would have fired you does not offer at all */
-function jobStayTerms(g,rz,r){const sec=gmSecurity(g)??50,ten=Math.max(1,G.year-g.y0);
-  if(sec<34||R()<fireProb(sec,ten)*.9)return null;
-  const tr=jobTier(rz);let yrs,gy;
-  if(sec>=75){yrs=[3,3,4,5,6][tr]+Math.floor(r()*2);gy=[0,1,1,2,3][tr]+Math.floor(r()*2);}
-  else if(sec>=52){yrs=[2,3,4,4,5][tr]+Math.floor(r()*2);gy=[0,0,1,1,2][tr];}
-  else{yrs=2+Math.floor(r()*2);gy=0;}
-  yrs=clamp(yrs,2,10);gy=clamp(gy,0,yrs-1);return {yrs,gy,sec};}
+  const Y=[[2,3],[3,4],[3,5],[4,5],[5,6]][tr];let yrs=Y[0]+Math.floor(r()*(Y[1]-Y[0]+1));
+  if(need>.62&&tr>=2)yrs++;
+  return {yrs:clamp(yrs,2,8),pts:ptsFor(rz,tid)};}
+/* your own owner's offer, from your reputation: a respected GM gets a long deal, a doubted one a short prove-it deal, and a low enough
+   reputation can mean no offer at all */
+function jobStayTerms(g,rz,r){const rep=repOf(g);if(R()<stayDeclineP(rep))return null;
+  const yrs=rep>=75?4+Math.floor(r()*3):rep>=55?3+Math.floor(r()*3):2+Math.floor(r()*2);
+  return {yrs:clamp(yrs,2,8),pts:ptsFor(rep,G.user)};}
 /* an owner, named the same way every time for his team */
 function teamOwner(tid){const r=seeded(tid*7717+29),F=Array.isArray(FIRST)?FIRST:String(FIRST).split(' '),L=Array.isArray(LAST)?LAST:String(LAST).split(' ');
   return {f:F[Math.floor(r()*F.length)],l:L[Math.floor(r()*L.length)],ti:pickS(r,['Owner','Principal owner','Owner and chairman','Owner and CEO'])};}
 /* who calls when your contract is up. vac: the jobs open this offseason (fired and retired GMs). Returns the open jobs held for you, or null when
    nobody, your own team included, wants you */
-function jobsBuild(vac){const g=userGM();if(!g)return null;const from=G.user,rz=gmResume(g),tr=jobTier(rz),sm=strengthMap(),r=seeded(g.id*131+G.year*17);
+function jobsBuild(vac){const g=userGM();if(!g)return null;const from=G.user,rz=repOf(g),tr=jobTier(rz),sm=strengthMap(),r=seeded(g.id*131+G.year*17);
   const want=[[0,1],[1,2],[2,3],[3,4],[4,6]][tr],n=want[0]+Math.floor(R()*(want[1]-want[0]+1));
   const pInt=tid=>clamp((rz-22)/50,.12,.95)*((sm[tid]??.5)>.6?clamp((rz-48)/32,.05,1):1);   /* the best rosters only call the best resumes */
   const offers=[],stay=jobStayTerms(g,rz,r);
-  if(stay)offers.push({tid:from,kind:'stay',yrs:stay.yrs,gy:stay.gy});
+  if(stay)offers.push({tid:from,kind:'stay',yrs:stay.yrs,pts:stay.pts});
   const open=shuffle(vac.filter(v=>v.t.id!==from&&v.old!==g)),taken=new Set([from]);
   for(const v of open){if(offers.filter(o=>o.kind!=='stay').length>=n)break;if(R()<pInt(v.t.id)){taken.add(v.t.id);
     offers.push({tid:v.t.id,kind:'open',...jobTerms(rz,v.t.id,'open',r),vac:{why:v.why,old:v.old?v.old.id:null,ten:v.ten||0,rec:v.rec||''}});}}
-  /* owners on the verge of a change will make it for the right candidate: the better you are, the more secure a GM they will move on from */
-  const lim=[26,32,42,54,62][tr],vs=new Set(vac.map(v=>v.t.id));
-  const hot=G.teams.filter(t=>!taken.has(t.id)&&!vs.has(t.id)&&gmOf(t.id)&&!gmOf(t.id).user).map(t=>({t,gm:gmOf(t.id),s:gmSecurity(gmOf(t.id))})).filter(x=>x.s!=null&&x.s<lim).sort((a,b)=>a.s-b.s);
+  /* teams that just renewed a GM they were lukewarm on will move on for the right candidate (his contract was up either way): the better
+     your reputation, the more secure a GM they will pass over */
+  const lim=[40,48,56,64,72][tr],vs=new Set(vac.map(v=>v.t.id));
+  const hot=G.teams.filter(t=>!taken.has(t.id)&&!vs.has(t.id)&&gmOf(t.id)&&!gmOf(t.id).user&&gmOf(t.id).renY===G.year).map(t=>({t,gm:gmOf(t.id),s:gmOf(t.id).renS})).filter(x=>x.s!=null&&x.s<lim).sort((a,b)=>a.s-b.s);
   for(const x of hot){if(offers.filter(o=>o.kind!=='stay').length>=n)break;if(R()<pInt(x.t.id)*.85)offers.push({tid:x.t.id,kind:'poach',gm:x.gm.id,...jobTerms(rz,x.t.id,'poach',r)});}
   if(!offers.length)return null;
   G.jobs={y:G.year,from,rz,tr,offers,stayNo:stay?null:1,ten:Math.max(1,G.year-g.y0),nv:vac.length,nh:hot.length};   /* the letters are written once the offseason has settled (jobsWrite) */return new Set(offers.filter(o=>o.kind==='open').map(o=>o.tid));}
 /* the letters, written after contracts have rolled over and the other teams have re-signed, so every number in them is the real one */
 function jobsWrite(){const J=G.jobs,g=userGM();if(!J||!g||J.y!==G.year)return;J.offers.forEach(o=>{if(o.reasons)return;try{Object.assign(o,jobPitch(o,J,g));}catch(e){console.error(e);o.reasons=[];o.open='';o.close='';o.eff=0;}});
-  J.offers.sort((a,b)=>(b.kind==='stay')-(a.kind==='stay')||b.eff-a.eff||b.gy-a.gy||b.yrs-a.yrs);}
+  J.offers.sort((a,b)=>(b.kind==='stay')-(a.kind==='stay')||b.eff-a.eff||(b.pts||0)-(a.pts||0)||b.yrs-a.yrs);}
 const jobHeld=tid=>!!(G.jobs&&G.jobs.offers.some(o=>o.kind==='open'&&o.tid===tid));
 /* how hard a team is selling: your standing, how badly they need you, and whether they are firing someone to make room */
-function jobEffort(o,J){const need=1-((strengthMap()[o.tid])??.5);return clamp(J.tr+(need>.6?1:0)+(o.kind==='poach'?1:0)+(o.kind==='stay'&&o.gy>=2?1:0)-(o.kind==='stay'&&!o.gy&&o.yrs<=3?1:0),0,5);}
+function jobEffort(o,J){const need=1-((strengthMap()[o.tid])??.5);return clamp(J.tr+(need>.6?1:0)+(o.kind==='poach'?1:0)+(o.kind==='stay'&&o.yrs>=5?1:0)-(o.kind==='stay'&&o.yrs<=2?1:0),0,5);}
 const JOB_EFF=['Taking a flyer','Kicking the tires','Interested','Serious interest','Full-court press','All in'];
 /* ---- the pitch: a letter from the owner, built from what is actually true about the team and about you ---- */
 function jobPitch(o,J,g){
@@ -97,7 +90,7 @@ function jobPitch(o,J,g){
   if(hist.length&&hist[hist.length-1].seed>0&&!stay)add(36,'A playoff team',`We made the playoffs last year at ${rec}. ${pickS(r,['We are not asking you to start over.','You would inherit a winner.'])}`);
   if(!stay&&oldT&&t.conf===oldT.conf&&t.div===oldT.div)add(30,'You know this division',`You spent ${plz(oc.n||1,'season')} in this division with ${oldT.city}. ${pickS(r,['Nobody knows these rivals better.','You know exactly how to beat every team in it.'])}`);
   /* --- the deal --- */
-  if(o.gy>=2)add(40+o.gy*6,pickS(r,['Real patience','Job security, in writing','Time to build it right']),`${o.gy} guaranteed seasons. ${pickS(r,['Nobody can touch your job while you build it the right way.','Build it right, not fast. I mean that.','No owner in this league will give you more security.'])}`);
+  if(o.pts>=4)add(36+o.pts*4,pickS(r,['Resources to build it right','We invest in our front office','Room to grow']),`${plz(o.pts,'skill point')} a season. ${pickS(r,['We put money into scouting, analytics and staff.','You would have the people and the tools to do the job your way.','No front office in this league will be better equipped.'])}`);
   if(o.yrs>=7)add(34,'A long runway',`${aOf(o.yrs+'')==='an'?'An':'A'} ${o.yrs}-year deal. ${pickS(r,['This is not a tryout. It is a commitment.','I want this to be the last job you ever take.'])}`);
   if(poach){const gm0=gmById(o.gm);if(gm0)add(62,'Prepared to make a change',`${gmName(gm0)} runs our front office today. ${pickS(r,['Say yes and that changes tomorrow.','I would make that call for you, and only for you.','I have not told anyone else this.'])}`);}
   add(14+r()*4,pickS(r,['Full control of football operations','Your call on every roster move','No one between you and me']),pickS(r,['Draft, trades, free agency: the final word is yours.','You would report to me and nobody else.','I sign the checks. You make the decisions.']));
@@ -126,13 +119,13 @@ function jobPitch(o,J,g){
 /* you sign with one of the teams on Job offers */
 function jobsSign(tid){const J=G.jobs,g=userGM();if(!J||!g)return null;const o=J.offers.find(x=>x.tid===tid);if(!o)return null;
   G.jobs=null;J.offers.filter(x=>x.kind==='open'&&x.tid!==tid).forEach(x=>awayRelease(x.tid,x.vac));
-  g.ctr={s:G.year,yrs:o.yrs,gy:o.gy};
-  if(o.kind==='stay'){addNews(`Signed a ${o.yrs}-year extension with the ${T(tid).city} ${T(tid).name}${o.gy?` (${o.gy} guaranteed)`:''}.`);return 'stay';}
+  g.ctr={s:G.year,yrs:o.yrs,pts:o.pts||ptsFor(repOf(g),tid)};
+  if(o.kind==='stay'){addNews(`Signed a ${o.yrs}-year extension with the ${T(tid).city} ${T(tid).name}: ${plz(g.ctr.pts,'skill point')} a season.`);skPay(g);return 'stay';}
   const from=J.from,t=T(tid);let old=null;
-  if(o.kind==='poach'){const x=gmOf(tid);if(x&&!x.user){old={id:x.id,ten:Math.max(1,G.year-x.y0),rec:`${t.w}–${t.l}`};x.firedY=G.year;x.lastTid=tid;x.tid=null;x.idle=0;}}
+  if(o.kind==='poach'){const x=gmOf(tid);if(x&&!x.user){old={id:x.id,ten:Math.max(1,G.year-x.y0),rec:`${t.w}–${t.l}`};x.firedY=G.year;x.lastTid=tid;x.tid=null;x.idle=0;delete x.ctr;}}
   g.lastTid=from;g.tid=tid;g.y0=G.year;g.idle=0;gmSync(t);G.user=tid;
-  (G.wkEv=G.wkEv||[]).push({k:'gm',tid,why:o.kind==='poach'?'fired':(o.vac&&o.vac.why)||'ret',old:o.kind==='poach'?(old&&old.id):(o.vac&&o.vac.old),ten:o.kind==='poach'?(old&&old.ten)||0:(o.vac&&o.vac.ten)||0,rec:o.kind==='poach'?(old&&old.rec)||'':(o.vac&&o.vac.rec)||'',gid:g.id,pur:J.offers.filter(x=>x.tid!==tid&&x.kind!=='stay').slice(0,3).map(x=>x.tid).filter(x=>gmOf(x)).map(x=>({tid:x,gid:gmOf(x).id}))});
-  userDesk(tid);
+  (G.wkEv=G.wkEv||[]).push({k:'gm',tid,why:o.kind==='poach'?'exp':(o.vac&&o.vac.why)||'ret',old:o.kind==='poach'?(old&&old.id):(o.vac&&o.vac.old),ten:o.kind==='poach'?(old&&old.ten)||0:(o.vac&&o.vac.ten)||0,rec:o.kind==='poach'?(old&&old.rec)||'':(o.vac&&o.vac.rec)||'',gid:g.id,pur:J.offers.filter(x=>x.tid!==tid&&x.kind!=='stay').slice(0,3).map(x=>x.tid).filter(x=>gmOf(x)).map(x=>({tid:x,gid:gmOf(x).id}))});
+  userDesk(tid);skPay(g);
   awayRelease(from,{why:'left',old:g.id,ten:J.ten||1,rec:''});   /* your old team hires your successor and gets on with its offseason */
   return 'move';}
 /* you turn every offer down and walk away: out of work, on the beach */

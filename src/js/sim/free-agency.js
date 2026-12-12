@@ -23,13 +23,13 @@ let _faF=new Map();
 /* every non-money pull a team has on a player, by reason (cached for the offer window) */
 /* a franchise's history: titles and Gridiron Bowl appearances (0..1) */
 function orgLeg(tid){return Math.min(1,wxTitles(tid)*.25+((typeof wxGBApps==='function'?wxGBApps(tid).length:0))*.08);}
-function faPull(tid,p){const k=tid*1e6+p.id;let f=_faF.get(k);if(f)return f;const pr=faPrefs(p),str=(G.fae&&G.fae.str?G.fae.str[tid]:null)??.5,q=tid===G.user?repQ():gq(tid),
+function faPull(tid,p){const k=tid*1e6+p.id;let f=_faF.get(k);if(f)return f;const pr=faPrefs(p),str=(G.fae&&G.fae.str?G.fae.str[tid]:null)??.5,q=tid===G.user?2*repQ():gq(tid),
     leg=orgLeg(tid),fit=fitGain(tid,p);
   f={win:1+pr.win*(str-.5)*1.3,gm:1+pr.gm*.45*q,home:1+pr.home*homeOf(p,tid)*.9,leg:1+pr.leg*.55*leg,role:fit>0?1+pr.role*.35:1-pr.role*.3};
   f.all=f.win*f.gm*f.home*f.leg*f.role;_faF.set(k,f);return f;}
 const faMoney=(amt,p)=>Math.pow(amt/p.ask,1.5+.8*faPrefs(p).m);
 const faYears=(p,yrs)=>p.age>=29?1+.06*((yrs||2)-2):p.age<=25?1-.03*((yrs||2)-2):1;
-const offerWeight=(tid,amt,p,yrs)=>faMoney(amt,p)*faPull(tid,p).all*faYears(p,yrs);
+const offerWeight=(tid,amt,p,yrs)=>faMoney(amt,p)*faPull(tid,p).all*faYears(p,yrs)*(tid===G.user?1+.05*usk('fa'):1);   /* your Free agency skill: up to 5% more appeal */
 /* why he signed where he did: the reason that most separated the winner from the best competing offer */
 function faWhy(p,win,offs){const fw=faPull(win.tid,p),others=offs.filter(o=>o!==win);
   if(!others.length){const best=['win','home','leg','gm','role'].map(k=>[k,fw[k]]).sort((a,b)=>b[1]-a[1])[0];return best[1]>1.12?best[0]:'only';}
@@ -53,7 +53,7 @@ function faValue(tid,p){
   return Math.max(0,g+youth-age)*POS_W[p.pos];
 }
 /* does this front office spot a hidden gem? fixed per GM and prospect; sharp scouts usually do, weak ones rarely */
-function gemSpot(tid,p){const g=gmOf(tid);if(!g||tid===G.user)return false;const sk=gsk(tid,'dr');return seeded(g.id*131+p.id)()<clamp(.12+.65*sk,.02,.8);}
+function gemSpot(tid,p){const g=gmOf(tid);if(!g)return false;if(tid===G.user||g.user){const s=usk('dr');return !!s&&seeded(g.id*131+p.id)()<clamp(.12+.65*s,.02,.8);}const sk=gsk(tid,'dr');return seeded(g.id*131+p.id)()<clamp(.12+.65*sk,.02,.8);}
 /* a team over the cap can pay a team with room to take a bad contract; disciplined GMs with space take those deals */
 function salaryDump(tid){if(tid===G.user||!tradeOpen())return false;
   const bad=roster(tid).filter(p=>p.yrs>0&&!tradedNow(p)&&p.salary>=5&&p.salary>askSalary(p)*1.3).sort((a,b)=>(b.salary-askSalary(b))*b.yrs-(a.salary-askSalary(a))*a.yrs)[0];if(!bad)return false;
