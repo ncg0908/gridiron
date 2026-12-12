@@ -790,7 +790,7 @@ function fvBuild(g,i,ko,pp){
 
   /* ----- runs (and fumbles) ----- */
   {
-    const fum=kind==='fum',n=isTD?toGoal+4.5:isSaf?-yl-2.5:fum?(/touchback/.test(p.txt||'')?toGoal+2:(100-post[1])-yl):playGain(p)??0,big=n>=13||m.brk;
+    const fum=kind==='fum',n=isTD?toGoal+4.5:isSaf?-yl-2.5:fum?(/touchback/.test(p.txt||'')?toGoal+2:m.fa!=null?m.fa-yl:(100-post[1])-yl):playGain(p)??0,big=n>=13||m.brk;
     const car=isQ?O.QB:O.RB,x0=R();if(ruId!=null)car.plId=ruId;
     /* (the playbook) the scheme sets where it hits and the backfield action that gets it there: inside zone at a guard,
        the stretch and outside zone outside the tight end, power off tackle behind a pulling guard, counter with a jab step

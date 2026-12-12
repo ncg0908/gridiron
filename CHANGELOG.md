@@ -2,6 +2,30 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Live field: four new checks, and the fixes they called for
+
+The live audit (`tests/suites/live.js`) now checks four more things on every play of four games, plus 24 extra games
+where only touchdowns, fumbles, muffs and returns are built (those come up only a few times a game). Each was fixed in
+the field animation, and building a play is no slower than before (about 122 ms against 123 ms in the same run).
+
+- **Return tacklers.** The man the play-by-play credits with the tackle on a return must be within 1.5 yards of the
+  returner when he goes down. 7 of 120 were farther. Now the credited tackler is brought in to arm's length, and when
+  a teammate is the one actually making the hit at that moment, the two swap places in the picture. Now 0 of 120.
+- **Muffs and fumbles.** The ball must come loose where the play-by-play says, and the man who ends up with it must
+  finish on the game's spot for the next play. 5 of 42 were off, mostly scoop-and-returns where the runner ran back
+  to the spot he was tackled. The fumble spot now comes from the game's own record, and a downed man no longer slides
+  after the whistle. Now 0 of 42.
+- **Defenders after a score.** Defenders standing still for half a second after a touchdown, on their feet, counted as
+  frozen. There were 394 such cases in 73 scores. Now defenders ease off, jog toward the scorer and peel away to the
+  sideline. Now 0.
+- **Players too close.** Two players' centres closer than 0.75 yard for more than a quarter second, both standing,
+  except handoffs, a pass and its catcher, a tackler wrapping up his runner and two men going up for the same ball.
+  There were 53. Two tacklers hitting the same runner now come in from different sides, and the tackler the game
+  credits keeps contact without being pushed off. Now 4, and the test fails above 4: an offensive lineman engaged
+  with the pass rusher just before a sack, two defenders crossing at a strip sack, a lineman falling on a loose ball
+  next to the man who knocked it out, and two teammates walking 0.71 yard apart after the whistle.
+- Along the way the older checks improved too: sudden jolts went from 123 to 44, and bodies overlapping from 24+9 to 12+8.
+
 ## Real-browser checks, and the tests run on every pull request
 
 - A new test suite, `browser`, opens the game in a real browser (Chromium, through Playwright). It takes a picture of
@@ -11,8 +35,9 @@ What changed in Gridiron Football League, and why. Newest first.
   roughly an older phone) in clear weather, rain and snow, and measures how long each play takes to prepare and how
   many frames a second the field draws. The first run's numbers are saved, and later runs may not fall more than 20%
   behind on frame rate or take more than 30% longer to prepare a play. Clear weather must also reach 30 frames a
-  second, and no play may take more than 1.5 seconds to prepare. (Rain and snow are slower: on the first run, with the
-  processor slowed four times, clear weather drew 60 frames a second, rain 26 and snow 16.)
+  second, and no play may take more than 1.5 seconds to prepare. (Rain and snow are slower. With the processor slowed four
+  times, the saved numbers are 60 frames a second in clear weather, 37 in rain and 20 in snow, and about 0.23 seconds
+  to prepare a play. An earlier run measured 26 and 16 for rain and snow, so these numbers move from run to run.)
 - The machine these changes are made on has no browser and is not allowed to install one, so there the suite is
   shown as SKIP (never as a pass). A new GitHub Actions workflow (`.github/workflows/test.yml`) runs the whole
   `npm test` on every pull request with Chromium installed, and there a missing browser is a failure. The first run
