@@ -1,0 +1,20 @@
+{
+ "clear": {
+  "fpsMedian": 60,
+  "prepMedianMs": 229,
+  "prepP95Ms": 239,
+  "slowFrameMs": 17
+ },
+ "rain": {
+  "fpsMedian": 37,
+  "prepMedianMs": 227,
+  "prepP95Ms": 244,
+  "slowFrameMs": 30
+ },
+ "snow": {
+  "fpsMedian": 20,
+  "prepMedianMs": 226,
+  "prepP95Ms": 246,
+  "slowFrameMs": 65
+ }
+}

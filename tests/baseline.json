@@ -2,18 +2,18 @@
  "suites": {
   "load": {
    "pass": true,
-   "summary": "loads with 0 errors, build up to date, 5188 KB single file, 37 logos embedded",
+   "summary": "loads with 0 errors, build up to date, 5187 KB single file, 37 logos embedded",
    "problems": [],
    "details": {
     "upToDate": true,
-    "bytes": 5313013,
-    "loadMs": 5553,
+    "bytes": 5311554,
+    "loadMs": 6806,
     "styleBlocks": 7,
     "embeddedLogos": 37,
     "outsideFiles": [],
     "errors": []
    },
-   "seconds": 6,
+   "seconds": 7,
    "title": "Game loads with no errors"
   },
   "sameseed": {
@@ -33,159 +33,160 @@
      }
     }
    },
-   "seconds": 60,
-   "title": "Same seed gives the same league",
-   "note": "same-seed results updated after the step 7 sack tuning (an intended change to how games play out); all other figures are from the original baseline"
+   "seconds": 81,
+   "title": "Same seed gives the same league"
   },
   "boxscore": {
    "pass": true,
-   "summary": "18 games, 2917 plays, 2977 box-score numbers checked, 0 mismatches",
+   "summary": "18 games, 2895 plays, 3020 box-score numbers checked, 0 mismatches",
    "problems": [],
    "details": {
     "games": 18,
-    "plays": 2917,
-    "stats": 2977,
+    "plays": 2895,
+    "stats": 3020,
     "mismatches": 0,
     "examples": []
    },
-   "seconds": 1,
+   "seconds": 2,
    "title": "Box score matches play-by-play"
   },
   "live": {
    "pass": true,
-   "summary": "627 scenes in 4 games: speed 74, overlaps 37+208, far tackles 0/839, spot misses 0/384, wrong returners 0/25, prep median 203.9 ms",
+   "summary": "650 scenes in 4 games: speed 0, jolts 123, overlaps 24+9, far tackles 0/827, spot misses 0/384, wrong returners 0/31, prep median 136.6 ms",
    "problems": [],
    "details": {
     "games": 4,
-    "plays": 627,
-    "actorFrames": 3942444,
-    "speed": 74,
-    "maxSpeed": 11.96,
-    "overlapSameTeam": 37,
-    "overlapOpponents": 208,
-    "tackles": 839,
+    "plays": 650,
+    "actorFrames": 4238014,
+    "speed": 0,
+    "maxSpeed": 10.76,
+    "jolt": 123,
+    "overlapSameTeam": 24,
+    "overlapOpponents": 9,
+    "tackles": 827,
     "tackleFar": 0,
-    "maxTackleDist": 1.36,
+    "maxTackleDist": 1.35,
     "spots": 384,
     "overshoot": 0,
-    "returns": 25,
+    "returns": 31,
     "wrongReturner": 0,
     "errors": 0,
     "ex": {
-     "speed": [
+     "speed": [],
+     "jolt": [
       {
        "game": 0,
-       "play": 6,
+       "play": 23,
        "kind": "play",
-       "type": "run",
-       "who": "0dC1",
-       "yps": 11.1
+       "type": "punt",
+       "who": "1pG0",
+       "ypss": 67
+      },
+      {
+       "game": 0,
+       "play": 23,
+       "kind": "play",
+       "type": "punt",
+       "who": "1pG1",
+       "ypss": 43
       },
       {
        "game": 0,
        "play": 26,
        "kind": "play",
        "type": "pass",
-       "who": "0oRB",
-       "yps": 11.3
+       "who": "1dB1",
+       "ypss": 47
       },
       {
        "game": 0,
-       "play": 40,
+       "play": 31,
        "kind": "play",
-       "type": "td",
-       "who": "0oRB",
-       "yps": 11.1
+       "type": "run",
+       "who": "1dB1",
+       "ypss": 61
       },
       {
        "game": 0,
-       "play": 59,
-       "kind": "play",
-       "type": "inc",
-       "who": "0dN",
-       "yps": 11
-      },
-      {
-       "game": 0,
-       "play": 73,
+       "play": 42,
        "kind": "play",
        "type": "pass",
-       "who": "0oRB",
-       "yps": 11.1
+       "who": "0dB0",
+       "ypss": 52
       }
      ],
      "overlapSameTeam": [
       {
        "game": 0,
-       "play": 34,
+       "play": 11,
        "kind": "play",
        "type": "run",
-       "who": "1dB0+1dB1"
+       "who": "1dL0+1dS0"
       },
       {
        "game": 0,
-       "play": 123,
+       "play": 11,
        "kind": "play",
        "type": "run",
-       "who": "1dL1+1dB0"
+       "who": "1dB0+1dS0"
       },
       {
        "game": 0,
-       "play": 146,
-       "kind": "play",
-       "type": "run",
-       "who": "0dB0+0dB1"
-      },
-      {
-       "game": 0,
-       "play": 164,
+       "play": 42,
        "kind": "play",
        "type": "pass",
-       "who": "1dB1+1dC1"
+       "who": "0dB0+0dS1"
       },
       {
-       "game": 1,
-       "play": 9,
-       "kind": "kickoff",
+       "game": 0,
+       "play": 56,
+       "kind": "play",
+       "type": "run",
+       "who": "1dN+1dS1"
+      },
+      {
+       "game": 0,
+       "play": 110,
+       "kind": "play",
        "type": "pass",
-       "who": "0k2+0k4"
+       "who": "1dB1+1dN"
       }
      ],
      "overlapOpponents": [
       {
        "game": 0,
-       "play": 1,
-       "kind": "play",
-       "type": "run",
-       "who": "0oRB+1dS1"
-      },
-      {
-       "game": 0,
-       "play": 5,
+       "play": 126,
        "kind": "play",
        "type": "pass",
-       "who": "1oTE+0dB0"
+       "who": "1oTE+0dB1"
       },
       {
        "game": 0,
-       "play": 6,
+       "play": 128,
        "kind": "play",
        "type": "run",
-       "who": "1oRB+0dC1"
+       "who": "1oRB+0dS0"
       },
       {
-       "game": 0,
-       "play": 10,
-       "kind": "play",
-       "type": "run",
-       "who": "0oQB+1dB1"
-      },
-      {
-       "game": 0,
-       "play": 12,
+       "game": 1,
+       "play": 36,
        "kind": "play",
        "type": "pass",
-       "who": "0oW0+1dS0"
+       "who": "1oW0+0dC0"
+      },
+      {
+       "game": 1,
+       "play": 69,
+       "kind": "play",
+       "type": "run",
+       "who": "1oRB+0dS1"
+      },
+      {
+       "game": 2,
+       "play": 36,
+       "kind": "play",
+       "type": "pass",
+       "who": "1oW2+0dB1"
       }
      ],
      "tackleFar": [],
@@ -194,30 +195,29 @@
      "errors": []
     },
     "prep": {
-     "scenes": 627,
-     "medianMs": 203.9,
-     "p90Ms": 367.5,
-     "maxMs": 693.4,
-     "meanMs": 227.9
-    },
-    "jolt": 509
+     "scenes": 650,
+     "medianMs": 136.6,
+     "p90Ms": 250,
+     "maxMs": 576.3,
+     "meanMs": 153.7
+    }
    },
-   "seconds": 146,
+   "seconds": 104,
    "title": "Live-game field audit"
   },
   "text": {
    "pass": true,
-   "summary": "105 stories, 2413 play lines and 36 screens read: 0 broken, 0 grammar slips",
+   "summary": "109 stories, 2447 play lines and 39 screens read: 0 broken, 0 grammar slips",
    "problems": [],
    "details": {
-    "stories": 105,
-    "playLines": 2413,
-    "screens": 36,
+    "stories": 109,
+    "playLines": 2447,
+    "screens": 39,
     "counts": {},
     "findings": {},
     "pageErrors": []
    },
-   "seconds": 275,
+   "seconds": 300,
    "title": "Bad-text scan of on-screen text"
   },
   "save": {
@@ -227,7 +227,7 @@
    "details": {
     "roundTrip": {
      "plain": {
-      "bytes": 918373,
+      "bytes": 910348,
       "compressed": false,
       "changedKeys": [],
       "errors": []
@@ -280,278 +280,308 @@
      }
     ]
    },
-   "seconds": 225,
+   "seconds": 246,
    "title": "Save/load round trip and old-save migration"
   },
   "taps": {
    "pass": true,
-   "summary": "300 taps on 36 kinds of button across 29 screens, 0 page errors",
+   "summary": "300 taps on 34 kinds of button across 26 screens, 0 page errors",
    "problems": [],
    "details": {
     "taps": 300,
-    "distinctButtons": 36,
+    "distinctButtons": 34,
     "screens": [
      "history/-/-",
-     "history/book/-",
+     "history/admin/-",
      "history/franchise/-",
      "history/game/-",
      "history/player/-",
-     "history/scor/-",
      "home/-/-",
-     "home/-/live",
+     "home/admin/-",
      "home/book/-",
-     "home/franchise/-",
      "home/game/-",
      "home/player/-",
      "home/story/-",
      "home/team/-",
      "league/-/-",
+     "league/game/-",
      "league/player/-",
      "league/team/-",
      "market/-/-",
      "market/admin/-",
+     "market/book/-",
      "market/game/-",
      "market/neg/-",
+     "market/offers/-",
      "market/player/-",
      "team/-/-",
-     "team/admin/-",
-     "team/book/-",
      "team/game/-",
-     "team/gm/-",
-     "team/offers/-",
      "team/player/-"
     ],
     "errors": [],
-    "seconds": 930
+    "seconds": 759
    },
-   "seconds": 931,
+   "seconds": 760,
    "title": "Random-tap scan of every screen"
   },
   "screens": {
    "pass": true,
-   "summary": "33 screen snapshots (3 phone sizes), saved new snapshots; real screenshots not possible here",
+   "summary": "33 screen snapshots (3 phone sizes), compared with saved snapshots; real screenshots not possible here",
    "problems": [],
    "details": {
     "screens": {
      "title@375x667": {
       "elements": 523,
-      "digest": "887fd519c215"
+      "digest": "887fd519c215",
+      "changes": 0
      },
      "home@375x667": {
-      "elements": 879,
-      "digest": "58cb756208f8"
+      "elements": 839,
+      "digest": "e907d150a86a",
+      "changes": 0
      },
      "home-games@375x667": {
-      "elements": 729,
-      "digest": "1a27aa975350"
+      "elements": 728,
+      "digest": "936de28e9c81",
+      "changes": 0
      },
      "team@375x667": {
-      "elements": 2039,
-      "digest": "fc7f83dbd928"
+      "elements": 2002,
+      "digest": "94fcda1bff0d",
+      "changes": 0
      },
      "market@375x667": {
-      "elements": 2801,
-      "digest": "055a0070c582"
+      "elements": 2800,
+      "digest": "310d67a4658e",
+      "changes": 0
      },
      "league@375x667": {
-      "elements": 869,
-      "digest": "5af4803fe749"
+      "elements": 868,
+      "digest": "b6501fca8f7c",
+      "changes": 0
      },
      "history@375x667": {
-      "elements": 684,
-      "digest": "eb12b979b290"
+      "elements": 683,
+      "digest": "864deaa26f97",
+      "changes": 0
      },
      "player-card@375x667": {
-      "elements": 2208,
-      "digest": "c765a281fc41"
+      "elements": 2162,
+      "digest": "b8659b439a03",
+      "changes": 0
      },
      "team-page@375x667": {
-      "elements": 2514,
-      "digest": "53ead40dbdba"
+      "elements": 2491,
+      "digest": "c7daa3218a67",
+      "changes": 0
      },
      "story@375x667": {
-      "elements": 2374,
-      "digest": "e5c9c7672f90"
+      "elements": 2351,
+      "digest": "020ca5953a16",
+      "changes": 0
      },
      "box-score@375x667": {
-      "elements": 968,
-      "digest": "be5ff3c38495"
+      "elements": 967,
+      "digest": "c17caa773571",
+      "changes": 0
      },
      "title@390x844": {
       "elements": 523,
-      "digest": "887fd519c215"
+      "digest": "887fd519c215",
+      "changes": 0
      },
      "home@390x844": {
-      "elements": 879,
-      "digest": "58cb756208f8"
+      "elements": 839,
+      "digest": "e907d150a86a",
+      "changes": 0
      },
      "home-games@390x844": {
-      "elements": 729,
-      "digest": "1a27aa975350"
+      "elements": 728,
+      "digest": "936de28e9c81",
+      "changes": 0
      },
      "team@390x844": {
-      "elements": 2039,
-      "digest": "fc7f83dbd928"
+      "elements": 2002,
+      "digest": "94fcda1bff0d",
+      "changes": 0
      },
      "market@390x844": {
-      "elements": 2801,
-      "digest": "055a0070c582"
+      "elements": 2800,
+      "digest": "310d67a4658e",
+      "changes": 0
      },
      "league@390x844": {
-      "elements": 869,
-      "digest": "5af4803fe749"
+      "elements": 868,
+      "digest": "b6501fca8f7c",
+      "changes": 0
      },
      "history@390x844": {
-      "elements": 684,
-      "digest": "eb12b979b290"
+      "elements": 683,
+      "digest": "864deaa26f97",
+      "changes": 0
      },
      "player-card@390x844": {
-      "elements": 2208,
-      "digest": "c765a281fc41"
+      "elements": 2162,
+      "digest": "b8659b439a03",
+      "changes": 0
      },
      "team-page@390x844": {
-      "elements": 2514,
-      "digest": "53ead40dbdba"
+      "elements": 2491,
+      "digest": "c7daa3218a67",
+      "changes": 0
      },
      "story@390x844": {
-      "elements": 2374,
-      "digest": "e5c9c7672f90"
+      "elements": 2351,
+      "digest": "020ca5953a16",
+      "changes": 0
      },
      "box-score@390x844": {
-      "elements": 968,
-      "digest": "be5ff3c38495"
+      "elements": 967,
+      "digest": "c17caa773571",
+      "changes": 0
      },
      "title@430x932": {
       "elements": 523,
-      "digest": "887fd519c215"
+      "digest": "887fd519c215",
+      "changes": 0
      },
      "home@430x932": {
-      "elements": 879,
-      "digest": "58cb756208f8"
+      "elements": 839,
+      "digest": "e907d150a86a",
+      "changes": 0
      },
      "home-games@430x932": {
-      "elements": 729,
-      "digest": "1a27aa975350"
+      "elements": 728,
+      "digest": "936de28e9c81",
+      "changes": 0
      },
      "team@430x932": {
-      "elements": 2039,
-      "digest": "fc7f83dbd928"
+      "elements": 2002,
+      "digest": "94fcda1bff0d",
+      "changes": 0
      },
      "market@430x932": {
-      "elements": 2801,
-      "digest": "055a0070c582"
+      "elements": 2800,
+      "digest": "310d67a4658e",
+      "changes": 0
      },
      "league@430x932": {
-      "elements": 869,
-      "digest": "5af4803fe749"
+      "elements": 868,
+      "digest": "b6501fca8f7c",
+      "changes": 0
      },
      "history@430x932": {
-      "elements": 684,
-      "digest": "eb12b979b290"
+      "elements": 683,
+      "digest": "864deaa26f97",
+      "changes": 0
      },
      "player-card@430x932": {
-      "elements": 2208,
-      "digest": "c765a281fc41"
+      "elements": 2162,
+      "digest": "b8659b439a03",
+      "changes": 0
      },
      "team-page@430x932": {
-      "elements": 2514,
-      "digest": "53ead40dbdba"
+      "elements": 2491,
+      "digest": "c7daa3218a67",
+      "changes": 0
      },
      "story@430x932": {
-      "elements": 2374,
-      "digest": "e5c9c7672f90"
+      "elements": 2351,
+      "digest": "020ca5953a16",
+      "changes": 0
      },
      "box-score@430x932": {
-      "elements": 968,
-      "digest": "be5ff3c38495"
+      "elements": 967,
+      "digest": "c17caa773571",
+      "changes": 0
      }
     },
-    "mode": "saved new snapshots",
+    "mode": "compared with saved snapshots",
     "realScreenshots": "not taken: there is no browser in this environment (run node tests/screenshots.js on a computer with Playwright)"
    },
-   "seconds": 284,
+   "seconds": 289,
    "title": "Every main screen at phone sizes"
   },
   "autoplay": {
    "pass": true,
-   "summary": "10 seasons through the menus, 204 taps, 9 save reopens, 0 page errors, 760s",
+   "summary": "10 seasons through the menus, 159 taps, 9 save reopens, 0 page errors, 651s",
    "problems": [],
    "details": {
     "seasons": 10,
-    "steps": 204,
+    "steps": 159,
     "reloads": 9,
     "errors": [],
     "problems": [],
     "perSeason": [
      {
       "year": 2026,
-      "seconds": 57,
-      "champion": "IND",
+      "seconds": 61,
+      "champion": "CIN",
       "taps": 27
      },
      {
       "year": 2027,
-      "seconds": 73,
-      "champion": "MIA",
+      "seconds": 87,
+      "champion": "GBL",
       "taps": 29
      },
      {
       "year": 2028,
-      "seconds": 65,
+      "seconds": 58,
       "champion": "IND",
-      "taps": 28
+      "taps": 10
      },
      {
       "year": 2029,
-      "seconds": 102,
-      "champion": "PIT",
-      "taps": 13
+      "seconds": 12,
+      "champion": "CLE",
+      "taps": 5
      },
      {
       "year": 2030,
-      "seconds": 10,
-      "champion": "DAL",
-      "taps": 5
+      "seconds": 12,
+      "champion": "CLE",
+      "taps": 4
      },
      {
       "year": 2031,
-      "seconds": 174,
-      "champion": "PIT",
-      "taps": 59
+      "seconds": 11,
+      "champion": "SFF",
+      "taps": 4
      },
      {
       "year": 2032,
-      "seconds": 136,
-      "champion": "WAS",
-      "taps": 33
+      "seconds": 10,
+      "champion": "NYS",
+      "taps": 4
      },
      {
       "year": 2033,
-      "seconds": 68,
-      "champion": "TBC",
-      "taps": 11
+      "seconds": 198,
+      "champion": "NYS",
+      "taps": 47
      },
      {
       "year": 2034,
-      "seconds": 12,
-      "champion": "NYS",
-      "taps": 5
+      "seconds": 100,
+      "champion": "DEN",
+      "taps": 29
      },
      {
       "year": 2035,
-      "seconds": 11,
-      "champion": "PIT",
-      "taps": 4
+      "seconds": 49,
+      "champion": "LVH",
+      "taps": 10
      }
     ],
-    "rosterMoves": 11,
-    "saveBytes": 334020,
-    "seconds": 760
+    "rosterMoves": 7,
+    "saveBytes": 456012,
+    "seconds": 651
    },
-   "seconds": 760,
+   "seconds": 651,
    "title": "Multi-season autoplay through the real menus"
   }
  },
- "date": "2026-12-11T18:43:22.826Z",
- "commit": "213df33"
+ "date": "2026-12-11T23:42:31.321Z",
+ "commit": "c7cea67"
 }

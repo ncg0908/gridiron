@@ -2,6 +2,23 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Real-browser checks, and the tests run on every pull request
+
+- A new test suite, `browser`, opens the game in a real browser (Chromium, through Playwright). It takes a picture of
+  every main screen at the three iPhone sizes and compares it pixel by pixel with saved pictures: a screen fails when
+  more than 0.1% of its pixels change noticeably, and the differing picture is kept for a look.
+- The same suite watches a live game with the computer's processor slowed down four times (Chrome's own throttling,
+  roughly an older phone) in clear weather, rain and snow, and measures how long each play takes to prepare and how
+  many frames a second the field draws. The first run's numbers are saved, and later runs may not fall more than 20%
+  behind on frame rate or take more than 30% longer to prepare a play. Clear weather must also reach 30 frames a
+  second, and no play may take more than 1.5 seconds to prepare. (Rain and snow are slower: on the first run, with the
+  processor slowed four times, clear weather drew 60 frames a second, rain 26 and snow 16.)
+- The machine these changes are made on has no browser and is not allowed to install one, so there the suite is
+  shown as SKIP (never as a pass). A new GitHub Actions workflow (`.github/workflows/test.yml`) runs the whole
+  `npm test` on every pull request with Chromium installed, and there a missing browser is a failure. The first run
+  saves the reference pictures and commits them to the pull request, so later runs compare against them.
+- `npm test` now prints SKIP for a suite that could not run, and the final line says which ones were skipped.
+
 ## Balance: 20 seasons checked, sacks brought up to real levels
 
 Three leagues were each played for 20 seasons through the same calls the menus make, before and after this change,

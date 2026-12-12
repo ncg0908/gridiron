@@ -1,0 +1,151 @@
+/* Real browser (Chromium through Playwright). Two checks the page-model suites can't make:
+   1. Pixel screenshots of every main screen at three iPhone sizes, compared with saved pictures in
+      tests/baseline/pixels. A screen fails when more than 0.1% of its pixels differ noticeably.
+   2. Live-game speed with the CPU slowed down 4 times (Chrome's own throttling, roughly an older iPhone):
+      how long each play takes to prepare, and the frame rate of the field in clear weather, rain and snow.
+   Needs Playwright and its Chromium. Where there is none (the machine this suite was written on has no
+   browser and must not install one) the suite is reported as SKIPPED, never as passed. On GitHub Actions
+   (.github/workflows/test.yml) Chromium is installed and the suite must run: CI=true turns a missing browser
+   into a failure. When there are no saved pictures yet (or with --update-screens) it saves new ones, and the
+   same for the speed numbers (tests/baseline/browser-speed.json): later runs are held to them. Rain and snow
+   are measured and held to their first-run numbers; clear weather must also reach 30 frames a second. */
+'use strict';
+const path=require('path'),fs=require('fs'),zlib=require('zlib');
+const SIZES=[[375,667,'iPhone SE'],[390,844,'iPhone 14'],[430,932,'iPhone 14 Pro Max']];
+const DIR=path.join(__dirname,'../baseline/pixels');
+const PIX_TOL=0.001;            /* share of pixels that may differ */
+const CH_TOL=40;                /* a pixel differs when any colour channel moves by more than this (0-255) */
+const FPS_MIN=30,PREP_MAX=1500; /* with the CPU slowed 4 times, in clear weather: median frame rate at least 30, median prep under 1.5 s */
+const SPEED_FILE=path.join(__dirname,'../baseline/browser-speed.json');   /* the first run's speed numbers; later runs may not fall more than this far behind them: */
+const FPS_DROP=.8,PREP_GROW=1.3,PREP_SLACK=30;   /* frame rate at least 80% of it, prep time at most 30% (plus 30 ms) over it */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---- a small PNG reader (8-bit RGB or RGBA, as Chromium writes them) ---- */
+function readPng(buf){
+  let p=8,w=0,h=0,ct=0,bd=0;const idat=[];
+  while(p<buf.length){const len=buf.readUInt32BE(p),type=buf.toString('ascii',p+4,p+8),data=buf.subarray(p+8,p+8+len);p+=12+len;
+    if(type==='IHDR'){w=data.readUInt32BE(0);h=data.readUInt32BE(4);bd=data[8];ct=data[9];if(data[12])throw new Error('interlaced PNG');}
+    else if(type==='IDAT')idat.push(data);else if(type==='IEND')break;}
+  if(bd!==8||(ct!==2&&ct!==6))throw new Error(`unsupported PNG (depth ${bd}, colour type ${ct})`);
+  const bpp=ct===6?4:3,stride=w*bpp,raw=zlib.inflateSync(Buffer.concat(idat)),out=Buffer.alloc(w*h*4);let prev=Buffer.alloc(stride),cur;
+  for(let y=0;y<h;y++){const f=raw[y*(stride+1)];cur=Buffer.from(raw.subarray(y*(stride+1)+1,(y+1)*(stride+1)));
+    for(let x=0;x<stride;x++){const a=x>=bpp?cur[x-bpp]:0,b=prev[x],c=x>=bpp?prev[x-bpp]:0;
+      if(f===1)cur[x]=(cur[x]+a)&255;else if(f===2)cur[x]=(cur[x]+b)&255;else if(f===3)cur[x]=(cur[x]+((a+b)>>1))&255;
+      else if(f===4){const pp=a+b-c,pa=Math.abs(pp-a),pb=Math.abs(pp-b),pc=Math.abs(pp-c);cur[x]=(cur[x]+(pa<=pb&&pa<=pc?a:pb<=pc?b:c))&255;}}
+    for(let x=0;x<w;x++){const o=(y*w+x)*4;out[o]=cur[x*bpp];out[o+1]=cur[x*bpp+1];out[o+2]=cur[x*bpp+2];out[o+3]=bpp===4?cur[x*bpp+3]:255;}prev=cur;}
+  return {w,h,px:out};
+}
+function comparePng(a,b){
+  const A=readPng(a),B=readPng(b);if(A.w!==B.w||A.h!==B.h)return {sizeChanged:`${A.w}x${A.h} -> ${B.w}x${B.h}`,share:1};
+  let n=0,minY=1e9,maxY=-1;for(let i=0;i<A.px.length;i+=4){if(Math.abs(A.px[i]-B.px[i])>CH_TOL||Math.abs(A.px[i+1]-B.px[i+1])>CH_TOL||Math.abs(A.px[i+2]-B.px[i+2])>CH_TOL){n++;const y=(i/4/A.w)|0;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+  return {share:n/(A.w*A.h),pixels:n,rows:n?`${minY}-${maxY}`:''};
+}
+
+/* the same random numbers on every run, as in the other suites */
+const SEED_SCRIPT=seed=>`(()=>{let s=${seed}|0;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();`;
+
+async function click(page,sel,wait=700){const l=page.locator(sel).first();if(!(await l.count()))return false;await l.click({timeout:5000}).catch(()=>{});await page.waitForTimeout(wait);return true;}
+async function settle(page,max=20000){const t0=Date.now();let last='';while(Date.now()-t0<max){const s=await page.evaluate(()=>{try{return G.year+'|'+G.phase+'|'+G.week+'|'+document.body.textContent.length+'|'+!!document.querySelector('.pg-ov');}catch(e){return '';}});if(s===last&&!s.endsWith('true'))return;last=s;await page.waitForTimeout(400);}}
+async function newLeague(page){
+  await page.waitForTimeout(1500);
+  await page.getByText('Start your dynasty').first().click();await page.waitForTimeout(800);
+  const ins=page.locator('input');await ins.nth(0).fill('Test');await ins.nth(1).fill('Owner');
+  await click(page,'[data-act=gmDone]',800);await click(page,'[data-act=randTeam]',9000);
+  for(let i=0;i<2;i++)await click(page,'[data-act=slotSel]',1500);
+  await click(page,'[data-act=welcomeClose]',600);
+  const ph=await page.evaluate(()=>G.phase);if(ph!=='regular')throw new Error('new league did not reach the regular season: '+ph);
+}
+const reset=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;});
+const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
+  ['home-games',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');}],
+  ['team',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');}],
+  ['market',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=market]');}],
+  ['league',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');}],
+  ['history',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=history]');}],
+  ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await click(p,'[data-act=player]');}],
+  ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=team]');}],
+  ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=story]');}],
+  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await click(p,'[data-act=game]');}]];
+
+async function shot(page){
+  await page.waitForTimeout(400);
+  return page.screenshot({fullPage:true,animations:'disabled',caret:'hide'});
+}
+
+/* live game with the CPU slowed 4 times: prep time of each play (fvCast, the build itself: fvScript also answers from its cache) and the
+   gaps between drawn frames (fvFrame) */
+async function liveSpeed(browser,file,wx){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+  const page=await ctx.newPage();await page.addInitScript(SEED_SCRIPT(77));
+  await page.goto('file://'+file);await newLeague(page);
+  await page.evaluate(w=>{const g=G.sched[G.week].find(x=>x.h===G.user||x.a===G.user);if(g&&w)g.wx=w;
+    window.__prep=[];window.__frames=[];const S=fvCast;fvCast=function(){const t=performance.now();try{return S.apply(this,arguments);}finally{__prep.push(performance.now()-t);}};
+    const F=fvFrame;fvFrame=function(){__frames.push(performance.now());return F.apply(this,arguments);};},wx);
+  const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  await click(page,'[data-act=watch]',1500);
+  await page.evaluate(()=>{__prep.length=0;__frames.length=0;});await page.waitForTimeout(20000);
+  const r=await page.evaluate(()=>({prep:__prep.slice(),frames:__frames.slice(),live:!!UI.live}));
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await ctx.close();
+  const med=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)];},p95=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length*.95)];};
+  /* frame gaps inside runs of animation (a gap over 250 ms is a pause between plays, not a dropped frame) */
+  const gaps=[];for(let i=1;i<r.frames.length;i++){const d=r.frames[i]-r.frames[i-1];if(d<250)gaps.push(d);}
+  const mg=med(gaps);
+  return {weather:wx?wx[0]:'clear',live:r.live,plays:r.prep.length,prepMedianMs:r.prep.length?Math.round(med(r.prep)):null,prepP95Ms:r.prep.length?Math.round(p95(r.prep)):null,
+    frames:r.frames.length,fpsMedian:mg?Math.round(1000/mg):null,slowFrameMs:gaps.length?Math.round(p95(gaps)):null};
+}
+
+async function run(ctx){
+  let pw;try{pw=require('playwright');}catch(e){pw=null;}
+  const needBrowser=!!process.env.CI;
+  let browser=null,why='';
+  if(!pw)why='Playwright is not installed';
+  else{let exe='';try{exe=pw.chromium.executablePath();}catch(e){}
+    /* look for Chromium before starting anything: where it isn't installed, nothing is launched */
+    if(!exe||!fs.existsSync(exe))why='Chromium is not installed';
+    else{try{browser=await pw.chromium.launch();}catch(e){why=String(e.message||e).split('\n')[0];}}}
+  if(!browser){
+    const msg=`not run here: no Chromium (${why.slice(0,120)})`;
+    return needBrowser?{pass:false,summary:msg,problems:['CI must run the browser suite: '+why]}:{pass:true,skipped:true,summary:msg+'; runs on GitHub Actions',problems:[],details:{skipped:why}};
+  }
+  const update=!!ctx.updateScreens||!fs.existsSync(DIR)||!fs.readdirSync(DIR).some(f=>f.endsWith('.png'));
+  const problems=[],out={screens:{},speed:[]};
+  try{
+    for(const [w,h,label] of SIZES){
+      const c=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+      const page=await c.newPage();const errs=[];page.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
+      await page.addInitScript(SEED_SCRIPT(61));
+      try{
+        await page.goto('file://'+ctx.file);await page.waitForTimeout(1500);
+        const snaps={title:await shot(page)};
+        await newLeague(page);
+        for(let i=0;i<2;i++){await click(page,'[data-act=play]',500);await settle(page);}
+        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);snaps[name]=await shot(page);}
+        for(const name in snaps){const key=`${name}@${w}x${h}`,f=path.join(DIR,key+'.png');
+          if(update){fs.mkdirSync(DIR,{recursive:true});fs.writeFileSync(f,snaps[name]);out.screens[key]={saved:true};}
+          else if(!fs.existsSync(f))problems.push(key+': no saved picture to compare with');
+          else{const d=comparePng(fs.readFileSync(f),snaps[name]);out.screens[key]=d;
+            if(d.sizeChanged||d.share>PIX_TOL){problems.push(`${key}: ${d.sizeChanged?'page size changed '+d.sizeChanged:(100*d.share).toFixed(2)+'% of pixels differ (rows '+d.rows+')'}`);
+              fs.mkdirSync(path.join(__dirname,'../results/pixels'),{recursive:true});fs.writeFileSync(path.join(__dirname,'../results/pixels',key+'.png'),snaps[name]);}}}
+        if(errs.length)problems.push(`${label}: page errors: ${errs.slice(0,2).join(' / ')}`);
+      }catch(e){problems.push(label+' crashed: '+String(e.stack||e).split('\n').slice(0,2).join(' | '));}
+      await c.close();
+    }
+    const base=!ctx.updateScreens&&fs.existsSync(SPEED_FILE)?JSON.parse(fs.readFileSync(SPEED_FILE,'utf8')):null;
+    for(const wx of [null,['rain',52],['snow',28]]){
+      try{const s=await liveSpeed(browser,ctx.file,wx);out.speed.push(s);const b=base&&base[s.weather];
+        if(!s.live||!s.frames)problems.push(`live ${s.weather}: the live game did not animate`);
+        else{if(s.weather==='clear'&&s.fpsMedian<FPS_MIN)problems.push(`live clear: ${s.fpsMedian} frames a second with the CPU slowed 4x (needs ${FPS_MIN})`);
+          if(s.prepMedianMs>PREP_MAX)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare with the CPU slowed 4x (limit ${PREP_MAX})`);
+          if(b&&b.fpsMedian&&s.fpsMedian<b.fpsMedian*FPS_DROP)problems.push(`live ${s.weather}: ${s.fpsMedian} frames a second, down from ${b.fpsMedian} on the first run`);
+          if(b&&b.prepMedianMs!=null&&s.prepMedianMs>b.prepMedianMs*PREP_GROW+PREP_SLACK)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare, up from ${b.prepMedianMs} on the first run`);}
+      }catch(e){problems.push(`live ${wx?wx[0]:'clear'} crashed: `+String(e.message||e).split('\n')[0]);}
+    }
+    if(!base&&out.speed.length===3&&out.speed.every(s=>s.frames)){fs.mkdirSync(path.dirname(SPEED_FILE),{recursive:true});fs.writeFileSync(SPEED_FILE,JSON.stringify(Object.fromEntries(out.speed.map(s=>[s.weather,{fpsMedian:s.fpsMedian,prepMedianMs:s.prepMedianMs,prepP95Ms:s.prepP95Ms,slowFrameMs:s.slowFrameMs}])),null,1)+'\n');out.speedSaved=true;}
+    out.speedBase=base;
+  }finally{await browser.close();}
+  const n=Object.keys(out.screens).length,sp=out.speed.map(s=>`${s.weather} ${s.fpsMedian} fps, prep ${s.prepMedianMs} ms`).join('; ');
+  out.mode=update?'saved new pictures':'compared with saved pictures';
+  return {pass:!problems.length,summary:`Chromium: ${n} screenshots (${SIZES.length} iPhone sizes), ${out.mode}${problems.length?', '+problems.length+' problems':''}; CPU slowed 4x: ${sp}`,problems,details:out};
+}
+module.exports={name:'browser',title:'Real browser: pixels and speed (Chromium)',run,readPng,comparePng};
+if(require.main===module)run({file:process.argv[2]||path.join(__dirname,'../../index.html'),updateScreens:!!process.env.UPDATE}).then(r=>{console.log(JSON.stringify(r,null,1).slice(0,6000));process.exit(0);});
