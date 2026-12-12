@@ -29,6 +29,13 @@ comes back.
   offer scrolls a little on smaller phones instead of shrinking the picture. The browser test checks that the quiet
   screen doesn't scroll, that the beach is a proper size, and that it doesn't change size when a call comes in.
 
+**The picture check was comparing the wrong pictures.** While checking the new beach and grade pictures, it turned out
+that every saved picture since the browser test was added showed the same thing: the league scoreboard that opens after
+a week is played. It covered the whole page, so every screen (home, team, league, box score and the rest) was a picture
+of the week's scores, and the second week never got played because the scoreboard was in the way. The browser test now
+closes the scoreboard before each screen, fails if anything covers a screen, fails if two screens come out as the same
+picture, and checks that two weeks really were played. All the saved pictures were thrown out and taken again.
+
 **Why the picture check missed the beach and the grades.** The saved pictures it compares against were taken after
 round 1, when both were already broken, and neither screen was among the pictures (no draft recap and no beach in
 the first two weeks of a new league). Both are now part of the browser test at all three iPhone sizes: a page of every

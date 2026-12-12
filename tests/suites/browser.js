@@ -56,7 +56,9 @@ async function newLeague(page){
   await click(page,'[data-act=welcomeClose]',600);
   const ph=await page.evaluate(()=>G.phase);if(ph!=='regular')throw new Error('new league did not reach the regular season: '+ph);
 }
-const reset=page=>page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;});
+/* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
+const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;});};
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
   ['home-games',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');}],
   ['team',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');}],
@@ -119,8 +121,15 @@ async function run(ctx){
         await page.goto('file://'+ctx.file);await page.waitForTimeout(1500);
         const snaps={title:await shot(page)};
         await newLeague(page);
-        for(let i=0;i<2;i++){await click(page,'[data-act=play]',500);await settle(page);}
-        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);snaps[name]=await shot(page);}
+        const wk0=await page.evaluate(()=>G.week);
+        for(let i=0;i<2;i++){await closeBoard(page);await click(page,'[data-act=play]',500);await settle(page);}
+        await closeBoard(page);const wk1=await page.evaluate(()=>G.week);
+        if(wk1-wk0!==2)problems.push(`${label}: playing two weeks moved the season ${wk1-wk0} weeks`);
+        for(const [name,go] of SCREENS){await go(page);await settle(page,4000);
+          /* a picture is only worth comparing if it shows its own screen: nothing may cover it */
+          const cover=await page.evaluate(()=>{const e=document.querySelector('.lsb,.pg-ov');return e&&getComputedStyle(e).display!=='none'?e.className:'';});
+          if(cover)problems.push(`${label} ${name}: the screen is covered by "${cover}"`);
+          snaps[name]=await shot(page);}
         /* every draft grade badge, in each place the badges are shown, must wear its grade colour (a plain rule that comes
            later once painted them all grey, and no screen above shows them) */
         await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];const gc=axGradeC;
@@ -139,6 +148,8 @@ async function run(ctx){
         else{if(bq.doc>bq.vh+2)problems.push(`${label}: the quiet beach screen scrolls (${bq.doc} px tall on a ${bq.vh} px screen)`);
           if(bq.h<Math.min(bq.bcn,Math.round(bq.vh*.25)))problems.push(`${label}: the beach is only ${bq.h} px tall (the picture is ${bq.bcn} px, the screen ${bq.vh} px)`);
           if(Math.abs(bk.h-bq.h)>1)problems.push(`${label}: the beach changed size when a call came in (${bq.h} -> ${bk.h} px)`);}
+        /* no two screens may come out as the same picture (once, every picture showed the week's scoreboard) */
+        {const names=Object.keys(snaps);for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)if(Buffer.compare(snaps[names[i]],snaps[names[j]])===0)problems.push(`${label}: the ${names[i]} and ${names[j]} pictures are identical`);}
         for(const name in snaps){const key=`${name}@${w}x${h}`,f=path.join(DIR,key+'.png');
           if(update){fs.mkdirSync(DIR,{recursive:true});fs.writeFileSync(f,snaps[name]);out.screens[key]={saved:true};}
           /* a screen added since the pictures were saved: its first picture is saved (the workflow commits new pictures, never changed ones) */
