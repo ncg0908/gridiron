@@ -43,6 +43,8 @@ the field animation, and building a play is no slower than before (about 122 ms 
   `npm test` on every pull request with Chromium installed, and there a missing browser is a failure. The first run
   saves the reference pictures and commits them to the pull request, so later runs compare against them.
 - `npm test` now prints SKIP for a suite that could not run, and the final line says which ones were skipped.
+- To get answers sooner, GitHub now runs the suites in four groups side by side (`npm test -- --shard K/4` runs one
+  group), and a local `npm test` starts the slowest suites first and runs four at a time.
 
 ## Balance: 20 seasons checked, sacks brought up to real levels
 

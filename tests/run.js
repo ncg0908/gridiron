@@ -5,14 +5,18 @@
      --quick         shorter runs (3 seasons of autoplay, fewer games) for a fast check
      --baseline      save this run as the new baseline (tests/baseline.json and tests/BASELINE.md)
      --update-screens  save new screen snapshots (after an intended look change)
-     --jobs N        how many suites run at once (default 3)
+     --jobs N        how many suites run at once (default 4)
+     --shard K/N     run only the K-th of N groups of suites (GitHub runs the 4 groups side by side)
    Suites that compare with the baseline (live field, text, same seed) fail when something got worse.
    The browser suite needs Chromium (Playwright); where there is none it is reported as SKIP, not PASS, and on
    GitHub Actions (CI=true) a missing browser is a failure. */
 'use strict';
 const path=require('path'),fs=require('fs'),{spawn}=require('child_process');
 const ROOT=path.join(__dirname,'..'),FILE=path.join(ROOT,'index.html'),BASE=path.join(__dirname,'baseline.json');
-const ORDER=['load','sameseed','boxscore','live','text','save','taps','screens','autoplay','browser'];
+/* longest first, so the slow suites start straight away and the short ones fill in around them */
+const ORDER=['taps','autoplay','browser','screens','text','save','live','sameseed','load','boxscore'];
+/* four groups that take about the same time (taps and autoplay are each about 10 minutes on their own) */
+const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed'],['browser','live'],['screens','text','save']];
 const args=process.argv.slice(2),has=f=>args.includes(f),val=f=>{const i=args.indexOf(f);return i>=0?args[i+1]:null;};
 const quick=has('--quick');
 function ctxFor(name,baseline){const c={file:FILE,quick};
@@ -23,7 +27,8 @@ if(has('--child')){const name=val('--child');const mod=require('./suites/'+name+
   const t0=Date.now();mod.run(ctxFor(name,mod.compare?baseline:null)).then(r=>{r.seconds=Math.round((Date.now()-t0)/1000);r.title=mod.title;process.stdout.write('\u0000RESULT'+JSON.stringify(r));process.exit(0);})
     .catch(e=>{process.stdout.write('\u0000RESULT'+JSON.stringify({pass:false,title:mod.title,summary:'crashed: '+e.message,problems:[String(e.stack||e)]}));process.exit(0);});return;}
 (async()=>{
-  const only=val('--only');const list=only?only.split(','):ORDER;const jobs=+(val('--jobs')||3);
+  const only=val('--only'),shard=val('--shard');let list=only?only.split(','):ORDER;const jobs=+(val('--jobs')||4);
+  if(shard){const [k,n]=shard.split('/').map(Number);if(n!==SHARDS.length||!(k>=1&&k<=n)){console.error(`--shard takes K/${SHARDS.length}`);process.exit(2);}list=list.filter(x=>SHARDS[k-1].includes(x));}
   if(!fs.existsSync(FILE)){console.error('index.html is missing: run npm run build');process.exit(2);}
   try{require.resolve('jsdom');}catch(e){console.error('jsdom is missing: run npm install');process.exit(2);}
   console.log(`Gridiron tests${quick?' (quick)':''}: ${list.join(', ')}`);const t0=Date.now();const results={};
