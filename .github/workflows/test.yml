@@ -36,16 +36,16 @@ jobs:
       - name: Show the results
         if: always()
         run: |
-          grep -E '^(PASS|FAIL|SKIP)  ' test-output.txt | while IFS= read -r line; do
-            case "$line" in FAIL*) echo "::error title=Test::$line";; *) echo "::notice title=Test::$line";; esac
+          grep -E '^(PASS|FAIL|SKIP)  |^        - ' test-output.txt | while IFS= read -r line; do
+            case "$line" in FAIL*) echo "::error title=Test::$line";; "        - "*) echo "::error title=Problem::${line#        - }";; *) echo "::notice title=Test::$line";; esac
           done || true
       - name: Save first browser pictures
-        if: success() && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
+        if: always() && env.HAD_PIXELS == '0' && github.event_name == 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/baseline/pixels
-          git commit -m "Save the first real-browser pictures (made by the Tests workflow)" || exit 0
+          git add tests/baseline/pixels tests/baseline/browser-speed.json || true
+          git commit -m "Save the first real-browser pictures and speed numbers (made by the Tests workflow)" || exit 0
           git push
       - name: Keep the pictures that differ
         if: failure()

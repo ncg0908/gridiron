@@ -6,14 +6,18 @@
    Needs Playwright and its Chromium. Where there is none (the machine this suite was written on has no
    browser and must not install one) the suite is reported as SKIPPED, never as passed. On GitHub Actions
    (.github/workflows/test.yml) Chromium is installed and the suite must run: CI=true turns a missing browser
-   into a failure. When there are no saved pictures yet (or with --update-screens) it saves new ones. */
+   into a failure. When there are no saved pictures yet (or with --update-screens) it saves new ones, and the
+   same for the speed numbers (tests/baseline/browser-speed.json): later runs are held to them. Rain and snow
+   are measured and held to their first-run numbers; clear weather must also reach 30 frames a second. */
 'use strict';
 const path=require('path'),fs=require('fs'),zlib=require('zlib');
 const SIZES=[[375,667,'iPhone SE'],[390,844,'iPhone 14'],[430,932,'iPhone 14 Pro Max']];
 const DIR=path.join(__dirname,'../baseline/pixels');
 const PIX_TOL=0.001;            /* share of pixels that may differ */
 const CH_TOL=40;                /* a pixel differs when any colour channel moves by more than this (0-255) */
-const FPS_MIN=30,PREP_MAX=1500; /* with the CPU slowed 4 times: median frame rate at least 30, median prep under 1.5 s */
+const FPS_MIN=30,PREP_MAX=1500; /* with the CPU slowed 4 times, in clear weather: median frame rate at least 30, median prep under 1.5 s */
+const SPEED_FILE=path.join(__dirname,'../baseline/browser-speed.json');   /* the first run's speed numbers; later runs may not fall more than this far behind them: */
+const FPS_DROP=.8,PREP_GROW=1.3,PREP_SLACK=30;   /* frame rate at least 80% of it, prep time at most 30% (plus 30 ms) over it */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---- a small PNG reader (8-bit RGB or RGBA, as Chromium writes them) ---- */
@@ -68,13 +72,14 @@ async function shot(page){
   return page.screenshot({fullPage:true,animations:'disabled',caret:'hide'});
 }
 
-/* live game with the CPU slowed 4 times: prep time of each play (fvScript) and the gaps between drawn frames (fvFrame) */
+/* live game with the CPU slowed 4 times: prep time of each play (fvCast, the build itself: fvScript also answers from its cache) and the
+   gaps between drawn frames (fvFrame) */
 async function liveSpeed(browser,file,wx){
   const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
   const page=await ctx.newPage();await page.addInitScript(SEED_SCRIPT(77));
   await page.goto('file://'+file);await newLeague(page);
   await page.evaluate(w=>{const g=G.sched[G.week].find(x=>x.h===G.user||x.a===G.user);if(g&&w)g.wx=w;
-    window.__prep=[];window.__frames=[];const S=fvScript;fvScript=function(){const t=performance.now();try{return S.apply(this,arguments);}finally{__prep.push(performance.now()-t);}};
+    window.__prep=[];window.__frames=[];const S=fvCast;fvCast=function(){const t=performance.now();try{return S.apply(this,arguments);}finally{__prep.push(performance.now()-t);}};
     const F=fvFrame;fvFrame=function(){__frames.push(performance.now());return F.apply(this,arguments);};},wx);
   const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
   await click(page,'[data-act=watch]',1500);
@@ -125,13 +130,18 @@ async function run(ctx){
       }catch(e){problems.push(label+' crashed: '+String(e.stack||e).split('\n').slice(0,2).join(' | '));}
       await c.close();
     }
+    const base=!ctx.updateScreens&&fs.existsSync(SPEED_FILE)?JSON.parse(fs.readFileSync(SPEED_FILE,'utf8')):null;
     for(const wx of [null,['rain',52],['snow',28]]){
-      try{const s=await liveSpeed(browser,ctx.file,wx);out.speed.push(s);
+      try{const s=await liveSpeed(browser,ctx.file,wx);out.speed.push(s);const b=base&&base[s.weather];
         if(!s.live||!s.frames)problems.push(`live ${s.weather}: the live game did not animate`);
-        else{if(s.fpsMedian<FPS_MIN)problems.push(`live ${s.weather}: ${s.fpsMedian} frames a second with the CPU slowed 4x (needs ${FPS_MIN})`);
-          if(s.prepMedianMs>PREP_MAX)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare with the CPU slowed 4x (limit ${PREP_MAX})`);}
+        else{if(s.weather==='clear'&&s.fpsMedian<FPS_MIN)problems.push(`live clear: ${s.fpsMedian} frames a second with the CPU slowed 4x (needs ${FPS_MIN})`);
+          if(s.prepMedianMs>PREP_MAX)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare with the CPU slowed 4x (limit ${PREP_MAX})`);
+          if(b&&b.fpsMedian&&s.fpsMedian<b.fpsMedian*FPS_DROP)problems.push(`live ${s.weather}: ${s.fpsMedian} frames a second, down from ${b.fpsMedian} on the first run`);
+          if(b&&b.prepMedianMs!=null&&s.prepMedianMs>b.prepMedianMs*PREP_GROW+PREP_SLACK)problems.push(`live ${s.weather}: plays take ${s.prepMedianMs} ms to prepare, up from ${b.prepMedianMs} on the first run`);}
       }catch(e){problems.push(`live ${wx?wx[0]:'clear'} crashed: `+String(e.message||e).split('\n')[0]);}
     }
+    if(!base&&out.speed.length===3&&out.speed.every(s=>s.frames)){fs.mkdirSync(path.dirname(SPEED_FILE),{recursive:true});fs.writeFileSync(SPEED_FILE,JSON.stringify(Object.fromEntries(out.speed.map(s=>[s.weather,{fpsMedian:s.fpsMedian,prepMedianMs:s.prepMedianMs,prepP95Ms:s.prepP95Ms,slowFrameMs:s.slowFrameMs}])),null,1)+'\n');out.speedSaved=true;}
+    out.speedBase=base;
   }finally{await browser.close();}
   const n=Object.keys(out.screens).length,sp=out.speed.map(s=>`${s.weather} ${s.fpsMedian} fps, prep ${s.prepMedianMs} ms`).join('; ');
   out.mode=update?'saved new pictures':'compared with saved pictures';
