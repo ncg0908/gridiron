@@ -34,7 +34,10 @@ that every saved picture since the browser test was added showed the same thing:
 a week is played. It covered the whole page, so every screen (home, team, league, box score and the rest) was a picture
 of the week's scores, and the second week never got played because the scoreboard was in the way. The browser test now
 closes the scoreboard before each screen, fails if anything covers a screen, fails if two screens come out as the same
-picture, and checks that two weeks really were played. All the saved pictures were thrown out and taken again.
+picture, and checks that two weeks really were played. It also closes any open card (a player card stayed on top of
+the next three screens), and pictures what the phone screen shows rather than a mostly empty 3,700 px page. The screen
+snapshots in the page-model test had the same problem (whether the scoreboard was still open depended on timing), so it
+closes the scoreboard too. All the saved pictures and snapshots were thrown out and taken again.
 
 **Why the picture check missed the beach and the grades.** The saved pictures it compares against were taken after
 round 1, when both were already broken, and neither screen was among the pictures (no draft recap and no beach in

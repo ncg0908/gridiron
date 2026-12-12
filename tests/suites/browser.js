@@ -1,5 +1,5 @@
 /* Real browser (Chromium through Playwright). Two checks the page-model suites can't make:
-   1. Pixel screenshots of every main screen at three iPhone sizes, compared with saved pictures in
+   1. Pixel screenshots (what the screen shows) of every main screen at three iPhone sizes, compared with saved pictures in
       tests/baseline/pixels. A screen fails when more than 0.1% of its pixels differ noticeably. Also: every draft grade
       badge keeps its grade colour, and the beach (out of a job) fills the quiet screen and keeps its size when a call comes.
    2. Live-game speed with the CPU slowed down 4 times (Chrome's own throttling, roughly an older iPhone):
@@ -58,7 +58,7 @@ async function newLeague(page){
 }
 /* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
 const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
-const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;});};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;try{render();}catch(e){}});await page.waitForTimeout(300);};
 const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');}],
   ['home-games',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');}],
   ['team',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');}],
@@ -72,7 +72,8 @@ const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][da
 
 async function shot(page){
   await page.waitForTimeout(400);
-  return page.screenshot({fullPage:true,animations:'disabled',caret:'hide'});
+  /* what the phone screen shows (a full-page picture came out about 3,700 px tall, mostly empty) */
+  return page.screenshot({fullPage:false,animations:'disabled',caret:'hide'});
 }
 
 /* live game with the CPU slowed 4 times: prep time of each play (fvCast, the build itself: fvScript also answers from its cache) and the
