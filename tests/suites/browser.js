@@ -61,9 +61,9 @@ async function newLeague(page){
 }
 /* the league scoreboard that opens after a week is played covers the whole page: close it (and wait for it to leave) */
 const closeBoard=async page=>{const open=await page.evaluate(()=>{try{if(typeof sbRun!=='undefined'&&sbRun){sbClose();return true;}}catch(e){}return false;});if(open)await page.waitForTimeout(500);};
-const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;if(G.jobsFx){G.jobs=null;delete G.jobsFx;}try{render();}catch(e){}});await page.waitForTimeout(300);};
+const reset=async page=>{await closeBoard(page);await page.evaluate(()=>{UI.sheet=null;UI.sheetStack=[];UI.live=null;UI.coverOpen=false;if(G.jobsFx){G.jobs=null;delete G.jobsFx;}if(window.__gmfx){const g=userGM(),o=JSON.parse(window.__gmfx);g.repH=o.repH;g.rep=o.rep;g.ovr=o.ovr;g.sk=o.sk;delete window.__gmfx;}try{render();}catch(e){}});await page.waitForTimeout(300);};
 /* a GM career with something in it: three seasons of reputation history, points in the bank (some about to expire), two areas raised */
-const gmFixture=page=>page.evaluate(()=>{const g=userGM(),S=skState(g);if(g.__fx)return;g.__fx=1;
+const gmFixture=page=>page.evaluate(()=>{const g=userGM(),S=skState(g);if(window.__gmfx)return;window.__gmfx=JSON.stringify({repH:g.repH||null,rep:g.rep,ovr:g.ovr,sk:S});
   g.repH=[{y:G.year-3,v:56,d:6,why:['10 wins with a roster expected to win 8','won the division']},{y:G.year-2,v:64,d:8,why:['11 wins with a roster expected to win 9','won the division','2 playoff wins']},{y:G.year-1,v:59,d:-5,why:['6 wins with a roster expected to win 9','early success fades a little each year']}];
   g.rep=59;g.ovr=repToOvr(59);S.bank=[{y:G.year-2,n:2},{y:G.year,n:3}];S.lv.dr=2;S.lv.dev=1;S.sp=4;});
 /* Job offers at the end of a contract: your own team and two others */
@@ -81,12 +81,12 @@ const SCREENS=[['home',async p=>{await reset(p);await click(p,'[data-act=tab][da
   ['player-card',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'[data-act=player]');}],
   ['team-page',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=league]');await domClick(p,'#main [data-act=team]');}],
   ['story',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=news]');await domClick(p,'[data-act=story]');}],
-  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}],
   ['gm-profile',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');}],
   ['gm-profile-end',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await p.evaluate(()=>{const e=document.getElementById('sheetPanel');if(e)e.scrollTop=e.scrollHeight;});}],
   ['skill-sheet',async p=>{await reset(p);await gmFixture(p);await click(p,'[data-act=tab][data-v=team]');await domClick(p,'#main [data-act=gm]');await domClick(p,'[data-act=skills]');}],
   ['job-offers',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(600);}],
-  ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}]];
+  ['job-offer',async p=>{await reset(p);await jobsFixture(p);await p.waitForTimeout(400);await domClick(p,'.jo-card[data-act=jobView]');}],
+  ['box-score',async p=>{await reset(p);await click(p,'[data-act=tab][data-v=home]');await click(p,'[data-act=homeTab][data-v=games]');await domClick(p,'[data-act=game]');}]];
 
 async function shot(page){
   await page.waitForTimeout(400);
