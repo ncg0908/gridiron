@@ -2,10 +2,10 @@
 const gmFaceObj=g=>({id:g.id,tid:g.tid!=null?g.tid:(g.tidOld??null),pos:'GM',age:g.age,look:g.look});
 function hireUserGM(tid){ensureGMs();const t=T(tid),cur=gmOf(tid);if(cur&&!cur.user){cur.tid=null;cur.idle=0;cur.lastTid=tid;}
   G.gms.forEach(g=>{if(g.user){g.user=0;g.ret=g.ret||G.year;g.tid=null;}});
-  const g=mkGM(70,UI.gmAge||38);g.f=UI.gmF||mkPerson().f;g.l=UI.gmL||mkPerson().l;g.look=UI.gmLook?{...UI.gmLook}:null;g.user=1;g.tid=tid;g.y0=G.year;g.ctr={s:G.phase==='done'?G.year+1:G.year,yrs:5,gy:0};G.gms.push(g);gmSync(t);}
+  const g=mkGM(70,UI.gmAge||38);g.f=UI.gmF||mkPerson().f;g.l=UI.gmL||mkPerson().l;g.look=UI.gmLook?{...UI.gmLook}:null;g.user=1;g.tid=tid;g.y0=G.year;g.rep=50;g.ctr={s:G.phase==='done'?G.year+1:G.year,yrs:5,pts:ptsFor(50,tid)};G.gms.push(g);gmSync(t);}
 function gmCard(tid){const g=gmOf(tid);if(!g)return '';const s=gmSecurity(g),ten=G.year-g.y0+1,rc=gmRecLive(g),t=T(tid);
   const vu=g.vu,vs=g.user?`${rc.n?`${rc.w}–${rc.l} career`:'First season'}`:vu&&(vu[0]+vu[1])?`${vu[0]}–${vu[1]} vs you`:'Never faced you';
-  return `<button class="card gmc" data-act="gm" data-v="${g.id}" style="--tc:${t.color}"><span class="gmc-f">${faceSVG(gmFaceObj(g))}</span><span class="gmc-b"><span class="eyebrow">General manager${g.user?' · You':''}${g.user?'':` · <i class="gmc-s ${secCls(s)}">${secLabel(s)}</i>`}</span><b>${gmName(g)}</b><small>Age ${g.age} · ${(()=>{const c=g.user&&g.tid===G.user?userCtr():null;return c?`Year ${clamp(G.year-c.s+1,1,c.yrs)} of ${c.yrs}`:`Year ${ten}`;})()} · ${vs}</small></span><span class="gmc-r">${g.user?`<span class="gmc-bar"><i style="width:${Math.max(6,s)}%;background:var(--${secCls(s)})"></i></span><span class="eyebrow">Job security</span>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><small>OVR</small>`}</span></button>`;}
+  return `<button class="card gmc" data-act="gm" data-v="${g.id}" style="--tc:${t.color}"><span class="gmc-f">${faceSVG(gmFaceObj(g))}</span><span class="gmc-b"><span class="eyebrow">General manager${g.user?' · You':''}${g.user?'':` · <i class="gmc-s ${secCls(s)}">${secLabel(s)}</i>`}</span><b>${gmName(g)}</b><small>Age ${g.age} · ${(()=>{const c=g.user&&g.tid===G.user?userCtr():null;return c?`Year ${clamp(G.year-c.s+1,1,c.yrs)} of ${c.yrs}`:`Year ${ten}`;})()} · ${vs}</small></span><span class="gmc-r">${g.user?`<b class="${repCls(repOf(g))}">${repOf(g)}</b><small>REP</small>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><small>OVR</small>`}</span></button>`;}
 function vsUser(gm0){if(!gm0||!G.gms)return;const opp=gm0.h===G.user?gm0.a:gm0.h,g=gmOf(opp);if(!g)return;g.vu=g.vu||[0,0];if(gm0.w===G.user)g.vu[1]++;else g.vu[0]++;}
 /* tendencies shown on a GM's profile: what he is good and bad at, and his track record */
 const GM_WORDS={dr:['Finds gems','Sound evaluator','Hit or miss','Reaches early'],tr:['Shrewd dealmaker','Fair trader','Unpredictable','Overpays for veterans'],fa:['Bargain hunter','Smart shopper','Pays market price','Overspends'],cap:['Disciplined','Responsible','Stretched thin','Reckless'],rb:['Deep and balanced','Solid depth','Thin in spots','Top-heavy']};
@@ -23,14 +23,38 @@ function gmSheet(s){const g=gmById(s.id);if(!g)return '';const t=g.tid!=null?T(g
   const rows=[...(cur?[{y:G.year,tid:g.tid,w:t.w,l:t.l,res:'In progress',cur:1}]:[]),...g.yrs.slice().reverse()];
   const fin=y=>y.res==='Won Cup'?'<b class="hofgold">Won Gridiron Bowl</b>':y.res==='Lost title game'?'Lost Gridiron Bowl':y.res==='Lost conf. final'?'Lost conference final':y.res==='Lost wild card'?'Lost wild card round':y.res==='Lost divisional'?'Lost divisional round':y.res==='Missed playoffs'?"Didn't make playoffs":y.res||'—';
   return `<div class="pf-top" style="--tp:${t?teamPop(t):'#8A94A2'}"><span class="pf-ph"><span class="fw xl">${faceSVG(gmFaceObj(g))}</span></span><div class="pf-id">${t?`<div class="ps-tm" style="--tp:${teamPop(t)}">${badge(t)}<span><small>${t.city}</small><b>${t.name}</b></span></div>`:`<div class="eyebrow">${g.ret?'Retired':'Available'}</div>`}<h2 class="ps-nm" style="--n:${gmName(g).length}">${gmName(g)}</h2></div>
-      <div class="pf-ovr"><b class="${ovrCls(g.ovr)}">${g.ovr}</b><span class="eyebrow">${g.user?'Reputation':'Overall'}</span></div></div>
+      <div class="pf-ovr">${g.user?`<b class="${repCls(repOf(g))}">${repOf(g)}</b><span class="eyebrow">Reputation</span>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><span class="eyebrow">Overall</span>`}</div></div>
     <div class="pf-meta">${(()=>{const t=`General manager${g.user?' · <b>You</b>':''} · Age <b>${g.age}</b>${g.vu&&!g.user?` · Vs you <b>${g.vu[0]}–${g.vu[1]}</b>`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${(()=>{const h=gmHofOf(g.id);return h?`<span class="pf-hof gold">HOF · ${h.y}</span>`:'';})()}</div>
-    ${t?`<div class="gms"><div class="gms-h"><span class="eyebrow">Job security</span><b class="${secCls(sec)}">${secLabel(sec)}</b></div><div class="gms-bar"><i style="width:${Math.max(4,sec)}%;background:var(--${secCls(sec)})"></i></div></div>`:''}
-    ${(()=>{const c=g.user&&t&&g.tid===G.user?userCtr():null;if(!c)return '';const left=ctrLeft(c),gl=ctrGLeft(c),end=ctrEnd(c),gEnd=Math.min(end,c.s+c.gy-1);
-      return `<div class="gmct"><div><span class="eyebrow">Contract</span><b>${left}</b><small>${left===1?'season left':'seasons left'}${left?` · through ${end}`:''}</small></div><div class="${gl?'on':''}"><span class="eyebrow">Guaranteed</span><b>${gl}</b><small>${gl?`${gl===1?'season':'seasons'} left · safe through ${gEnd}`:'No guaranteed seasons left'}</small></div></div>`;})()}
-    ${g.user?`<div class="muted" style="font-size:12.5px;line-height:1.4">Your reputation moves with your results against what the roster was expected to do. It shapes how hard other GMs bargain with you, how free agents rate your front office, and who calls if you are ever out of work.</div>`:gmTendHTML(g)}
+    ${g.user?`<div class="gms"><div class="gms-h"><span class="eyebrow">Reputation · 50 is neutral</span><b class="${repCls(repOf(g))}">${repWord(repOf(g))}</b></div><div class="gms-bar"><i style="width:${Math.max(4,repOf(g))}%;background:var(--${repCls(repOf(g))})"></i></div></div>`
+      :t?`<div class="gms"><div class="gms-h"><span class="eyebrow">Job security</span><b class="${secCls(sec)}">${secLabel(sec)}</b></div><div class="gms-bar"><i style="width:${Math.max(4,sec)}%;background:var(--${secCls(sec)})"></i></div></div>`:''}
+    ${(()=>{const c=g.user&&t&&g.tid===G.user?userCtr():null;if(!c)return '';const left=ctrLeft(c),end=ctrEnd(c);
+      return `<div class="gmct"><div><span class="eyebrow">Contract</span><b>${left}</b><small>${left===1?'season left':'seasons left'}${left?` · through ${end}`:''}</small></div><div class="on"><span class="eyebrow">Skill points</span><b>${c.pts||0}</b><small>a season, paid each offseason</small></div></div>`;})()}
+    ${g.user?`<div class="muted" style="font-size:12.5px;line-height:1.4">Your reputation moves each season with your results against what the roster was expected to do, and drifts back toward 50. It decides who offers you a contract and how many skill points they pay, how hard other GMs bargain with you, and how free agents rate your front office.</div>${repHistHTML(g)}`:gmTendHTML(g)}
     <div class="kv" style="margin-top:6px"><div><span>Regular season</span><b>${cr.w}–${cr.l}</b></div><div><span>Playoffs</span><b>${cr.pw}–${cr.pl}</b></div><div><span>Seasons</span><b>${cr.n}</b></div><div><span>Conf. champs</span><b>${cr.cf}</b></div><div><span>Gridiron Bowls</span><b class="${cr.gb?'hofgold':''}">${cr.gb}</b></div><div><span>Playoff apps</span><b>${cr.po}</b></div></div>
-    ${rows.length?`<div><div class="eyebrow" style="margin-bottom:6px">Year by year</div><div class="tw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>W–L</th><th class="yt">Finish</th></tr></thead><tbody>${rows.map(y=>`<tr class="${y.cur?'cur':''}"><td>${y.y}</td><td class="yt">${G.teams[y.tid]?T(y.tid).abbr:'—'}</td><td>${y.w}–${y.l}</td><td class="yt">${fin(y)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="muted">No seasons yet.</div>'}`;}
+    ${rows.length?`<div><div class="eyebrow" style="margin-bottom:6px">Year by year</div><div class="tw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>W–L</th><th class="yt">Finish</th></tr></thead><tbody>${rows.map(y=>`<tr class="${y.cur?'cur':''}"><td>${y.y}</td><td class="yt">${G.teams[y.tid]?T(y.tid).abbr:'—'}</td><td>${y.w}–${y.l}</td><td class="yt">${fin(y)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="muted">No seasons yet.</div>'}
+    ${g.user&&g===userGM()?skButton(g):''}`;}
+/* your reputation, season by season: the change and why */
+function repHistHTML(g){const H=(g.repH||[]).slice().reverse();if(!H.length)return '';
+  return `<div><div class="eyebrow" style="margin-bottom:6px">Reputation history</div><div class="rph">${H.map(h=>`<div class="rph-r"><span class="rph-y">${h.y}</span><b class="${h.d>0?'up':h.d<0?'dn':''}">${h.d>0?'+'+h.d:h.d<0?'−'+(-h.d):'±0'}</b><em class="${repCls(h.v)}">${h.v}</em><small>${h.why.map((w,i)=>i?w:w[0].toUpperCase()+w.slice(1)).join(', ')}</small></div>`).join('')}</div></div>`;}
+/* the full-width button at the bottom of your own profile, like Trade for him on a player card: unspent points on a badge, which turns
+   to a warning color when some of them expire at the next offseason */
+function skButton(g){const n=skUnspent(g),x=skExpiring(g);
+  return `<div class="btns"><button class="btn primary sk-btn" data-act="skills">Skill points${n?`<span class="sk-badge${x?' exp':''}">${n}</span>`:''}</button></div>${x?`<p class="muted sk-warn">${plz(x,'point')} expire${x===1?'s':''} at the next offseason if not spent.</p>`:''}`;}
+/* the skill screen: five areas, the cost of each next level, what it does, points spent against the lifetime cap, unspent and expiring
+   points, and the one free respec */
+function skillSheet(){const g=userGM();if(!g)return '';const S=skState(g),n=skUnspent(g),x=skExpiring(g),c=userCtr();
+  const rows=SK_AREAS.map(([k,l])=>{const lv=S.lv[k]||0,q=skCanBuy(g,k),cost=skCost(k,lv);
+    return `<div class="sk-a"><div class="sk-ah"><b>${l}</b><span class="sk-rt">${skRating(g,k)}</span></div>
+      <div class="sk-pip">${Array.from({length:SKX.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>
+      <p class="sk-fx">${skEffect(k,lv)}</p>
+      ${cost==null?`<button class="btn" disabled>Maxed at 90</button>`:`<button class="btn${q.ok?' primary':''}" data-act="skBuy" data-v="${k}"${q.ok?'':' disabled'}>${q.ok?`Raise to ${skRating(g,k)+SKX.step} · ${plz(cost,'point')}`:q.why==='cap'?'Lifetime cap reached':`Next level · ${plz(cost,'point')}`}</button>`}</div>`;}).join('');
+  return `<div class="sk"><div class="sk-hd"><span class="eyebrow">Front office · ${gmName(g)}</span><h2>Skill points</h2></div>
+    <div class="gmct sk-sum"><div class="${n?'on':''}"><span class="eyebrow">Unspent</span><b>${n}</b><small>${x?`<span class="sk-x">${x} expire${x===1?'s':''} next offseason</span>`:c?`+${c.pts||0} next offseason`:'Earn more with your next contract'}</small></div>
+      <div><span class="eyebrow">Spent</span><b>${S.sp}<small class="sk-of"> / ${SKX.cap}</small></b><small>Lifetime cap: enough to max about two areas</small></div></div>
+    <div class="sk-cap"><i style="width:${Math.min(100,S.sp/SKX.cap*100)}%"></i></div>
+    ${rows}
+    <div class="sk-rs">${S.rs?`<button class="btn" disabled>Respec used</button>`:`<button class="btn${UI.cfm==='skr'?' cfm':''}" data-act="skRespec"${S.sp?'':' disabled'}>${cfmL('skr','Respec · free, once per career')}</button>`}
+      <p class="muted">Each area starts at 70 and rises 2 a level, up to 90, the level of the best computer GMs and never beyond. Points come only from your contract, once each offseason, and expire after three seasons. A respec returns every point you spent.</p></div></div>`;}
 
 function staffInit(){G.teams.forEach(t=>{if(!t.coach)t.coach={...mkPerson(),y0:G.year-ri(0,7)};if(!t.gm)t.gm={...mkPerson(),y0:G.year-ri(0,9)};});}
 const coachN=t=>{const g=gmOf(t.id);return g?gmName(g):`${t.coach.f} ${t.coach.l}`;},coachL=t=>{const g=gmOf(t.id);return g?g.l:t.coach.l;},gmN=coachN;
@@ -136,7 +160,8 @@ function bookSheet(s){
 
 /* ---------- context helpers ---------- */
 function expectPct(t){const r=(G.preRank||{})[t.id];if(!r)return .5;return .78-(r-1)/31*.56;}
-function heat(t){const gp=t.w+t.l;if(!gp)return 0;return clamp((expectPct(t)-pct(t))*Math.min(1,gp/7)*2.2+(tenure(t)>=5?.08:0)-(t.titles&&tenure(t)>=3?.15:0),-.5,1);}
+/* a GM is only truly on the hot seat in the last season of his contract: nobody is let go before it ends */
+function heat(t){const gp=t.w+t.l;if(!gp)return 0;const g=gmOf(t.id),c=g&&(g.user?userCtr():g.ctr),f=c&&ctrEnd(c)>G.year?.4:1;return f*clamp((expectPct(t)-pct(t))*Math.min(1,gp/7)*2.2+(tenure(t)>=5?.08:0)-(t.titles&&tenure(t)>=3?.15:0),-.5,1);}
 const recStr=t=>`${t.w}–${t.l}`;
 function seasonRank(p,k){const L=G.players.filter(q=>(q.s[k]||0)>0).sort((a,b)=>(b.s[k]||0)-(a.s[k]||0));return L.findIndex(q=>q.id===p.id)+1;}
 /* who takes his snaps: if he was one of the starters at his position (3 at WR, 5 on the line...), it is the best healthy player who was NOT starting;

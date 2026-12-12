@@ -1,7 +1,7 @@
 /* ===================== General managers ===================== */
 /* Every franchise is run by a GM (he is also the face of the team: there is no separate head coach).
    CPU GMs carry an OVR that affects how well the team is MANAGED (drafting, re-signing, free agency, trades),
-   never how players perform on the field. GMs are hired, fired, poached and retire. */
+   never how players perform on the field. GMs are hired on contracts, renewed or let go when those run out, and retire. */
 /* GM talent pool. Spread (sd) and bounds of the ratings new GMs are created with: the league's opening crop, the extra unemployed pool, and the executives who rise through the ranks.
    A GM's rating can slip or grow a few points with results (drift) but never far from the ability he started with.
    fw: how much an owner weighs a GM's ability when judging job security (results still count most); att: how strongly the best franchises win the best candidates (higher = flatter).
@@ -25,8 +25,8 @@ function gmLean(g){let o=GM_LEAN.get(g.id);if(!o){const r=seeded(g.id*97+11);o={
 const gmArea=(g,k)=>clamp(Math.round(g.ovr+gmLean(g)[k]),35,99);
 /* skill in one area, -1 (poor) .. +1 (elite); the user's own decisions are his own, so 0 */
 function gsk(tid,k){if(tid===G.user)return 0;const g=gmOf(tid);return g?clamp((gmArea(g,k)-70)/20,-1,1):0;}
-/* the user's reputation (his GM rating) changes how others deal with him, never his decisions */
-function repQ(){const g=(G.gms||[]).find(x=>x.user&&x.tid===G.user);return g?clamp((g.ovr-70)/20,-1,1):0;}
+/* the user's reputation (0-100) changes how others deal with him, never his decisions: -1 at 0, 0 at 50, +1 at 100 */
+function repQ(){const g=(G.gms||[]).find(x=>x.user&&x.tid===G.user);return g?clamp((repOf(g)-50)/50,-1,1):0;}
 /* ---- organizational development ----
    How well a front office develops players. dq = w*S + (1-w)*Rp, clamped to +-cap and centred on the league's average GM.
    S  = the GM's underlying ability (g.o0: not his current rating, which drifts with results; it evolves slowly over a career, see GMX.osd) plus a fixed
@@ -53,7 +53,10 @@ const orgRaw=g=>(((g.o0??g.ovr)-70)+orgLean(g))/20;
 function orgRep(g){const L=(g.yrs||[]).slice(-3);if(!L.length)return 0;
   const d=L.reduce((a,y)=>a+(y.w/Math.max(1,y.w+y.l)-(y.ex??.5)),0)/L.length;return clamp(d/.2,-1,1)*L.length/(L.length+2);}
 function orgCenter(){let s=0,n=0;(G.teams||[]).forEach(t=>{if(t.id===G.user)return;const g=gmOf(t.id);if(g){s+=orgRaw(g);n++;}});return n?s/n:0;}
-function orgDq(tid,c){if(!ORG.on||tid===G.user)return 0;const g=gmOf(tid);if(!g)return 0;
+function orgDq(tid,c){if(!ORG.on)return 0;const g=gmOf(tid);
+  /* your team: the same formula, with your Development level as the GM's ability and no personal lean; it never drops below neutral */
+  if(tid===G.user||(g&&g.user)){const s=usk('dev');return s?clamp(ORG.w*clamp(s-(c??orgCenter()),-1,1),0,ORG.cap):0;}
+  if(!g)return 0;
   const d=clamp(ORG.w*clamp(orgRaw(g)-(c??orgCenter()),-1,1)+(1-ORG.w)*orgRep(g),-ORG.cap,ORG.cap);return d<0?d*ORG.neg:d;}
 /* what a player is really worth: the true ceiling, true peak age and real decline rate that only good scouting sees */
 /* age as the market reads it: against the usual peak for the position, so a 31-year-old quarterback is not priced like a 31-year-old running back */
@@ -104,8 +107,6 @@ function gmSecurity(g){
   s+=Math.min(10,mine.filter(y=>y.res==='Won Cup'&&y.y<curY-2).length*5);   /* old banners still count for something */
   return Math.round(clamp(s,0,100));
 }
-/* the chance an owner makes a change, by security and seasons completed: nobody is fired after one season short of a disaster */
-function fireProb(s,ten){if(s==null)return 0;if(ten<=1)return s<10?.4:0;if(ten===2)return s<20?.6:s<30?.25:0;return s<22?.92:s<34?.6:s<44?.35:s<52?.12:0;}
 /* how the rest of the league rates a GM who is looking for work: his seasons against expectations, playoff trips, titles, his standing, and how long he has been away */
 function gmResume(g){const r=gmRecord(g),n=g.yrs.length;if(!n)return clamp(Math.round(40+(g.ovr-70)),0,100);
   const gr=g.yrs.reduce((a,y)=>a+seasonGrade(y.w/Math.max(1,y.w+y.l),y.ex),0)/n,last=g.yrs.slice(-3),lg=last.reduce((a,y)=>a+seasonGrade(y.w/Math.max(1,y.w+y.l),y.ex),0)/last.length;
@@ -121,7 +122,9 @@ function gmSeasonEnd(){(G.gms||[]).forEach(g=>{try{gmTrack(g);}catch(e){softErr(
   G.teams.forEach(t=>{const g=gmOf(t.id);if(!g)return;if(g.yrs.some(y=>y.y===Y&&y.tid===t.id))return;
     const seed=P?Math.max(0,P.seeds[t.conf].indexOf(t.id)+1):0,cf=G.runnerUp===t.id||G.champ===t.id,gb=G.champ===t.id;
     g.yrs.push({y:Y,tid:t.id,w:t.w,l:t.l,pw:poW(t.id),pl:poL(t.id),seed,cf:cf?1:0,gb:gb?1:0,ex:Math.round(expectFair(t)*1000)/1000,res:((t.hist||[]).find(h=>h.y===Y)||{}).res||(gb?'Won Cup':cf?'Lost title game':seed?'Playoffs':'Missed playoffs')});
-    {const d=(pct(t)-expectPct(t))*9+(seed?.6:-.3)+(cf?1:0)+(gb?1.2:0)+gauss()*.6;g.ovr=g.user?clamp(g.ovr+clamp(Math.round(d),-2,2),55,92):clamp(g.ovr+clamp(Math.round(d),-2,2),Math.max(45,g.o0-GMX.drift),Math.min(95,g.o0+GMX.drift));}});   /* a GM can grow or slip up to GMX.drift (5) points from where he started; your own standing around the league is earned the same way */
+    if(g.user){try{repApply(g,Y,repSeason(g,g.yrs[g.yrs.length-1],t));}catch(e){softErr('repSeason',e);}return;}   /* your reputation: see gm-career.js */
+    {const d=(pct(t)-expectPct(t))*9+(seed?.6:-.3)+(cf?1:0)+(gb?1.2:0)+gauss()*.6;g.ovr=clamp(g.ovr+clamp(Math.round(d),-2,2),Math.max(45,g.o0-GMX.drift),Math.min(95,g.o0+GMX.drift));}});   /* a GM can grow or slip up to GMX.drift (5) points from where he started */
+  {const ug=userGM();if(ug&&ug.tid==null&&!(ug.repH||[]).some(h=>h.y===Y))try{repApply(ug,Y,repIdle(ug));}catch(e){softErr('repIdle',e);}}   /* a season out of work: only the drift */
   G.gms.forEach(g=>{if(g.ret)return;g.age++;if(g.tid==null&&!g.user)g.idle=(g.idle||0)+1;});
   /* a front office is more than one person: staff come and go, ideas age, and the edge a GM's operation has moves over his career.
      Each year his underlying ability takes a small random step and is pulled back toward the league norm (osd, orv), so the league's spread of
@@ -137,21 +140,22 @@ function gmSeasonEnd(){(G.gms||[]).forEach(g=>{try{gmTrack(g);}catch(e){softErr(
 function gmCarousel(){
   ensureGMs();G.wkEv=G.wkEv||[];
   const vac=[];G.teams.forEach(t=>{if(t.id===G.user)return;if(!gmOf(t.id))vac.push({t,why:'ret',old:G.gms.find(g=>g.tidOld===t.id&&g.ret===G.year)});});
-  const cand=G.teams.filter(t=>t.id!==G.user&&gmOf(t.id)).map(t=>({t,g:gmOf(t.id),s:gmSecurity(gmOf(t.id))})).sort((a,b)=>a.s-b.s);
-  let fired=0;cand.forEach(({t,g,s})=>{const ten=Math.max(1,G.year-g.y0);if(fired>=7)return;
-    if(R()<fireProb(s,ten)){fired++;g.firedY=G.year;g.lastTid=t.id;g.tid=null;g.idle=0;vac.push({t,why:'fired',old:g,ten,rec:`${t.w}–${t.l}`});}});
-  /* your own owner makes the same call, by the same rule */
+  /* no GM is let go while under contract. When one runs out, the team decides on the same job-security score that used to decide firings:
+     renew, on terms that follow how secure the job is, or move on. A GM the team renewed can still be replaced by you, if you are free
+     and they would rather have you (see jobsBuild): his contract was up either way. */
+  G.teams.forEach(t=>{if(t.id===G.user)return;const g=gmOf(t.id);if(!g||g.user)return;const c=gmCtrInit(g);if(!c||G.year<=ctrEnd(c))return;
+    const s=gmSecurity(g),ten=Math.max(1,G.year-g.y0);
+    if(R()<declineP(s)){g.firedY=G.year;g.lastTid=t.id;g.tid=null;g.idle=0;delete g.ctr;vac.push({t,why:'exp',old:g,ten,rec:`${t.w}–${t.l}`});}
+    else{g.ctr={s:G.year,yrs:renewYrs(s)};g.renY=G.year;g.renS=s;}});
+  /* your own contract: when it is up, the verdict comes as offers, or none, on Job offers */
   let expU=null;
-  {const ug=userGM();if(ug&&G.user>=0&&ug.tid===G.user){const t=T(G.user),ten=Math.max(1,G.year-ug.y0),sc=gmSecurity(ug),c=userCtr();
-    if(c&&G.year>ctrEnd(c))expU={ug,t,ten};   /* the contract is up: the owner's verdict comes as an offer, or none, on Job offers */
-    else if(c&&G.year<c.s+c.gy){}   /* a guaranteed season was just played: nobody can let you go */
-    else if(R()<fireProb(sc,ten)){const rc=gmRecord(ug,t.id);ug.firedY=G.year;ug.lastTid=t.id;ug.tid=null;ug.idle=0;vac.push({t,why:'fired',old:ug,ten,rec:`${t.w}–${t.l}`});
-      G.away={y0:G.year,from:t.id,rec:`${t.w}–${t.l}`,ten,tot:`${rc.w}–${rc.l}`,po:rc.po,gb:rc.gb,stage:'fired',calls:[],i:0,offers:[],hold:[],vac:{},fresh:1,cap0:capNow()};G.user=-1;}}}
+  {const ug=userGM();if(ug&&G.user>=0&&ug.tid===G.user){const t=T(G.user),ten=Math.max(1,G.year-ug.y0),c=userCtr();
+    if(c&&G.year>ctrEnd(c))expU={ug,t,ten};}}
   /* a GM out of work hears from the teams that want him before they look elsewhere; those jobs stay open until he answers */
   const held=awayCalls(vac);
   if(expU){const jh=jobsBuild(vac);
     if(jh)jh.forEach(id=>held.add(id));
-    else{const {ug,t,ten}=expU,rc=gmRecord(ug,t.id);ug.firedY=G.year;ug.lastTid=t.id;ug.tid=null;ug.idle=0;vac.push({t,why:'exp',old:ug,ten,rec:`${t.w}–${t.l}`});   /* nobody wants you, your own owner included */
+    else{const {ug,t,ten}=expU,rc=gmRecord(ug,t.id);ug.firedY=G.year;ug.lastTid=t.id;ug.tid=null;ug.idle=0;vac.push({t,why:'exp',old:ug,ten,rec:`${t.w}–${t.l}`});   /* nobody wants you, your own owner included: you sit out a season */
       G.away={y0:G.year,from:t.id,rec:`${t.w}–${t.l}`,ten,tot:`${rc.w}–${rc.l}`,po:rc.po,gb:rc.gb,stage:'fired',why:'exp',calls:[],i:0,offers:[],hold:[],vac:{},cap0:capNow()};G.user=-1;}}
   if(!vac.length)return;
   /* the pool: unemployed GMs plus a fresh crop of rising executives; fired GMs can land elsewhere, never back where they were fired,
@@ -167,7 +171,7 @@ function gmCarousel(){
     /* every open job wants the best available GM; the GM picks, and better franchises usually (not always) win */
     const w=ok.map(v=>Math.exp((v.a-mA)/GMX.att)*(.6+R()*.8)),tot=w.reduce((a,b)=>a+b,0);let x=R()*tot,i=0;while(i<w.length-1&&(x-=w[i])>0)i++;
     const v=ok[i];open.splice(open.indexOf(v),1);
-    g.tid=v.t.id;g.y0=G.year;g.idle=0;delete g.firedY;delete g.rookie;gmSync(v.t);
+    g.tid=v.t.id;g.y0=G.year;g.idle=0;gmHireCtr(g,g.rookie);delete g.firedY;delete g.rookie;gmSync(v.t);
     log.push({v,g,pur:ok.filter(z=>z!==v).sort((a,b)=>b.a-a.a).slice(0,3).map(z=>z.t.id)});}
   log.forEach(e=>{const settled=e.pur.map(tid=>{const h=log.find(x=>x.v.t.id===tid);return h?{tid,gid:h.g.id}:null;}).filter(Boolean);
     G.wkEv.push({k:'gm',tid:e.v.t.id,why:e.v.why,old:e.v.old?e.v.old.id:null,ten:e.v.ten||0,rec:e.v.rec||'',gid:e.g.id,pur:settled});});

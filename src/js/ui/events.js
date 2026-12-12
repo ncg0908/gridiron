@@ -124,7 +124,7 @@ function act(a,v,k,el){
   const liveWas=!!UI.live;
   if(G&&G.user===-1&&!UI.menu&&!AWAY_ACTS.has(a))return;   /* out of work: no league to look at, just the phone */
   if(G&&G.jobs&&G.user>=0&&!UI.menu&&!AWAY_ACTS.has(a)&&!JOB_ACTS.has(a))return;   /* Job offers: decide first */
-  const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'){UI.cfm=null;clearTimeout(cfmTimer);}
+  const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'&&a!=='skRespec'){UI.cfm=null;clearTimeout(cfmTimer);}
   switch(a){
     case 'slotSel':slSelect(id);return;
     case 'pickTeam':if(UI.spinning)break;UI.slotWin=null;UI.slotSel=null;G.user=id;try{hireUserGM(id);}catch(e){softErr('hireUserGM',e);}G.news=[];addNews(`Hired as general manager of the ${T(id).city} ${T(id).name}.`);UI.tab='home';UI.welcome=true;UI.startGo=false;break;
@@ -186,6 +186,9 @@ function act(a,v,k,el){
     case 'mkt':UI.market=v;break;
     case 'franchise':openSheet({type:'franchise',id});break;
     case 'gm':openSheet({type:'gm',id});break;
+    case 'skills':if(userGM())openSheet({type:'skills'});break;
+    case 'skBuy':{const g=userGM();if(g&&v&&skBuy(g,v))save();break;}
+    case 'skRespec':{const g=userGM();if(g&&armed('skr')&&skRespec(g))save();break;}
     case 'offTab':UI.offTab=v;break;
     case 'gmSet':{UI._gmPop=1;const n={si:SKIN.length,hc:HAIRC.length,su:GM_SUITS.length}[k];if(n)UI.gmLook[k]=clamp(+v|0,0,n-1);break;}
     case 'gmRand':{UI._gmPop=1;const L=UI.gmLook,q=n=>Math.floor(Math.random()*n);L.si=q(SKIN.length);L.hair=q(GM_HAIRS);L.hc=q(HAIRC.length);L.beard=GM_BEARDS[q(GM_BEARDS.length)][0];L.su=q(GM_SUITS.length);UI.gmAge=32+q(22);break;}
@@ -324,7 +327,7 @@ function migrateSave(){
     G.teams.forEach(t=>{if(payroll(t.id)>capNow())fitCap(t.id,capNow()-2);});
     if(G.phase==='resign')G.teams.forEach(t=>roster(t.id).filter(p=>p.yrs<=0).forEach(p=>negInit(p,t.id)));}
   const ex=expandLeague();ensurePicks();try{ensureGMs();}catch(e){softErr('ensureGMs',e);}
-  try{if(G.jobs&&G.jobs.y!==G.year)delete G.jobs;userCtr();}catch(e){softErr('GM contract check',e);}G.tx=G.tx||[];
+  try{if(G.jobs&&G.jobs.y!==G.year)delete G.jobs;userCtr();careerMigrate();}catch(e){softErr('GM contract check',e);}G.tx=G.tx||[];
   G.players.forEach(p=>{ensureDev(p);if(!p.org)guessOrigin(p,p.tid);});if(G.draft)G.draft.pros.forEach(ensureDev);if(G.dclass&&G.dclass.pros)G.dclass.pros.forEach(ensureDev);
   /* recalculate player overalls once under the unified position-skill + 7-trait weighting */
   if(G.atrV!==1){G.atrV=1;const rec=p=>{if(!p||p.id<0||!POS_ATTR[p.pos])return;const o0=p.ovr;if(p.bOvr==null)p.bOvr=o0;syncOvr(p);const d=p.ovr-o0;if(p.lo!=null&&p.hi!=null){p.lo=clamp(p.lo+d,35,99);p.hi=clamp(p.hi+d,p.lo,99);}if(p.age>(p.pk||28)+1)p.pot=p.ovr;else if(p.pot!=null)p.pot=Math.max(p.pot,p.ovr);};

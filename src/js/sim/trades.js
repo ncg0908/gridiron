@@ -102,7 +102,7 @@ function evalTrade(){
   const res={mine,theirs,mineP,theirsP,userRoom:r2(capRoom(G.user)+sOut-sIn),aiRoom:r2(capRoom(ai)-sOut+sIn)};
   if(!mine.length&&!theirs.length&&!mineP.length&&!theirsP.length){res.verdict='Empty';res.ok=false;res.pct=0;res.empty=true;return res;}
   const vIn=aiSideValue(mine,ai,true)+mineP.reduce((s,p)=>s+pickValue(p,ai),0),vOut=aiSideValue(theirs,ai,false,mine)+theirsP.reduce((s,p)=>s+pickValue(p,ai),0);
-  const need=vOut*(1.05+gsk(ai,'tr')*.1)*(1-.05*repQ())+5;let diff=vIn-need;   /* sharp GMs are much harder to beat; a respected GM gets a fairer hearing */
+  const need=vOut*(1.05-.05*usk('tr')+gsk(ai,'tr')*.1)*repTradeF(repOf(userGM()))+5;let diff=vIn-need;   /* sharp GMs are much harder to beat; your Trades skill takes their usual 5% extra down toward even, and your reputation moves what they ask by +8% (0) to -5% (100) */
   res.pct=need<=0?(vIn>=need?1:0):Math.max(0,Math.min(1,vIn/need));
   const no=(v)=>{res.verdict=v;res.ok=false;res.block=true;return res;};
   if(!tradeOpen()){res.pct=0;return no(G.phase==='regular'?'The trade deadline has passed':'Trades are closed until the season ends');}

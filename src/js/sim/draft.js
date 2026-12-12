@@ -62,8 +62,15 @@ function scout(p){
   return {lo,hi,mid:(lo+hi)/2,yrs,u,
     conf:u<=3?'High':u<=6?'Medium':'Low',stage:yrs>0?'rising':p.age<=p.pk+1?'prime':'declining'};
 }
-const potLabel=p=>{const m=scout(p).mid;return m>=96?'Generational':m>=88?'Franchise':m>=80?'Elite':m>=70?'Starter':'Bench';};
-const potChip=p=>{const l=potLabel(p);return `<span class="plab ${l.toLowerCase()}">${l}</span>`;};
+/* what your own scouts report: the shared estimate, moved toward the truth by your Draft skill as a computer GM's skill moves his,
+   and narrower. At level 0 it is exactly the shared estimate. */
+function scoutV(p){const e=scout(p),s=usk('dr');if(!s||G.user<0)return e;ensureDev(p);
+  const mid=e.mid+(p.pot-e.mid)*s,u=e.u*(1-.5*s),lo=clamp(Math.max(Math.round(mid-u*.55),p.ovr),35,99),hi=clamp(Math.max(Math.round(mid+u*.55),lo),35,99);
+  return {...e,lo,hi,mid:(lo+hi)/2,u,conf:u<=3?'High':u<=6?'Medium':'Low'};}
+/* your scouts flag a hidden gem the shared estimate misses, about as often as a computer GM with your Draft rating would */
+const userGem=p=>!!(p&&p.gem&&p.tid==null&&G.user>=0&&gemSpot(G.user,p));
+const potLabel=p=>{const m=scoutV(p).mid;return m>=96?'Generational':m>=88?'Franchise':m>=80?'Elite':m>=70?'Starter':'Bench';};
+const potChip=p=>{const l=potLabel(p);return `<span class="plab ${l.toLowerCase()}">${l}</span>${userGem(p)?' <span class="plab gem">Gem</span>':''}`;};
 const potWord=p=>potLabel(p).toLowerCase();   /* for prose */
 function guessOrigin(p,tid){
   const y=G.year-Math.max(0,p.age-22);
@@ -71,7 +78,7 @@ function guessOrigin(p,tid){
   const rd=clamp(Math.round(p.ovr>=82?ri(1,2):p.ovr>=74?ri(1,3):p.ovr>=66?ri(2,5):ri(3,5)),1,ROUNDS),own=tid!=null&&R()<.55?tid:ri(0,G.teams.length-1);
   p.org={t:'d',y,rd,pk:(rd-1)*G.teams.length+ri(1,G.teams.length),tid:own};
 }
-const potStr=p=>{const e=scout(p);return e.lo===e.hi?`${e.lo}`:`${e.lo}–${e.hi}`;};
+const potStr=p=>{const e=scoutV(p);return e.lo===e.hi?`${e.lo}`:`${e.lo}–${e.hi}`;};
 const rookieSal=i=>r2(i<32?4.6-i*.1:i<64?1.3:i<96?.95:.8);
 function draftPlayer(tid,pid){
   const D=G.draft,i=D.pros.findIndex(p=>p.id===pid);if(i<0)return;

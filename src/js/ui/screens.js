@@ -346,7 +346,7 @@ function sheetHTML(s){
   if(s.type==='player')return playerSheet(s);if(s.type==='game')return gameSheet(s);if(s.type==='team')return teamSheet(s);if(s.type==='franchise')return franchiseSheet(s);if(s.type==='story')return storySheet(s);if(s.type==='offers')return offersSheet(s);if(s.type==='scor')return scorSheet(s);
   if(s.type==='admin')return `<div style="display:flex;gap:14px;align-items:center">${badge(T(G.user),'lg')}<div><div class="eyebrow">${G.year} · ${recStr(T(G.user))}</div><h2 style="margin-top:4px">${T(G.user).city} ${T(G.user).name}</h2></div></div>
     <div class="adm"><button class="btn" data-act="exportSave"><b>Export save</b><small>Save a backup file to your phone</small></button><button class="btn primary" data-act="toMenu"><b>Save and exit to main menu</b><small>Your dynasty is saved automatically</small></button></div>`;
-  if(s.type==='neg')return negSheet(s);if(s.type==='tx')return txSheet(s);if(s.type==='gm')return gmSheet(s);if(s.type==='book')return bookSheet(s);return '';
+  if(s.type==='neg')return negSheet(s);if(s.type==='tx')return txSheet(s);if(s.type==='gm')return gmSheet(s);if(s.type==='skills')return skillSheet(s);if(s.type==='book')return bookSheet(s);return '';
 }
 /* the sheet underneath a stacked sheet stays painted in place, so opening/closing the top one never re-animates it */
 function paintUnder(){const u=$('sheetUnder'),top=UI.sheetStack&&UI.sheetStack[UI.sheetStack.length-1];
@@ -421,7 +421,7 @@ function yearByYear(p,showAll,lc){
 }
 /* progression model: mirrors the real in-season development rules (yearly target spread over the season) */
 function progModel(p){
-  const e=scout(p),drift=talentDrift(),gF=clamp(1-drift*.12,.6,1.2),dF=clamp(1+drift*.18,.8,1.6);
+  const e=scoutV(p),drift=talentDrift(),gF=clamp(1-drift*.12,.6,1.2),dF=clamp(1+drift*.18,.8,1.6);
   const starter=p.tid!=null&&starterIds(p.tid).includes(p.id),play=starter?1.15:.85,W=G.sched.length||15;
   const rem=G.phase==='regular'?(W-G.week)/W:['playoffs','done'].includes(G.phase)?0:1;
   const yearly=(a,v,pot)=>{const tp=p.pk-a;if(tp>0)return Math.max(0,Math.min(pot-v,(pot-v)*devUp(tp)*play*gF));if(tp<-DEV.plat)return -Math.min(9,devDn(tp)*posDn(p)*dF);return .5*gF-.5*dF;};
