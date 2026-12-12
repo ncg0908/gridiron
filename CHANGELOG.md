@@ -2,6 +2,21 @@
 
 What changed in Gridiron Football League, and why. Newest first.
 
+## Tests: a quick tier on every pull request, the full suite every night and on every change to main
+
+- Pull requests now run a quick tier instead of the whole suite. It still covers everything that can break a save or a
+  game result: the page loads with no errors and the build is up to date, the same seed gives the same results, box
+  score totals add up, saves round-trip and every old save opens and keeps playing, the story fact checks, and one
+  season played through the menus (the full suite plays ten). The real-browser pictures are a small core set (home,
+  team, a player card, league, a box score) at the 390-wide iPhone size, plus any screen named with `--screens` and any
+  screen that has no saved picture yet, so a screen a change adds is always checked. Run it with `npm run test:quick`.
+- The quick tier takes about 4.5 minutes here, against about 14 for the full suite. On GitHub it runs as two groups
+  side by side.
+- The full suite still runs automatically: every night, on every push to main (so every build that can be handed over
+  has had a full run), and on demand. A failing full run blocks the next delivery of the game until it is fixed.
+- Branch protection on main now requires both quick groups to pass before a pull request can merge, for everyone
+  including admins, so nothing merges while checks are still running.
+
 ## Styles: the patch layers merged into the main style files, and 63 !important removed where it provably did nothing
 
 - The five late "patch" style layers (`patch-ui6`, `patch-ui8`, `patch-ui9`, `patch-ui10`, `patch-pf`) are gone. Their

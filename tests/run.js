@@ -2,11 +2,14 @@
 /* Gridiron Football League test suite. One command:  npm test   (or: node tests/run.js)
    Options:
      --only a,b      run just these suites
-     --quick         shorter runs (3 seasons of autoplay, fewer games) for a fast check
+     --quick         the quick tier, run on every pull request: everything that can break a save or a game result (load, same
+                     results from the same seed, box score totals, save and old-save loading, the story fact checks, one season of
+                     autoplay) and real-browser pictures of a small core set of screens, plus any screen with no saved picture yet
+     --screens a,b   with --quick, also take pictures of these screens (the ones a change touches)
      --baseline      save this run as the new baseline (tests/baseline.json and tests/BASELINE.md)
      --update-screens  save new screen snapshots (after an intended look change)
      --jobs N        how many suites run at once (default 4)
-     --shard K/N     run only the K-th of N groups of suites (GitHub runs the 4 groups side by side)
+     --shard K/N     run only the K-th of N groups of suites (GitHub runs the groups side by side: 4 for the full suite, 2 quick)
    Suites that compare with the baseline (live field, text, same seed) fail when something got worse.
    The browser suite needs Chromium (Playwright); where there is none it is reported as SKIP, not PASS, and on
    GitHub Actions (CI=true) a missing browser is a failure. */
@@ -17,22 +20,23 @@ const ROOT=path.join(__dirname,'..'),FILE=path.join(ROOT,'index.html'),BASE=path
 const ORDER=['taps','autoplay','browser','screens','text','stories','save','live','sameseed','load','boxscore','looks'];
 /* four groups that take about the same time (taps and autoplay are each about 10 minutes on their own) */
 const SHARDS=[['taps','load','boxscore'],['autoplay','sameseed','stories'],['browser','live'],['screens','text','save','looks']];
+const QUICK=['browser','stories','autoplay','sameseed','boxscore','save','load'],QSHARDS=[['browser','load','save'],['stories','autoplay','sameseed','boxscore']];
 const args=process.argv.slice(2),has=f=>args.includes(f),val=f=>{const i=args.indexOf(f);return i>=0?args[i+1]:null;};
 const quick=has('--quick');
 function ctxFor(name,baseline){const c={file:FILE,quick};
-  if(name==='autoplay')c.seasons=quick?3:10;if(name==='live')c.games=quick?2:4;if(name==='boxscore')c.games=quick?9:18;if(name==='taps')c.taps=quick?120:300;if(name==='stories'){c.seasons=quick?2:4;if(quick)c.seeds=[31,77];}
+  if(name==='autoplay')c.seasons=quick?1:10;if(name==='browser'&&val('--screens'))c.screens=val('--screens');if(name==='live')c.games=quick?2:4;if(name==='boxscore')c.games=quick?9:18;if(name==='taps')c.taps=quick?120:300;if(name==='stories'){c.seasons=quick?2:4;if(quick)c.seeds=[31,77];}
   if(name==='screens'||name==='browser')c.updateScreens=has('--update-screens');
   if(baseline&&baseline.suites&&baseline.suites[name])c.baseline=baseline.suites[name];c.log=m=>process.stderr.write(`[${name}] ${m}\n`);return c;}
 if(has('--child')){const name=val('--child');const mod=require('./suites/'+name+'.js');const baseline=fs.existsSync(BASE)&&!has('--baseline')?JSON.parse(fs.readFileSync(BASE,'utf8')):null;
   const t0=Date.now();mod.run(ctxFor(name,mod.compare?baseline:null)).then(r=>{r.seconds=Math.round((Date.now()-t0)/1000);r.title=mod.title;process.stdout.write('\u0000RESULT'+JSON.stringify(r));process.exit(0);})
     .catch(e=>{process.stdout.write('\u0000RESULT'+JSON.stringify({pass:false,title:mod.title,summary:'crashed: '+e.message,problems:[String(e.stack||e)]}));process.exit(0);});return;}
 (async()=>{
-  const only=val('--only'),shard=val('--shard');let list=only?only.split(','):ORDER;const jobs=+(val('--jobs')||4);
-  if(shard){const [k,n]=shard.split('/').map(Number);if(n!==SHARDS.length||!(k>=1&&k<=n)){console.error(`--shard takes K/${SHARDS.length}`);process.exit(2);}list=list.filter(x=>SHARDS[k-1].includes(x));}
+  const only=val('--only'),shard=val('--shard');let list=only?only.split(','):quick?QUICK:ORDER;const SH=quick&&!only?QSHARDS:SHARDS;const jobs=+(val('--jobs')||4);
+  if(shard){const [k,n]=shard.split('/').map(Number);if(n!==SH.length||!(k>=1&&k<=n)){console.error(`--shard takes K/${SH.length}`);process.exit(2);}list=list.filter(x=>SH[k-1].includes(x));}
   if(!fs.existsSync(FILE)){console.error('index.html is missing: run npm run build');process.exit(2);}
   try{require.resolve('jsdom');}catch(e){console.error('jsdom is missing: run npm install');process.exit(2);}
   console.log(`Gridiron tests${quick?' (quick)':''}: ${list.join(', ')}`);const t0=Date.now();const results={};
-  const runOne=name=>new Promise(res=>{const ch=spawn(process.execPath,['--max-old-space-size=4096',__filename,'--child',name,...args.filter(a=>a==='--quick'||a==='--update-screens'||a==='--baseline')],{stdio:['ignore','pipe','inherit']});
+  const runOne=name=>new Promise(res=>{const ch=spawn(process.execPath,['--max-old-space-size=4096',__filename,'--child',name,...args.filter(a=>a==='--quick'||a==='--update-screens'||a==='--baseline'),...(val('--screens')?['--screens',val('--screens')]:[])],{stdio:['ignore','pipe','inherit']});
     let out='';ch.stdout.on('data',d=>out+=d);ch.on('close',code=>{const i=out.indexOf('\u0000RESULT');let r;try{r=JSON.parse(out.slice(i+7));}catch(e){r={pass:false,summary:'no result (exit '+code+')',problems:[out.slice(-500)]};}
       results[name]=r;console.log(`${r.skipped?'SKIP':r.pass?'PASS':'FAIL'}  ${name.padEnd(9)} ${r.summary}  (${r.seconds??'?'}s)`);if(!r.pass)for(const p of (r.problems||[]).slice(0,8))console.log('        - '+String(p).slice(0,300));res();});});
   const queue=[...list];const workers=Array.from({length:Math.min(jobs,queue.length)},async()=>{while(queue.length)await runOne(queue.shift());});await Promise.all(workers);
