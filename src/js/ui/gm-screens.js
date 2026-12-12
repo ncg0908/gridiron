@@ -25,17 +25,28 @@ function gmSheet(s){const g=gmById(s.id);if(!g)return '';const t=g.tid!=null?T(g
   return `<div class="pf-top" style="--tp:${t?teamPop(t):'#8A94A2'}"><span class="pf-ph"><span class="fw xl">${faceSVG(gmFaceObj(g))}</span></span><div class="pf-id">${t?`<div class="ps-tm" style="--tp:${teamPop(t)}">${badge(t)}<span><small>${t.city}</small><b>${t.name}</b></span></div>`:`<div class="eyebrow">${g.ret?'Retired':'Available'}</div>`}<h2 class="ps-nm" style="--n:${gmName(g).length}">${gmName(g)}</h2></div>
       <div class="pf-ovr">${g.user?`<b class="${repCls(repOf(g))}">${repOf(g)}</b><span class="eyebrow">Reputation</span>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><span class="eyebrow">Overall</span>`}</div></div>
     <div class="pf-meta">${(()=>{const t=`General manager${g.user?' · <b>You</b>':''} · Age <b>${g.age}</b>${g.vu&&!g.user?` · Vs you <b>${g.vu[0]}–${g.vu[1]}</b>`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${(()=>{const h=gmHofOf(g.id);return h?`<span class="pf-hof gold">HOF · ${h.y}</span>`:'';})()}</div>
-    ${g.user?`<div class="gms"><div class="gms-h"><span class="eyebrow">Reputation · 50 is neutral</span><b class="${repCls(repOf(g))}">${repWord(repOf(g))}</b></div><div class="gms-bar"><i style="width:${Math.max(4,repOf(g))}%;background:var(--${repCls(repOf(g))})"></i></div></div>`
+    ${g.user?''
       :t?`<div class="gms"><div class="gms-h"><span class="eyebrow">Job security</span><b class="${secCls(sec)}">${secLabel(sec)}</b></div><div class="gms-bar"><i style="width:${Math.max(4,sec)}%;background:var(--${secCls(sec)})"></i></div></div>`:''}
     ${(()=>{const c=g.user&&t&&g.tid===G.user?userCtr():null;if(!c)return '';const left=ctrLeft(c),end=ctrEnd(c);
       return `<div class="gmct"><div><span class="eyebrow">Contract</span><b>${left}</b><small>${left===1?'season left':'seasons left'}${left?` · through ${end}`:''}</small></div><div class="on"><span class="eyebrow">Skill points</span><b>${c.pts||0}</b><small>a season, paid each offseason</small></div></div>`;})()}
-    ${g.user?`<div class="muted" style="font-size:12.5px;line-height:1.4">Your reputation moves each season with your results against what the roster was expected to do, and drifts back toward 50. It decides who offers you a contract and how many skill points they pay, how hard other GMs bargain with you, and how free agents rate your front office.</div>${repHistHTML(g)}`:gmTendHTML(g)}
+    ${g.user?repChartHTML(g):gmTendHTML(g)}
     <div class="kv" style="margin-top:6px"><div><span>Regular season</span><b>${cr.w}–${cr.l}</b></div><div><span>Playoffs</span><b>${cr.pw}–${cr.pl}</b></div><div><span>Seasons</span><b>${cr.n}</b></div><div><span>Conf. champs</span><b>${cr.cf}</b></div><div><span>Gridiron Bowls</span><b class="${cr.gb?'hofgold':''}">${cr.gb}</b></div><div><span>Playoff apps</span><b>${cr.po}</b></div></div>
     ${rows.length?`<div><div class="eyebrow" style="margin-bottom:6px">Year by year</div><div class="tw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>W–L</th><th class="yt">Finish</th></tr></thead><tbody>${rows.map(y=>`<tr class="${y.cur?'cur':''}"><td>${y.y}</td><td class="yt">${G.teams[y.tid]?T(y.tid).abbr:'—'}</td><td>${y.w}–${y.l}</td><td class="yt">${fin(y)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="muted">No seasons yet.</div>'}
     ${g.user&&g===userGM()?skButton(g):''}`;}
 /* your reputation, season by season: the change and why */
-function repHistHTML(g){const H=(g.repH||[]).slice().reverse();if(!H.length)return '';
-  return `<div><div class="eyebrow" style="margin-bottom:6px">Reputation history</div><div class="rph">${H.map(h=>`<div class="rph-r"><span class="rph-y">${h.y}</span><b class="${h.d>0?'up':h.d<0?'dn':''}">${h.d>0?'+'+h.d:h.d<0?'−'+(-h.d):'±0'}</b><em class="${repCls(h.v)}">${h.v}</em><small>${h.why.map((w,i)=>i?w:w[0].toUpperCase()+w.slice(1)).join(', ')}</small></div>`).join('')}</div></div>`;}
+/* your reputation over the seasons as a line chart (the number itself is at the top right of the profile): 0 to 100, a dashed line
+   at the neutral 50, each season's value as a dot in its rating colour */
+function repChartHTML(g){let H=(g.repH||[]).map(h=>({y:h.y,v:h.v}));if(!H.length)return '';
+  if(H.length===1){const h=g.repH[0];H=[{y:h.y-1,v:clamp(h.v-h.d,0,100)},H[0]];}
+  const W=320,Ht=128,L=26,R=12,T=12,B=22,n=H.length,x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(100-v)*(Ht-T-B)/100;
+  const pts=H.map((h,i)=>[x(i).toFixed(1),y(h.v).toFixed(1)]),line=pts.map(q=>q.join(',')).join(' ');
+  const area=`${L},${y(0)} ${line} ${x(n-1).toFixed(1)},${y(0)}`,step=Math.max(1,Math.ceil(n/6)),last=H[n-1];
+  const yl=[0,50,100].map(v=>`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  const xl=H.map((h,i)=>i%step&&i!==n-1?'':`<text x="${x(i)}" y="${Ht-5}" text-anchor="middle">${h.y}</text>`).join('');
+  return `<div class="rpc"><div class="eyebrow">Reputation by season</div><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Reputation by season, now ${last.v}">
+    <line class="rpc-n" x1="${L}" x2="${W-R}" y1="${y(50)}" y2="${y(50)}"/><line class="rpc-a" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/>
+    <polygon class="rpc-f" points="${area}"/><polyline class="rpc-l" points="${line}"/>
+    ${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===n-1?4.5:3}" style="fill:var(--${repCls(H[i].v)})"/>`).join('')}${yl}${xl}</svg></div>`;}
 /* the full-width button at the bottom of your own profile, like Trade for him on a player card: unspent points on a badge, which turns
    to a warning color when some of them expire at the next offseason */
 function skButton(g){const n=skUnspent(g),x=skExpiring(g);

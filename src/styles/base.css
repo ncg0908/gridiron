@@ -122,9 +122,11 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .row.on{background:var(--accent-soft)}
 .row.on[data-act=tgl],.row.on[data-act=tglp]{background:none}
 /* chips & segments */
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em}
-.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* position filters look like the game's tabs (My roster / My schedule / Morale), in a strip that still scrolls sideways */
+.chips{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:1 0 auto;min-width:50px;border:0;background:none;border-radius:8px;padding:8px 10px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.chip.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--scrim)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{border:0;background:none;border-radius:8px;padding:8px 4px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--scrim)}
@@ -536,7 +538,38 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .ch-burst{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .ch-burst i{position:absolute;will-change:transform}
 
-@media (prefers-reduced-motion: reduce){.ch-rays,.ch-fw i,.ch-h,.ch-shine{animation:none!important}}
+/* THE WHOLE CELEBRATION FITS ONE SCREEN, no scrolling: everything keeps its size and the trophy takes what is left (from 64 px up to
+   its full 194), and the two buttons share one row */
+.ch-c{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-height:100%;height:100vh;height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+.ch-c>*{flex:none;max-width:100%}
+.ch-facts,.ch-run,.ch-btns{align-self:stretch}
+.ch-no{width:60px;height:60px}
+.ch-eb{margin-top:4px}
+.ch-h{font-size:clamp(38px,11vw,56px)}
+.ch-tm{margin-top:6px}
+.ch-big{margin-top:8px;padding:5px 12px;font-size:12px}
+.ch-trw{flex:1 1 0;min-height:64px;max-height:194px;width:100%;display:flex;justify-content:center;margin-top:8px}
+.ch-trw .ch-tro{height:100%;width:auto;aspect-ratio:140/194;margin:0}
+.ch-sc{margin-top:4px}.ch-sc b{font-size:40px}
+.ch-facts{margin-top:10px}
+.ch-st div{padding:9px 6px 8px}.ch-st b{font-size:24px}
+.ch-mvp{padding:8px 12px}.ch-mf{width:40px;height:40px}
+.ch-run{margin-top:6px}.ch-g{padding:6px 4px;gap:2px}.ch-gl{width:22px;height:22px}
+.ch-gm{margin-top:8px}
+.ch-btns{flex-direction:row;margin-top:10px}
+.ch-btns .btn{flex:1 1 0;margin:0;min-width:0;padding:14px 10px;font-size:16px}
+.ch-btns .ch-raise{flex-grow:1.4}
+/* the Raise button beats gently and a shine sweeps across it until it is pressed */
+.ch-raise{position:relative;overflow:hidden;animation:chbeat 1.8s 2s ease-in-out infinite}
+.ch-raise::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:chsheen 2.6s 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes chbeat{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(242,194,48,.35)}50%{transform:scale(1.04);box-shadow:0 8px 34px rgba(255,226,122,.8)}}
+@keyframes chsheen{0%{left:-40%}55%,100%{left:120%}}
+.ch-raise.gone{animation:chgone2 .45s ease forwards}.ch-raise.gone::after{display:none}
+@keyframes chgone2{to{opacity:0;transform:scale(.92);flex-grow:0;flex-basis:0;padding-left:0;padding-right:0;margin-right:-8px;border-width:0}}
+/* shorter phones: smaller logo and title, and the extras that only fill space go */
+@media (max-height:760px){.ch-no{width:44px;height:44px}.ch-h{font-size:40px}.ch-tm{font-size:15px;margin-top:4px}.ch-tl{width:24px;height:24px}
+  .ch-mt em,.ch-gl,.ch-gm{display:none}.ch-st span{font-size:9.5px}.ch-sc b{font-size:34px}.ch-big{margin-top:6px}}
+@media (prefers-reduced-motion: reduce){.ch-rays,.ch-fw i,.ch-h,.ch-shine,.ch-raise,.ch-raise::after{animation:none!important}.ch-raise.gone{display:none}}
 .welc{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgba(5,8,12,.72);animation:spfade .3s ease-out;cursor:pointer}
 .welc-c{width:min(360px,100%);text-align:center;padding:28px 22px 22px;border-radius:20px;color:#FFFFFF;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tc) 85%,#FFFFFF 0%),color-mix(in srgb,var(--tc) 55%,#05080C) 70%);box-shadow:0 30px 60px -20px #000,inset 0 0 0 1px rgba(255,255,255,.15);animation:covin .8s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
 .welc-lg{width:150px;height:150px;margin:0 auto 10px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5));animation:logoin 1s .2s cubic-bezier(.2,1.3,.4,1) both}

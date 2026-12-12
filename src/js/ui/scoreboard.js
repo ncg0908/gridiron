@@ -17,7 +17,7 @@ function sbOpen(games,ttl,doneId){
     return {g,k,ev,i:0,sc:[0,0],end:g.ot?Math.min(1,last+.03):REG*k,fin:false,q:-1,pre:g.id===doneId};});
   const rec=t=>{if(t.asg)return 'All-Stars';if(po)return '';const g=games.find(x=>x.h===t.id||x.a===t.id),w=g&&g.w===t.id;return `${t.w-(w?1:0)}–${t.l-(w?0:1)}`;};
   const side=(g,i,big)=>{const t=T(i?g.h:g.a),me=t.id===G.user;return big
-    ?`<div class="lsb-ht${me?' me':''}" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)}"><i class="lsb-fx"></i><span class="lsb-hl">${logoSVG(t)}</span><b>${t.abbr}</b><small>${rec(t)||(i?'Home':'Away')}</small></div>`
+    ?`<div class="lsb-ht${me?' me':''}" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)}"><i class="lsb-fx"></i><span class="lsb-hl">${logoSVG(t)}</span><b>${t.abbr}</b><small>${rec(t)||(g.neutral?'Neutral':i?'Home':'Away')}</small></div>`
     :`<span class="lsb-r" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)};--tpi:${lumOf(teamPop(t))>.42?'#10141A':'#FFFFFF'}"><i class="lsb-fx"></i><span class="lsb-lg">${logoSVG(t)}</span><b>${t.abbr}</b><em class="lsb-ev"></em><span class="lsb-n">0</span></span>`;};
   const tile=g=>`<div class="lsb-g${po?' wide':''}" data-g="${g.id}"><span class="lsb-rows">${side(g,0)}${side(g,1)}</span><em class="lsb-st">Q1</em></div>`;
   const heroH=g=>`<div class="lsb-hero" data-g="${g.id}"><div class="lsb-hrow">${side(g,0,1)}<div class="lsb-hs"><span class="lsb-n" data-n="0">0</span><span class="lsb-hst">Q1</span><span class="lsb-n" data-n="1">0</span></div>${side(g,1,1)}</div>${noTick?'':`<div class="lsb-tick"><span>${g.neutral?'The '+CUP+' is under way':mine(g)?'Kickoff. Your game leads the board.':'Kickoff'}</span></div>`}</div>`;

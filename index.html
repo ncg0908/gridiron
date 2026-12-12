@@ -240,9 +240,11 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .row.on{background:var(--accent-soft)}
 .row.on[data-act=tgl],.row.on[data-act=tglp]{background:none}
 /* chips & segments */
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.04em}
-.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* position filters look like the game's tabs (My roster / My schedule / Morale), in a strip that still scrolls sideways */
+.chips{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:1 0 auto;min-width:50px;border:0;background:none;border-radius:8px;padding:8px 10px;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.chip.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--scrim)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{border:0;background:none;border-radius:8px;padding:8px 4px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px var(--scrim)}
@@ -654,7 +656,38 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .ch-burst{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 .ch-burst i{position:absolute;will-change:transform}
 
-@media (prefers-reduced-motion: reduce){.ch-rays,.ch-fw i,.ch-h,.ch-shine{animation:none!important}}
+/* THE WHOLE CELEBRATION FITS ONE SCREEN, no scrolling: everything keeps its size and the trophy takes what is left (from 64 px up to
+   its full 194), and the two buttons share one row */
+.ch-c{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-height:100%;height:100vh;height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+.ch-c>*{flex:none;max-width:100%}
+.ch-facts,.ch-run,.ch-btns{align-self:stretch}
+.ch-no{width:60px;height:60px}
+.ch-eb{margin-top:4px}
+.ch-h{font-size:clamp(38px,11vw,56px)}
+.ch-tm{margin-top:6px}
+.ch-big{margin-top:8px;padding:5px 12px;font-size:12px}
+.ch-trw{flex:1 1 0;min-height:64px;max-height:194px;width:100%;display:flex;justify-content:center;margin-top:8px}
+.ch-trw .ch-tro{height:100%;width:auto;aspect-ratio:140/194;margin:0}
+.ch-sc{margin-top:4px}.ch-sc b{font-size:40px}
+.ch-facts{margin-top:10px}
+.ch-st div{padding:9px 6px 8px}.ch-st b{font-size:24px}
+.ch-mvp{padding:8px 12px}.ch-mf{width:40px;height:40px}
+.ch-run{margin-top:6px}.ch-g{padding:6px 4px;gap:2px}.ch-gl{width:22px;height:22px}
+.ch-gm{margin-top:8px}
+.ch-btns{flex-direction:row;margin-top:10px}
+.ch-btns .btn{flex:1 1 0;margin:0;min-width:0;padding:14px 10px;font-size:16px}
+.ch-btns .ch-raise{flex-grow:1.4}
+/* the Raise button beats gently and a shine sweeps across it until it is pressed */
+.ch-raise{position:relative;overflow:hidden;animation:chbeat 1.8s 2s ease-in-out infinite}
+.ch-raise::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:chsheen 2.6s 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes chbeat{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(242,194,48,.35)}50%{transform:scale(1.04);box-shadow:0 8px 34px rgba(255,226,122,.8)}}
+@keyframes chsheen{0%{left:-40%}55%,100%{left:120%}}
+.ch-raise.gone{animation:chgone2 .45s ease forwards}.ch-raise.gone::after{display:none}
+@keyframes chgone2{to{opacity:0;transform:scale(.92);flex-grow:0;flex-basis:0;padding-left:0;padding-right:0;margin-right:-8px;border-width:0}}
+/* shorter phones: smaller logo and title, and the extras that only fill space go */
+@media (max-height:760px){.ch-no{width:44px;height:44px}.ch-h{font-size:40px}.ch-tm{font-size:15px;margin-top:4px}.ch-tl{width:24px;height:24px}
+  .ch-mt em,.ch-gl,.ch-gm{display:none}.ch-st span{font-size:9.5px}.ch-sc b{font-size:34px}.ch-big{margin-top:6px}}
+@media (prefers-reduced-motion: reduce){.ch-rays,.ch-fw i,.ch-h,.ch-shine,.ch-raise,.ch-raise::after{animation:none!important}.ch-raise.gone{display:none}}
 .welc{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgba(5,8,12,.72);animation:spfade .3s ease-out;cursor:pointer}
 .welc-c{width:min(360px,100%);text-align:center;padding:28px 22px 22px;border-radius:20px;color:#FFFFFF;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tc) 85%,#FFFFFF 0%),color-mix(in srgb,var(--tc) 55%,#05080C) 70%);box-shadow:0 30px 60px -20px #000,inset 0 0 0 1px rgba(255,255,255,.15);animation:covin .8s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
 .welc-lg{width:150px;height:150px;margin:0 auto 10px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5));animation:logoin 1s .2s cubic-bezier(.2,1.3,.4,1) both}
@@ -904,8 +937,9 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .hall-open{position:relative;margin:14px 0 0;font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--hg)}
 .hall-empty{margin:6px 8px 4px;text-align:center;color:var(--hm);font-size:14px}
 .hall .hall-chips{margin:0 -12px 2px;padding:4px 12px 8px}
-.hall .hall-chips .chip,body.dnight .hall .hall-chips .chip{background:rgba(255,255,255,.04);border-color:rgba(227,188,98,.3);color:#D9CFB8}
-.hall .hall-chips .chip.on,body.dnight .hall .hall-chips .chip.on{background:linear-gradient(#F3D58A,#B98A2E);border-color:transparent;color:#2B1D08}
+.hall .hall-chips{background:rgba(255,255,255,.04);border-color:rgba(227,188,98,.3)}
+.hall .hall-chips .chip,body.dnight .hall .hall-chips .chip{background:none;color:#D9CFB8}
+.hall .hall-chips .chip.on,body.dnight .hall .hall-chips .chip.on{background:linear-gradient(#F3D58A,#B98A2E);color:#2B1D08}
 .hall-cls{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
 .hall-cls i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(227,188,98,.7))}
 .hall-cls i:last-child{transform:scaleX(-1)}
@@ -1334,7 +1368,7 @@ body.sbon .sheet{z-index:80}
 .lsb-hs .lsb-n{font:800 50px/1 var(--display);font-variant-numeric:tabular-nums;min-width:52px;text-align:center;transition:opacity .5s,color .5s}
 .lsb-hst{display:flex;flex-direction:column;align-items:center;font:800 12px/1.1 var(--display);letter-spacing:.14em;color:#8FA0B1;text-transform:uppercase;min-width:38px;text-align:center}
 .lsb-hero.fin .lsb-hst{color:var(--wp,#F2CF3A)}
-.lsb-tick{position:relative;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);height:60px;overflow:hidden;font-size:12.5px;line-height:1.3;color:#B9C6D2;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lsb-tick{position:relative;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);height:68px;overflow:hidden;font-size:12.5px;line-height:1.3;color:#B9C6D2;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .lsb-tick b{font:800 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--wp,#F2CF3A)}
 .lsb-tick span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lsb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 6px}
@@ -1544,7 +1578,8 @@ body.dnight main>*{position:relative;z-index:1}
 body.dnight .dn-seg{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.12)}
 body.dnight .dn-seg button{color:#9FB0C6}
 body.dnight .dn-seg button.on{background:var(--accent);color:var(--accent-ink)}
-body.dnight .chips .chip{background:rgba(10,15,28,.8);color:#C9D4E2;border-color:rgba(255,255,255,.14)}
+body.dnight .chips{background:rgba(10,15,28,.8);border-color:rgba(255,255,255,.14)}
+body.dnight .chips .chip{background:none;color:#C9D4E2}
 body.dnight .chips .chip.on{background:var(--accent);color:var(--accent-ink)}
 body.dnight .top{z-index:5}
 body.dnight .tabs{z-index:6}
@@ -2506,12 +2541,12 @@ html,button,[data-act]{touch-action:manipulation}
 .gms-h b{font-family:var(--display);font-weight:800;font-size:18px;text-transform:uppercase}
 .gms-bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
 .gms-bar i{display:block;height:100%;border-radius:999px}
-.rph{display:flex;flex-direction:column;gap:6px}
-.rph-r{display:grid;grid-template-columns:40px 34px 30px 1fr;gap:4px 8px;align-items:baseline;background:var(--surface2);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums}
-.rph-y{font:700 13px var(--display);color:var(--muted)}
-.rph-r b{font:800 16px var(--display)}.rph-r b.up{color:var(--win)}.rph-r b.dn{color:var(--loss)}
-.rph-r em{font:800 16px var(--display);font-style:normal}
-.rph-r small{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.rpc .eyebrow{margin-bottom:6px}
+.rpc svg{display:block;width:100%;height:auto;background:var(--surface2);border-radius:12px}
+.rpc text{font:700 10px var(--display);fill:var(--muted)}
+.rpc-n{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4;opacity:.6}.rpc-a{stroke:var(--line);stroke-width:1}
+.rpc-l{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.rpc-f{fill:var(--ink);opacity:.06}
 .sk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sk-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent-ink);color:var(--accent);font:800 13px var(--display);letter-spacing:0}
 .sk-badge.exp{background:var(--q5);color:#1A1405}
@@ -3504,7 +3539,9 @@ main:has(>.bc){padding-bottom:0}   /* no tab bar here, so none of the room kept 
 .bc-facts small{font:600 12px var(--body);color:var(--muted);margin-left:7px}
 .bc-prog{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:14px}
 .bc-prog i{display:block;width:100%;height:100%;border-radius:999px;background:var(--accent);transition:transform .25s linear;will-change:transform}
-.bc-off .bc-facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;margin-top:10px}.bc-off .bc-facts b{font-size:19px}.bc-off .bc-facts small{display:block;margin:0;font-size:11px}
+.bc-off .bc-facts,.bc-call .bc-facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 10px;margin-top:10px}.bc-off .bc-facts b,.bc-call .bc-facts b{font-size:19px}.bc-off .bc-facts small,.bc-call .bc-facts small{display:block;margin:0;font-size:11px}
+/* a call keeps the beach at full size: its facts sit on one row and its quote and buttons close up, so one call fits without scrolling */
+.bc-call .bc-q{font-size:16px!important;margin-top:8px;line-height:1.35}.bc-call .btns{margin-top:10px}.bc-call .btns+.btns{margin-top:8px}.bc-call .bc-facts span{font-size:10px;letter-spacing:.06em}
 .bc-off .btns{display:grid;grid-template-columns:1fr 1.15fr .8fr;gap:8px}.bc-off .btns .btn{min-width:0;padding-inline:8px;margin:0}
 .bc-wait{margin-top:2px}
 .bc-wait .btn{width:100%}
@@ -5917,17 +5954,28 @@ function gmSheet(s){const g=gmById(s.id);if(!g)return '';const t=g.tid!=null?T(g
   return `<div class="pf-top" style="--tp:${t?teamPop(t):'#8A94A2'}"><span class="pf-ph"><span class="fw xl">${faceSVG(gmFaceObj(g))}</span></span><div class="pf-id">${t?`<div class="ps-tm" style="--tp:${teamPop(t)}">${badge(t)}<span><small>${t.city}</small><b>${t.name}</b></span></div>`:`<div class="eyebrow">${g.ret?'Retired':'Available'}</div>`}<h2 class="ps-nm" style="--n:${gmName(g).length}">${gmName(g)}</h2></div>
       <div class="pf-ovr">${g.user?`<b class="${repCls(repOf(g))}">${repOf(g)}</b><span class="eyebrow">Reputation</span>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><span class="eyebrow">Overall</span>`}</div></div>
     <div class="pf-meta">${(()=>{const t=`General manager${g.user?' · <b>You</b>':''} · Age <b>${g.age}</b>${g.vu&&!g.user?` · Vs you <b>${g.vu[0]}–${g.vu[1]}</b>`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${(()=>{const h=gmHofOf(g.id);return h?`<span class="pf-hof gold">HOF · ${h.y}</span>`:'';})()}</div>
-    ${g.user?`<div class="gms"><div class="gms-h"><span class="eyebrow">Reputation · 50 is neutral</span><b class="${repCls(repOf(g))}">${repWord(repOf(g))}</b></div><div class="gms-bar"><i style="width:${Math.max(4,repOf(g))}%;background:var(--${repCls(repOf(g))})"></i></div></div>`
+    ${g.user?''
       :t?`<div class="gms"><div class="gms-h"><span class="eyebrow">Job security</span><b class="${secCls(sec)}">${secLabel(sec)}</b></div><div class="gms-bar"><i style="width:${Math.max(4,sec)}%;background:var(--${secCls(sec)})"></i></div></div>`:''}
     ${(()=>{const c=g.user&&t&&g.tid===G.user?userCtr():null;if(!c)return '';const left=ctrLeft(c),end=ctrEnd(c);
       return `<div class="gmct"><div><span class="eyebrow">Contract</span><b>${left}</b><small>${left===1?'season left':'seasons left'}${left?` · through ${end}`:''}</small></div><div class="on"><span class="eyebrow">Skill points</span><b>${c.pts||0}</b><small>a season, paid each offseason</small></div></div>`;})()}
-    ${g.user?`<div class="muted" style="font-size:12.5px;line-height:1.4">Your reputation moves each season with your results against what the roster was expected to do, and drifts back toward 50. It decides who offers you a contract and how many skill points they pay, how hard other GMs bargain with you, and how free agents rate your front office.</div>${repHistHTML(g)}`:gmTendHTML(g)}
+    ${g.user?repChartHTML(g):gmTendHTML(g)}
     <div class="kv" style="margin-top:6px"><div><span>Regular season</span><b>${cr.w}–${cr.l}</b></div><div><span>Playoffs</span><b>${cr.pw}–${cr.pl}</b></div><div><span>Seasons</span><b>${cr.n}</b></div><div><span>Conf. champs</span><b>${cr.cf}</b></div><div><span>Gridiron Bowls</span><b class="${cr.gb?'hofgold':''}">${cr.gb}</b></div><div><span>Playoff apps</span><b>${cr.po}</b></div></div>
     ${rows.length?`<div><div class="eyebrow" style="margin-bottom:6px">Year by year</div><div class="tw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>W–L</th><th class="yt">Finish</th></tr></thead><tbody>${rows.map(y=>`<tr class="${y.cur?'cur':''}"><td>${y.y}</td><td class="yt">${G.teams[y.tid]?T(y.tid).abbr:'—'}</td><td>${y.w}–${y.l}</td><td class="yt">${fin(y)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="muted">No seasons yet.</div>'}
     ${g.user&&g===userGM()?skButton(g):''}`;}
 /* your reputation, season by season: the change and why */
-function repHistHTML(g){const H=(g.repH||[]).slice().reverse();if(!H.length)return '';
-  return `<div><div class="eyebrow" style="margin-bottom:6px">Reputation history</div><div class="rph">${H.map(h=>`<div class="rph-r"><span class="rph-y">${h.y}</span><b class="${h.d>0?'up':h.d<0?'dn':''}">${h.d>0?'+'+h.d:h.d<0?'−'+(-h.d):'±0'}</b><em class="${repCls(h.v)}">${h.v}</em><small>${h.why.map((w,i)=>i?w:w[0].toUpperCase()+w.slice(1)).join(', ')}</small></div>`).join('')}</div></div>`;}
+/* your reputation over the seasons as a line chart (the number itself is at the top right of the profile): 0 to 100, a dashed line
+   at the neutral 50, each season's value as a dot in its rating colour */
+function repChartHTML(g){let H=(g.repH||[]).map(h=>({y:h.y,v:h.v}));if(!H.length)return '';
+  if(H.length===1){const h=g.repH[0];H=[{y:h.y-1,v:clamp(h.v-h.d,0,100)},H[0]];}
+  const W=320,Ht=128,L=26,R=12,T=12,B=22,n=H.length,x=i=>L+(n<2?0:i*(W-L-R)/(n-1)),y=v=>T+(100-v)*(Ht-T-B)/100;
+  const pts=H.map((h,i)=>[x(i).toFixed(1),y(h.v).toFixed(1)]),line=pts.map(q=>q.join(',')).join(' ');
+  const area=`${L},${y(0)} ${line} ${x(n-1).toFixed(1)},${y(0)}`,step=Math.max(1,Math.ceil(n/6)),last=H[n-1];
+  const yl=[0,50,100].map(v=>`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  const xl=H.map((h,i)=>i%step&&i!==n-1?'':`<text x="${x(i)}" y="${Ht-5}" text-anchor="middle">${h.y}</text>`).join('');
+  return `<div class="rpc"><div class="eyebrow">Reputation by season</div><svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Reputation by season, now ${last.v}">
+    <line class="rpc-n" x1="${L}" x2="${W-R}" y1="${y(50)}" y2="${y(50)}"/><line class="rpc-a" x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}"/>
+    <polygon class="rpc-f" points="${area}"/><polyline class="rpc-l" points="${line}"/>
+    ${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===n-1?4.5:3}" style="fill:var(--${repCls(H[i].v)})"/>`).join('')}${yl}${xl}</svg></div>`;}
 /* the full-width button at the bottom of your own profile, like Trade for him on a player card: unspent points on a badge, which turns
    to a warning color when some of them expire at the next offseason */
 function skButton(g){const n=skUnspent(g),x=skExpiring(g);
@@ -10440,7 +10488,7 @@ function renderChamp(){let el=$('champ');
       <h1 class="ch-h">Champions</h1>
       <div class="ch-tm"><span class="ch-tl">${logoSVG(t)}</span><span>The ${t.city} ${t.name}</span></div>
       <div class="ch-big">${big}</div>
-      ${champTrophy()}
+      <div class="ch-trw">${champTrophy()}</div>
       <div class="ch-sc"><span><i class="ch-sl">${logoSVG(t)}</i>${t.abbr}</span><b>${ws}</b><em>–</em><b class="lo">${ls}</b><span class="lo">${opp.abbr}<i class="ch-sl">${logoSVG(opp)}</i></span></div>
       ${fin.ot?'<div class="ch-ot">in overtime</div>':''}
       <div class="ch-facts"><div class="ch-st">${facts.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${mvpH}</div>
@@ -19034,7 +19082,7 @@ function sbOpen(games,ttl,doneId){
     return {g,k,ev,i:0,sc:[0,0],end:g.ot?Math.min(1,last+.03):REG*k,fin:false,q:-1,pre:g.id===doneId};});
   const rec=t=>{if(t.asg)return 'All-Stars';if(po)return '';const g=games.find(x=>x.h===t.id||x.a===t.id),w=g&&g.w===t.id;return `${t.w-(w?1:0)}–${t.l-(w?0:1)}`;};
   const side=(g,i,big)=>{const t=T(i?g.h:g.a),me=t.id===G.user;return big
-    ?`<div class="lsb-ht${me?' me':''}" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)}"><i class="lsb-fx"></i><span class="lsb-hl">${logoSVG(t)}</span><b>${t.abbr}</b><small>${rec(t)||(i?'Home':'Away')}</small></div>`
+    ?`<div class="lsb-ht${me?' me':''}" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)}"><i class="lsb-fx"></i><span class="lsb-hl">${logoSVG(t)}</span><b>${t.abbr}</b><small>${rec(t)||(g.neutral?'Neutral':i?'Home':'Away')}</small></div>`
     :`<span class="lsb-r" data-side="${i}" style="--tc:${t.color};--tp:${teamPop(t)};--tpi:${lumOf(teamPop(t))>.42?'#10141A':'#FFFFFF'}"><i class="lsb-fx"></i><span class="lsb-lg">${logoSVG(t)}</span><b>${t.abbr}</b><em class="lsb-ev"></em><span class="lsb-n">0</span></span>`;};
   const tile=g=>`<div class="lsb-g${po?' wide':''}" data-g="${g.id}"><span class="lsb-rows">${side(g,0)}${side(g,1)}</span><em class="lsb-st">Q1</em></div>`;
   const heroH=g=>`<div class="lsb-hero" data-g="${g.id}"><div class="lsb-hrow">${side(g,0,1)}<div class="lsb-hs"><span class="lsb-n" data-n="0">0</span><span class="lsb-hst">Q1</span><span class="lsb-n" data-n="1">0</span></div>${side(g,1,1)}</div>${noTick?'':`<div class="lsb-tick"><span>${g.neutral?'The '+CUP+' is under way':mine(g)?'Kickoff. Your game leads the board.':'Kickoff'}</span></div>`}</div>`;

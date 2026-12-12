@@ -368,7 +368,7 @@ function renderChamp(){let el=$('champ');
       <h1 class="ch-h">Champions</h1>
       <div class="ch-tm"><span class="ch-tl">${logoSVG(t)}</span><span>The ${t.city} ${t.name}</span></div>
       <div class="ch-big">${big}</div>
-      ${champTrophy()}
+      <div class="ch-trw">${champTrophy()}</div>
       <div class="ch-sc"><span><i class="ch-sl">${logoSVG(t)}</i>${t.abbr}</span><b>${ws}</b><em>–</em><b class="lo">${ls}</b><span class="lo">${opp.abbr}<i class="ch-sl">${logoSVG(opp)}</i></span></div>
       ${fin.ot?'<div class="ch-ot">in overtime</div>':''}
       <div class="ch-facts"><div class="ch-st">${facts.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${mvpH}</div>
