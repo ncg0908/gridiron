@@ -1,8 +1,0 @@
-
-/* team history: white title count, a little bigger, with room before the trophy */
-.tt-t{color:#F4F6F9;gap:7px}
-.tt-t b{font-size:25px;color:#F4F6F9}
-/* team history header: the title years next to the trophy in white, a little larger */
-.fr-cups span{color:#F4F6F9;font-size:18px;gap:4px}.fr-cups svg.gbcup{height:23px}
-/* bracket: the bowl winner gets no gold ring or wash */
-.bzb-s.w{box-shadow:none;background:var(--tb)}

@@ -699,6 +699,12 @@ button,.row,.btn{touch-action:manipulation}
 .fa-rc2.r1 .rc-g{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 85%,#05080C),color-mix(in srgb,var(--tc) 55%,#05080C));display:grid;grid-template-columns:1fr 1fr}
 
 .fa-rc2.r1 .rc-l{background:rgba(5,8,12,.55)}
+/* playoff recap cover: a scoreboard per game, logos out wide and the two scores meeting in the middle */
+.fa-rc2:not(.r1) .rc-w{justify-content:space-between;padding:0 5% 0 3%}
+.fa-rc2:not(.r1) .rc-l{flex-direction:row;justify-content:space-between;padding:0 3% 0 5%}
+.fa-rc2:not(.r1) .rc-g i{height:88%;max-width:48%}
+.fa-rc2.r2 .rc-g i{height:64%}
+.fa-rc2:not(.r1) .rc-g b{font-size:min(11.5cqh,27px)}
 .po-cv.seen .rc-g,.po-cv.seen .rc-l i svg{animation:none}
 .po-cv.seen .rc-l u{animation:none;transform:rotate(-40deg) scaleX(1)}
 .po-cv.seen .rc-w i{animation:rcpulse 2.6s ease-in-out infinite}

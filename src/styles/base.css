@@ -251,6 +251,8 @@ html:has(.st-splash),html:has(.st-splash) body{overflow:hidden;overscroll-behavi
 @keyframes stPress{0%{transform:scale(1)}18%{transform:scale(.93);box-shadow:0 4px 14px -6px #C1272D}52%{transform:scale(1.05);box-shadow:0 0 0 6px rgba(255,255,255,.18),0 16px 44px -8px #E0393F;filter:brightness(1.18)}100%{transform:scale(1.02);box-shadow:0 0 0 14px rgba(255,255,255,0),0 16px 44px -8px #E0393F;filter:brightness(1.1)}}
 .st-splash.st-leave>:not(.st-go){animation:stLeave .4s ease .12s both}
 @keyframes stLeave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-14px)}}
+/* start screens: the pressed button leaves together with the rest of its screen */
+@keyframes stPressOut{0%{transform:scale(1);opacity:1}20%{transform:scale(.93);opacity:1}45%{transform:scale(1.03);opacity:1;filter:brightness(1.15)}100%{transform:translateY(-14px) scale(.98);opacity:0;filter:brightness(1.1)}}
 .btn.st-go{width:min(330px,86vw);min-height:64px!important;justify-content:center;position:relative;flex:none;margin-top:18px;padding:0 34px;font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:#C1272D;color:#FFFFFF;border-color:transparent;box-shadow:0 10px 30px -10px #C1272D;animation:rise .6s .8s both}.btn.st-go.st-cont{justify-content:flex-start}
 .dl-tag{border:0;background:#D7322A;color:#FFFFFF;font:800 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;line-height:1.2}
 .slm-reel.pick{cursor:pointer}.slm-reel.pick:active{transform:scale(.97)}
@@ -266,6 +268,8 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 #main .gmx .gmq-card{position:relative;overflow:hidden;isolation:isolate;padding:16px 16px 18px;border-radius:24px;background-origin:border-box;
   background:radial-gradient(ellipse 75% 70% at 0% 0%,rgba(179,36,46,.5),transparent 70%),radial-gradient(ellipse 75% 70% at 100% 100%,rgba(30,79,163,.55),transparent 70%),linear-gradient(160deg,#1D161C 0%,#121019 55%,#0B0C12 100%);
   box-shadow:0 24px 44px -22px #000,inset 0 1px 0 rgba(255,255,255,.08)}
+/* a gradient behind a 1px border starts over under the right and bottom edge, leaving a sliver of its first color there: paint it from the border's outer edge */
+.lt-p,.slm,.ch-facts,.ch-g,.hx,.lsb-hero,#aw .aw-c,#aw .aw-sr,.awh .aw-sr,.bk-mu,.fx-room,.jp-hero,#main .slx .slx-op{background-origin:border-box}
 #main .gmx .gmq-card::after,#main .gmx .gmq-form::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #main .gmx .gmq-card::after{background:linear-gradient(120deg,#C8343E,#6C2A60 50%,#2E63C8)}
 /* a slow sheen crosses the card, like light on a laminated badge */
@@ -329,6 +333,8 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
   box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 30px -12px #000,inset 0 2px 0 rgba(255,255,255,.3)}
 #main .gmx .btn.st-go.gmx-go:not(.st-press){opacity:1;transform:none;background-color:#C8222C;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.18));animation:slGoPulse 2.6s ease-in-out infinite}
 .gmx.st-leave>:not(.gmx-go){animation:stLeave .4s ease .12s both}
+.st-leave .btn.st-go.st-press{animation:stPressOut .5s cubic-bezier(.3,.7,.3,1) forwards}
+.st-splash.st-leave>.st-go:not(.st-press){animation:stLeave .4s ease .12s both}
 @media (prefers-reduced-motion: reduce){#main .gmx .gmq-sheen,#main .gmx .btn.st-go.gmx-go:not(.st-press){animation:none}}
 /* ---- start: franchise slots ---- */
 
@@ -398,7 +404,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-beam.a{left:-20vw;animation:ltsw 7s ease-in-out infinite alternate}.lt-beam.b{right:-20vw;animation:ltsw 6s ease-in-out -3s infinite alternate-reverse}
 @keyframes ltsw{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 .lt-in{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
-.lt-skip{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:3;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);color:#FFFFFF;font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px)}
+.lt-skip{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:3;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(6px);border-color:transparent;background:var(--tu,rgba(0,0,0,.35));color:var(--tui,#FFFFFF)}
 .lt-hd{text-align:center;margin:8px 0 14px}
 .lt-hd .lg{width:52px;height:52px;margin:0 auto 6px;filter:drop-shadow(0 4px 14px rgba(255,226,122,.35))}.lt-hd .lg svg{width:100%;height:100%}
 .lt-hd small{display:block;font:800 12px var(--display);letter-spacing:.32em;text-transform:uppercase;color:#FFFFFF;font-size:clamp(10.5px,1.4vh,12px)}
@@ -415,7 +421,7 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-o .pc{font:800 13px var(--display);text-align:right}
 @keyframes ltrow{from{opacity:0;transform:translateY(6px)}}
 .lt-cap{display:flex;justify-content:space-between;font:800 10.5px var(--display);letter-spacing:.16em;text-transform:uppercase;opacity:.55;padding:8px 10px 4px}
-.lt-skip.go{background:#FFFFFF;color:#10141A;border-color:transparent;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.lt-skip.go{box-shadow:0 4px 16px rgba(0,0,0,.35);background:var(--tu,#FFFFFF);color:var(--tui,#10141A);border-color:transparent}
 
 /* the board: picks land from the bottom of the lottery up */
 
@@ -423,8 +429,9 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-p{display:grid;grid-template-columns:40px 34px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,var(--tc),rgba(0,0,0,.35) 85%);border:1px solid rgba(255,255,255,.12);animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both;position:relative;overflow:hidden}
 .lt-p .k{font:900 22px var(--display);text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}.lt-p .lg svg{width:100%;height:100%}
 .lt-p b{font:800 16px var(--display);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;flex-wrap:wrap;align-items:center;min-width:0;/* the record line sits right under the team name: tight line boxes so the two read as one block, centred in the card */line-height:1.05;row-gap:2px;align-content:center}.lt-p b span{display:block;font:600 11.5px var(--body,inherit);letter-spacing:0;text-transform:none;opacity:.75;flex-basis:100%;font-size:min(11.5px,calc(var(--rh,34px)*.38));line-height:1.15;margin-top:-1px}
-.lt-mv{font:800 11px var(--display);letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.35)}.lt-mv.up{color:#7CF0A0}.lt-mv.dn{color:#FF8A80}
+.lt-mv{font:800 11px var(--display);letter-spacing:.1em;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.35)}.lt-mv.up{color:#7CF0A0}.lt-mv.dn{color:#FF8A80;padding:0 2px}   /* (draft night's .dn class also lands on the down arrows: keep their own padding) */
 @keyframes ltin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes ltrev{from{filter:grayscale(1) brightness(.55);transform:scale(.97)}60%{transform:scale(1.015)}}
 .lt-p.small{grid-template-columns:34px 26px 1fr auto}.lt-p.small b span{display:none}
 
 /* the final two */
@@ -447,15 +454,24 @@ body.fitpg #main>.wrap{padding-top:env(safe-area-inset-top,0px);transform-origin
 .lt-o .n,.lt-o .pc{font-size:min(13px,calc(var(--rh,34px)*.48))}
 .lt-o .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}
 .lt-o b{font-size:min(14px,calc(var(--rh,34px)*.52))}
-.lt-list{flex:1 1 0;min-height:0;overflow:hidden;gap:calc(var(--rh,34px)*.1)}
+.lt-list{flex:1 1 0;min-height:0;gap:calc(var(--rh,34px)*.1);overflow:visible;clip-path:inset(-4px -14px)}
 .lt-p{flex:none;box-sizing:border-box;height:calc(var(--rh,34px)*1.4);padding:0 12px;gap:10px}
 .lt-p .k{font-size:min(22px,calc(var(--rh,34px)*.78))}.lt-p .lg{width:min(32px,calc(var(--rh,34px)*1.02));height:min(32px,calc(var(--rh,34px)*1.02))}
 .lt-p b{font-size:min(16px,calc(var(--rh,34px)*.54))}
 .lt-p.small{height:var(--rh,34px);padding:0 10px}.lt-p.small .k{font-size:min(17px,calc(var(--rh,34px)*.6))}.lt-p.small .lg{width:min(24px,calc(var(--rh,34px)*.78));height:min(24px,calc(var(--rh,34px)*.78))}.lt-p.small b{font-size:min(14px,calc(var(--rh,34px)*.5))}
-.lt-p.win1{height:calc(var(--rh,34px)*1.7);padding:0 12px}.lt-p.win1 .k{font-size:min(28px,calc(var(--rh,34px)*.95))}.lt-p.win1 .lg{width:min(42px,calc(var(--rh,34px)*1.3));height:min(42px,calc(var(--rh,34px)*1.3))}.lt-p.win1 b{font-size:min(19px,calc(var(--rh,34px)*.62))}
+.lt-p.win1{height:calc(var(--rh,34px)*1.7);padding:0 12px;box-shadow:none;animation:ltin .55s cubic-bezier(.2,1.2,.4,1) both}.lt-p.win1 .k{font-size:min(28px,calc(var(--rh,34px)*.95))}.lt-p.win1 .lg{width:min(42px,calc(var(--rh,34px)*1.3));height:min(42px,calc(var(--rh,34px)*1.3))}.lt-p.win1 b{font-size:min(19px,calc(var(--rh,34px)*.62))}
 .lt-p b .nm,.lt-p b em.via{line-height:1.05}
-.lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));padding:2px 6px}
+.lt-mv{font-size:min(11px,calc(var(--rh,34px)*.4));background:none;padding:0 2px}
 @media (max-height:600px){.lt-hd p{display:none}}
+.lt-p.me,.lt-p.win1.me{box-shadow:0 0 0 2px var(--tp),0 0 22px color-mix(in srgb,var(--tp) 45%,transparent)}
+.lt-p.lt-slot,.lt-p.win1.lt-slot{animation:none;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);box-shadow:none}
+.lt-p.lt-slot .k{color:rgba(255,255,255,.28);text-shadow:none}
+.lt-p.rev,.lt-p.win1.rev{animation:ltrev .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.lt-p.rev,.lt-p.win1.rev{animation:none}}
+.lt-o.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tpu) 20%,transparent),transparent)}
+.lt-o.me b{color:var(--tpu)}
+/* Skip, while the draw runs, is plain grey and white (Start and Continue keep your team's color) */
+.lt-skip:not(.go){background:rgba(255,255,255,.16);color:#FFFFFF;border:1px solid rgba(255,255,255,.28)}
 
 .ch{position:fixed;inset:0;z-index:70;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#FFFFFF;animation:spfade .45s ease-out}
 .ch-bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--tc) 85%,#FFFFFF 15%) 0%,var(--tc) 28%,color-mix(in srgb,var(--tc) 35%,#05070B) 70%,#05070B 100%)}
